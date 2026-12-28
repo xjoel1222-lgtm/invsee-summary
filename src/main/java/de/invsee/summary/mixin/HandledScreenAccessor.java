@@ -1,0 +1,12 @@
+package de.invsee.summary.mixin;
+
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+@Mixin(HandledScreen.class)
+public interface HandledScreenAccessor {
+	@Accessor("x") int invsee$getX();
+	@Accessor("y") int invsee$getY();
+	@Accessor("backgroundWidth") int invsee$getBackgroundWidth();
+}
