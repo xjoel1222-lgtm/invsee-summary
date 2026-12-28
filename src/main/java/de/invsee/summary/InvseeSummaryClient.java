@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -26,7 +28,7 @@ public class InvseeSummaryClient implements ClientModInitializer {
 		// Items erst laden, wenn alle Mods ihre Items registriert haben
 		boolean[] loaded = {false};
 		// Erst im nächsten Tick öffnen, sonst landet der Buchstabe in der Suchleiste
-		GenericContainerScreen[] pending = {null};
+		HandledScreen<?>[] pending = {null};
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (!loaded[0]) {
 				SummaryConfig.load();
@@ -42,7 +44,9 @@ public class InvseeSummaryClient implements ClientModInitializer {
 		});
 
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (!(screen instanceof GenericContainerScreen container)) return;
+			// Kisten und /invsee sowie das eigene Inventar
+			if (!(screen instanceof GenericContainerScreen || screen instanceof InventoryScreen)) return;
+			HandledScreen<?> container = (HandledScreen<?>) screen;
 
 			Screens.getButtons(screen).add(ButtonWidget
 					.builder(Text.literal("Summary-Items"), b -> client.setScreen(new ItemSelectScreen(container)))

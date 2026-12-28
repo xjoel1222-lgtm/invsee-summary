@@ -3,7 +3,7 @@ package de.invsee.summary;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyInput;
@@ -22,7 +22,7 @@ import java.util.Locale;
 public class ItemSelectScreen extends Screen {
 	private static final int CELL = 20;
 
-	private final GenericContainerScreen parent;
+	private final HandledScreen<?> parent;
 	private final List<Item> shown = new ArrayList<>();
 	private String query = "";
 	private boolean onlySelected = false;
@@ -32,7 +32,7 @@ public class ItemSelectScreen extends Screen {
 	private ButtonWidget keyButton;
 	private boolean waitingForKey = false;
 
-	public ItemSelectScreen(GenericContainerScreen parent) {
+	public ItemSelectScreen(HandledScreen<?> parent) {
 		super(Text.literal("Items zum Zusammenzählen"));
 		this.parent = parent;
 	}
@@ -62,6 +62,11 @@ public class ItemSelectScreen extends Screen {
 			setFocused(null);
 		}).dimensions(4, 2, 80, 18).build());
 
+		addDrawableChild(ButtonWidget.builder(designText(), b -> {
+			Design.next();
+			b.setMessage(designText());
+		}).dimensions(width - 84, 2, 80, 18).build());
+
 		int by = height - 28;
 		addDrawableChild(ButtonWidget.builder(filterText(), b -> {
 			onlySelected = !onlySelected;
@@ -82,6 +87,10 @@ public class ItemSelectScreen extends Screen {
 
 	private Text filterText() {
 		return Text.literal(onlySelected ? "Alle anzeigen" : "Nur gewählte");
+	}
+
+	private Text designText() {
+		return Text.literal("Design: " + Design.current().label);
 	}
 
 	private Text keyText() {

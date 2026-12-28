@@ -4,7 +4,8 @@ import de.invsee.summary.mixin.HandledScreenAccessor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
@@ -16,55 +17,56 @@ import java.util.Map;
 
 /** Das Fenster neben dem Inventar. */
 public final class SummaryPanel {
-	private static final int ROW = 18;
+	private static final int BOX_HEIGHT = 22;
+	private static final int GAP = 4;
 
 	private SummaryPanel() {}
 
-	public static void render(DrawContext context, GenericContainerScreen screen) {
+	public static void render(DrawContext context, HandledScreen<?> screen) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		if (client.player == null || SummaryConfig.SELECTED.isEmpty()) return;
 
-		// Nur die oberen Slots (das angesehene Inventar), nicht dein eigenes.
+		// Im eigenen Inventar (E): deine Items. In Kisten/invsee: nur die oberen Slots.
+		boolean own = screen instanceof InventoryScreen;
 		// Shulkerboxen werden nicht geöffnet bzw. ihr Inhalt nicht gezählt.
 		Map<Item, Long> counts = new HashMap<>();
 		for (Slot slot : screen.getScreenHandler().slots) {
-			if (slot.inventory == client.player.getInventory() || !slot.hasStack()) continue;
+			if ((slot.inventory == client.player.getInventory()) != own || !slot.hasStack()) continue;
 			ItemStack stack = slot.getStack();
 			counts.merge(stack.getItem(), (long) stack.getCount(), Long::sum);
 		}
 
 		TextRenderer font = client.textRenderer;
 		List<Item> items = new ArrayList<>(SummaryConfig.SELECTED);
-		long total = 0;
-		int column = 40;
+		int boxWidth = 76;
 		for (Item item : items) {
 			long n = counts.getOrDefault(item, 0L);
-			total += n;
-			column = Math.max(column, 24 + font.getWidth(n + "x"));
+			boxWidth = Math.max(boxWidth, 36 + font.getWidth(n + "x"));
 		}
-		String totalText = "Gesamt: " + total;
 
+		// Jedes Item bekommt ein eigenes Kästchen
 		HandledScreenAccessor gui = (HandledScreenAccessor) screen;
-		int perColumn = Math.max(1, (screen.height - 40) / ROW);
+		int perColumn = Math.max(1, (screen.height - 8 + GAP) / (BOX_HEIGHT + GAP));
 		int columns = (items.size() + perColumn - 1) / perColumn;
 		int rows = Math.min(items.size(), perColumn);
-		int width = Math.max(columns * column, font.getWidth(totalText) + 8) + 4;
-		int height = rows * ROW + 20;
+		int width = columns * (boxWidth + GAP) - GAP;
+		int height = rows * (BOX_HEIGHT + GAP) - GAP;
 
-		int x = gui.invsee$getX() + gui.invsee$getBackgroundWidth() + 4;
-		if (x + width > screen.width) x = Math.max(0, gui.invsee$getX() - width - 4);
+		int x = gui.invsee$getX() + gui.invsee$getBackgroundWidth() + 6;
+		if (x + width > screen.width) x = Math.max(0, gui.invsee$getX() - width - 6);
 		int y = Math.max(0, Math.min(gui.invsee$getY(), screen.height - height));
 
-		context.fill(x, y, x + width, y + height, 0xE0101010);
-		context.drawStrokedRectangle(x, y, width, height, 0xFF8040C0);
-
+		Design design = Design.current();
 		for (int i = 0; i < items.size(); i++) {
-			int ix = x + 4 + (i / perColumn) * column;
-			int iy = y + 3 + (i % perColumn) * ROW;
+			int bx = x + (i / perColumn) * (boxWidth + GAP);
+			int by = y + (i % perColumn) * (BOX_HEIGHT + GAP);
 			long n = counts.getOrDefault(items.get(i), 0L);
-			context.drawItem(items.get(i).getDefaultStack(), ix, iy);
-			context.drawTextWithShadow(font, n + "x", ix + 19, iy + 4, n == 0 ? 0xFF808080 : 0xFFFFFFFF);
+			if (design != Design.OHNE) {
+				context.fill(bx, by, bx + boxWidth, by + BOX_HEIGHT, design.background);
+				context.drawStrokedRectangle(bx, by, boxWidth, BOX_HEIGHT, design.border);
+			}
+			context.drawItem(items.get(i).getDefaultStack(), bx + 6, by + 3);
+			context.drawTextWithShadow(font, n + "x", bx + 30, by + 7, n == 0 ? 0xFF808080 : design.text);
 		}
-		context.drawTextWithShadow(font, totalText, x + 4, y + height - 12, 0xFFFFD040);
 	}
 }
