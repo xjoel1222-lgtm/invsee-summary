@@ -17,7 +17,7 @@ import java.util.Map;
 
 /** Das Fenster neben dem Inventar. */
 public final class SummaryPanel {
-	private static final int BOX_HEIGHT = 22;
+	private static final int BOX_HEIGHT = Design.BOX_HEIGHT;
 	private static final int GAP = 4;
 
 	private SummaryPanel() {}
@@ -52,8 +52,12 @@ public final class SummaryPanel {
 		int width = columns * (boxWidth + GAP) - GAP;
 		int height = rows * (BOX_HEIGHT + GAP) - GAP;
 
-		int x = gui.invsee$getX() + gui.invsee$getBackgroundWidth() + 6;
-		if (x + width > screen.width) x = Math.max(0, gui.invsee$getX() - width - 6);
+		// Links vom Inventar, damit rechts die Trankeffekte frei bleiben
+		int left = gui.invsee$getX();
+		// Ist das Rezeptbuch offen, rückt das Inventar nach rechts; dann auch am Buch vorbei
+		if (own && left > (screen.width - gui.invsee$getBackgroundWidth()) / 2) left -= 150;
+		int x = left - width - 6;
+		if (x < 0) x = 2;
 		int y = Math.max(0, Math.min(gui.invsee$getY(), screen.height - height));
 
 		Design design = Design.current();
@@ -61,12 +65,7 @@ public final class SummaryPanel {
 			int bx = x + (i / perColumn) * (boxWidth + GAP);
 			int by = y + (i % perColumn) * (BOX_HEIGHT + GAP);
 			long n = counts.getOrDefault(items.get(i), 0L);
-			if (design != Design.OHNE) {
-				context.fill(bx, by, bx + boxWidth, by + BOX_HEIGHT, design.background);
-				context.drawStrokedRectangle(bx, by, boxWidth, BOX_HEIGHT, design.border);
-			}
-			context.drawItem(items.get(i).getDefaultStack(), bx + 6, by + 3);
-			context.drawTextWithShadow(font, n + "x", bx + 30, by + 7, n == 0 ? 0xFF808080 : design.text);
+			design.draw(context, font, items.get(i).getDefaultStack(), n, bx, by, boxWidth);
 		}
 	}
 }

@@ -62,10 +62,8 @@ public class ItemSelectScreen extends Screen {
 			setFocused(null);
 		}).dimensions(4, 2, 80, 18).build());
 
-		addDrawableChild(ButtonWidget.builder(designText(), b -> {
-			Design.next();
-			b.setMessage(designText());
-		}).dimensions(width - 84, 2, 80, 18).build());
+		addDrawableChild(ButtonWidget.builder(Text.literal("Designs"), b -> client.setScreen(new DesignScreen(this)))
+				.dimensions(width - 84, 2, 80, 18).build());
 
 		int by = height - 28;
 		addDrawableChild(ButtonWidget.builder(filterText(), b -> {
@@ -87,10 +85,6 @@ public class ItemSelectScreen extends Screen {
 
 	private Text filterText() {
 		return Text.literal(onlySelected ? "Alle anzeigen" : "Nur gewählte");
-	}
-
-	private Text designText() {
-		return Text.literal("Design: " + Design.current().label);
 	}
 
 	private Text keyText() {
