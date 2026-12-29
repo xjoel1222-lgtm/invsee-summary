@@ -23,15 +23,16 @@ Vista: todos
 Quitar todo
 Idioma
 Menú de cuentas
+Tamaño
 Pos. y tamaño
 Color del texto
 Color de los números.
 Esquinas
 Cajas redondas o cuadradas.
-cuadrado
 redondo
+cuadrado
 Las cajas se deslizan al abrir.
-Opacidad: 
+Opacidad
 Elige la fuente del mod.
 Elige el idioma del mod.
 Tecla
@@ -41,6 +42,7 @@ Botones del menú
 Restablecer todo
 Objetos, diseños, posición, tecla y funciones por defecto.
 §cClic otra vez
+Ajústalo todo a tu gusto
 Arrastra los botones
 Arrastrar = mover, rueda = tamaño
 Tamaño: 

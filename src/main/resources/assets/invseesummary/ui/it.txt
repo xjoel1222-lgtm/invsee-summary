@@ -23,15 +23,16 @@ Vista: tutti
 Togli tutti
 Lingua
 Menu di calcolo
+Grandezza
 Pos. e grandezza
 Colore testo
 Colore dei numeri.
 Angoli
 Riquadri tondi o quadrati.
-quadrato
 tondo
+quadrato
 I riquadri scorrono all'apertura.
-Opacità: 
+Opacità
 Scegli il carattere della mod.
 Scegli la lingua della mod.
 Tasto
@@ -41,6 +42,7 @@ Pulsanti del menu
 Ripristina tutto
 Oggetti, design, posizione, tasto e funzioni predefiniti.
 §cClicca ancora
+Regola tutto come vuoi
 Trascina i pulsanti
 Trascina = sposta, rotella = grandezza
 Grandezza: 

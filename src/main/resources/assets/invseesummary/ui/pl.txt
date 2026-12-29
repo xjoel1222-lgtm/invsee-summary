@@ -23,15 +23,16 @@ Widok: wszystkie
 Wyczyść
 Język
 Menu liczenia
+Rozmiar
 Poz. i rozmiar
 Kolor tekstu
 Kolor liczb.
 Rogi
 Okrągłe lub kwadratowe pola.
-kwadrat
 okrągłe
+kwadrat
 Pola wsuwają się przy otwarciu.
-Krycie: 
+Krycie
 Wybierz czcionkę moda.
 Wybierz język moda.
 Klawisz
@@ -41,6 +42,7 @@ Przyciski menu
 Resetuj wszystko
 Przywróć domyślne przedmioty, wygląd, pozycję, klawisz i funkcje.
 §cKliknij ponownie
+Ustaw wszystko po swojemu
 Przeciągnij przyciski
 Przeciągnij = ruch, kółko = rozmiar
 Rozmiar: 

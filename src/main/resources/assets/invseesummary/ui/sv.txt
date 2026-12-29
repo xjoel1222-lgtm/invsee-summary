@@ -23,15 +23,16 @@ Visa: alla
 Rensa alla
 Språk
 Räknemeny
+Storlek
 Pos. och storlek
 Textfärg
 Sifforna får denna färg.
 Hörn
 Runda eller fyrkantiga rutor.
-fyrkant
 rund
+fyrkant
 Rutorna glider in.
-Opacitet: 
+Opacitet
 Välj moddens typsnitt.
 Välj moddens språk.
 Tangent
@@ -41,6 +42,7 @@ Menyknappar
 Återställ allt
 Föremål, design, position, tangent och funktioner återställs.
 §cKlicka igen
+Ställ in allt som du vill
 Dra menyknapparna
 Dra = flytta, hjul = storlek
 Storlek: 

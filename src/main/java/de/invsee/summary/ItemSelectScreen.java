@@ -104,9 +104,9 @@ public class ItemSelectScreen extends TileScreen {
 			boolean selected = isChosen(item);
 			boolean over = mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL;
 
-			Glass.fill(context, x + 1, y + 1, CELL - 2, CELL - 2,
-					selected ? 0x70FFFFFF : over ? 0x40FFFFFF : 0x14FFFFFF);
-			if (selected) Glass.outline(context, x, y, CELL, CELL, 0xFFFFFFFF);
+			Glass.fill(context, x + 1, y + 1, CELL - 2, CELL - 2, 4,
+					selected ? 0x908B5CF6 : over ? 0x40FFFFFF : 0x14FFFFFF);
+			if (selected) Glass.outline(context, x, y, CELL, CELL, 4, Glass.ACCENT_LIGHT);
 			context.drawItem(item.getDefaultStack(), x + 2, y + 2);
 			if (favorites.contains(Registries.ITEM.getId(item).toString())) {
 				context.fill(x + 1, y + 1, x + 5, y + 5, 0xFFFFC020); // Favoriten-Markierung

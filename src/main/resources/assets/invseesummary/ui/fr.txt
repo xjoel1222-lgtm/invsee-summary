@@ -23,15 +23,16 @@ Vue : tous
 Tout retirer
 Langue
 Menu de calcul
+Taille
 Pos. et taille
 Couleur du texte
 Couleur des nombres.
 Coins
 Cases rondes ou carrées.
-carré
 rond
+carré
 Les cases glissent à l'ouverture.
-Opacité : 
+Opacité
 Choisir la police du mod.
 Choisir la langue du mod.
 Touche
@@ -41,6 +42,7 @@ Boutons du menu
 Tout réinitialiser
 Objets, designs, position, touche et fonctions par défaut.
 §cClique encore
+Règle tout comme tu veux
 Déplace les boutons du menu
 Glisser = déplacer, molette = taille
 Taille : 

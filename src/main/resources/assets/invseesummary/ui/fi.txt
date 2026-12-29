@@ -23,15 +23,16 @@ Näytä: kaikki
 Tyhjennä
 Kieli
 Laskuvalikko
+Koko
 Sijainti ja koko
 Tekstin väri
 Numeroiden väri.
 Kulmat
 Pyöreät tai kulmikkaat ruudut.
-kulmikas
 pyöreä
+kulmikas
 Ruudut liukuvat esiin.
-Peittävyys: 
+Peittävyys
 Valitse modin fontti.
 Valitse modin kieli.
 Näppäin
@@ -41,6 +42,7 @@ Valikon napit
 Palauta kaikki
 Esineet, tyylit, sijainti, näppäin ja toiminnot oletuksiin.
 §cKlikkaa uudelleen
+Säädä kaikki mieleiseksi
 Raahaa valikon nappeja
 Raahaa = siirrä, rulla = koko
 Koko: 

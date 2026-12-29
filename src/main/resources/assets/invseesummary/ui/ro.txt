@@ -23,15 +23,16 @@ Vezi: toate
 Șterge tot
 Limbă
 Meniu de calcul
+Mărime
 Poz. și mărime
 Culoare text
 Culoarea numerelor.
 Colțuri
 Casete rotunde sau pătrate.
-pătrat
 rotund
+pătrat
 Casetele alunecă la deschidere.
-Opacitate: 
+Opacitate
 Alege fontul modului.
 Alege limba modului.
 Tastă
@@ -41,6 +42,7 @@ Butoane meniu
 Resetează tot
 Obiecte, design, poziție, tastă și funcții implicite.
 §cMai apasă o dată
+Reglează totul cum vrei
 Trage butoanele
 Trage = mută, rotiță = mărime
 Mărime: 

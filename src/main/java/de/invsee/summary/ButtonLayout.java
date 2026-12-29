@@ -3,11 +3,14 @@ package de.invsee.summary;
 /** Die Kategorie-Buttons des Hauptmenüs: Platz in der Seitenleiste, frei verschiebbar. */
 public final class ButtonLayout {
 	public static final int WIDTH = 82;
-	public static final int HEIGHT = 22;
+	public static final int HEIGHT = 21;
 	public static final int COUNT = 5;
 
 	private static final String[] LABELS = {"Main", "Combat", "Visuals", "Player", "Config"};
 	private static final String[][] ICONS = {Glass.HOME, Glass.SWORD, Glass.EYE, Glass.PERSON, Glass.GEAR};
+
+	/** Höhe der Buttons im Fenster; dazwischen stehen die Überschriften. */
+	private static final int[] TOPS = {39, 61, 127, 83, 163};
 
 	private ButtonLayout() {}
 
@@ -20,11 +23,11 @@ public final class ButtonLayout {
 	}
 
 	public static int windowWidth(int screenWidth) {
-		return Math.min(340, screenWidth - 12);
+		return Math.min(384, screenWidth - 12);
 	}
 
 	public static int windowHeight(int screenHeight) {
-		return Math.min(224, screenHeight - 12);
+		return Math.min(252, screenHeight - 8);
 	}
 
 	private static int defaultX(int screenWidth) {
@@ -32,7 +35,7 @@ public final class ButtonLayout {
 	}
 
 	private static int defaultY(int i, int screenHeight) {
-		return (screenHeight - windowHeight(screenHeight)) / 2 + 31 + i * 26;
+		return (screenHeight - windowHeight(screenHeight)) / 2 + TOPS[i];
 	}
 
 	/** Standardplatz plus gespeicherte Verschiebung, immer innerhalb des Bildschirms. */

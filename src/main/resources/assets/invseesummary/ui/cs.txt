@@ -23,15 +23,16 @@ Zobrazit: vše
 Zrušit vše
 Jazyk
 Počítací menu
+Velikost
 Pozice a velikost
 Barva textu
 Barva čísel.
 Rohy
 Kulatá nebo hranatá pole.
-hranaté
 kulaté
+hranaté
 Pole se při otevření zasunou.
-Krytí: 
+Krytí
 Vyber písmo modu.
 Vyber jazyk modu.
 Klávesa
@@ -41,6 +42,7 @@ Tlačítka menu
 Obnovit vše
 Předměty, vzhled, pozice, klávesa a funkce na výchozí.
 §cKlikni znovu
+Nastav si vše podle sebe
 Přetáhni tlačítka menu
 Tažení = posun, kolečko = velikost
 Velikost: 

@@ -130,6 +130,10 @@ public final class Settings {
 		return lit(s(de, en));
 	}
 
+	public static String colorName(int i) {
+		return s(COLORS_DE[i], COLORS_EN[i]);
+	}
+
 	public static String textColorName() {
 		int i = Math.floorMod(getInt("textColor", 0), TEXT_COLORS.length);
 		return s(COLORS_DE[i], COLORS_EN[i]);

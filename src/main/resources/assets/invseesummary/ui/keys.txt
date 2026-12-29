@@ -23,15 +23,16 @@ View: All
 Clear all
 Language
 Calculator Mod
+Size
 Pos. & Size
 Text color
 Color of the numbers.
 Corners
 Round or square boxes.
-square
 round
+square
 Boxes slide in when opened.
-Opacity: 
+Opacity
 Choose the font of the mod.
 Choose the language of the mod.
 Key
@@ -41,6 +42,7 @@ Menu buttons
 Reset everything
 Items, designs, position, key and features back to default.
 §cClick again
+Configure your experience
 Drag the menu buttons
 Drag = move, slider/wheel = size
 Size: 

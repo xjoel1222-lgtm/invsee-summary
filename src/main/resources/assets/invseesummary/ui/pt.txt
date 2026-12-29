@@ -23,15 +23,16 @@ Ver: todos
 Limpar tudo
 Idioma
 Menu de contas
+Tamanho
 Pos. e tamanho
 Cor do texto
 Cor dos números.
 Cantos
 Caixas redondas ou quadradas.
-quadrado
 redondo
+quadrado
 As caixas deslizam ao abrir.
-Opacidade: 
+Opacidade
 Escolha a fonte do mod.
 Escolha o idioma do mod.
 Tecla
@@ -41,6 +42,7 @@ Botões do menu
 Redefinir tudo
 Itens, designs, posição, tecla e funções no padrão.
 §cClique de novo
+Ajuste tudo do seu jeito
 Arraste os botões
 Arrastar = mover, rolagem = tamanho
 Tamanho: 

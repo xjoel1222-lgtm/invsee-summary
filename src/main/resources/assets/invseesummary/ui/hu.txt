@@ -23,15 +23,16 @@ Nézet: mind
 Törlés
 Nyelv
 Számoló menü
+Méret
 Hely és méret
 Szövegszín
 A számok színe.
 Sarkok
 Kerek vagy szögletes dobozok.
-szögletes
 kerek
+szögletes
 A dobozok becsúsznak.
-Átlátszatlanság: 
+Átlátszatlanság
 Válassz betűtípust.
 Válassz nyelvet.
 Billentyű
@@ -41,6 +42,7 @@ Menügombok
 Minden visszaállítása
 Tárgyak, dizájn, hely, billentyű és funkciók alapra.
 §cKattints újra
+Állíts be mindent kedvedre
 Húzd a menügombokat
 Húzás = mozgatás, görgő = méret
 Méret: 

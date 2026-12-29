@@ -23,15 +23,16 @@ Görünüm: hepsi
 Temizle
 Dil
 Hesap menüsü
+Boyut
 Konum ve boyut
 Yazı rengi
 Sayıların rengi.
 Köşeler
 Yuvarlak veya kare kutular.
-kare
 yuvarlak
+kare
 Kutular açılışta kayar.
-Opaklık: 
+Opaklık
 Mod yazı tipini seç.
 Mod dilini seç.
 Tuş
@@ -41,6 +42,7 @@ Menü düğmeleri
 Her şeyi sıfırla
 Eşya, tasarım, konum, tuş ve özellikler varsayılana döner.
 §cTekrar tıkla
+Her şeyi dilediğin gibi ayarla
 Düğmeleri sürükle
 Sürükle = taşı, tekerlek = boyut
 Boyut: 

@@ -31,9 +31,10 @@ public abstract class TileScreen extends Screen {
 		this.parent = parent;
 	}
 
-	/** Kein Abdunkeln und kein Weichzeichnen: die Welt bleibt klar sichtbar. */
+	/** Hintergrund weichzeichnen (Stärke wie in den Minecraft-Optionen eingestellt). */
 	@Override
 	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+		applyBlur(context);
 	}
 
 	@Override
@@ -137,18 +138,18 @@ public abstract class TileScreen extends Screen {
 				value = next;
 			}
 		}
-		int knob = x + Math.round((value - min) / (float) (max - min) * (w - 6));
-		context.fill(x, y + 4, x + w, y + 6, 0x40FFFFFF);
-		context.fill(x, y + 4, knob + 3, y + 6, 0xF0FFFFFF);
-		Glass.fill(context, knob, y, 6, 10, 0xFFFFFFFF);
+		int knob = x + Math.round((value - min) / (float) (max - min) * (w - 9));
+		Glass.fill(context, x, y + 3, w, 4, 2, 0x28FFFFFF);
+		Glass.fill(context, x, y + 3, knob - x + 5, 4, 2, Glass.ACCENT);
+		Glass.fill(context, knob, y, 10, 10, 5, 0xFFFFFFFF);
 		area(x - 3, y - 2, w + 6, 14, () -> activeSlider = id);
 	}
 
 	/** Schmale Scrollleiste. */
 	protected void scrollbar(DrawContext context, int x, int y, int height, int thumbY, int thumbHeight,
 			boolean active) {
-		context.fill(x + 1, y, x + 3, y + height, 0x30FFFFFF);
-		Glass.fill(context, x, thumbY, 4, thumbHeight, active ? 0xFFFFFFFF : 0xA0FFFFFF);
+		context.fill(x + 1, y, x + 3, y + height, 0x24FFFFFF);
+		Glass.fill(context, x, thumbY, 4, thumbHeight, 2, active ? Glass.ACCENT_LIGHT : Glass.ACCENT);
 	}
 
 	/** Suchleiste auf Glas. */
@@ -160,8 +161,12 @@ public abstract class TileScreen extends Screen {
 		field.setPlaceholder(Settings.t("Suchen...", "Search..."));
 		field.setChangedListener(changed);
 		addDrawableChild(field);
-		setInitialFocus(field);
+		if (focusSearch()) setInitialFocus(field);
 		return field;
+	}
+
+	protected boolean focusSearch() {
+		return true;
 	}
 
 	@Override

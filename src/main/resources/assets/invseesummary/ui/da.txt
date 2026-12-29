@@ -23,15 +23,16 @@ Vis: alle
 Ryd alle
 Sprog
 Regnemenu
+Størrelse
 Pos. og størrelse
 Tekstfarve
 Tallenes farve.
 Hjørner
 Runde eller firkantede felter.
-firkant
 rund
+firkant
 Felterne glider ind.
-Dækning: 
+Dækning
 Vælg skrifttypen.
 Vælg modens sprog.
 Tast
@@ -41,6 +42,7 @@ Menuknapper
 Nulstil alt
 Ting, design, position, tast og funktioner nulstilles.
 §cKlik igen
+Indstil alt, som du vil
 Træk menuknapperne
 Træk = flyt, hjul = størrelse
 Størrelse: 

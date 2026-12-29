@@ -117,8 +117,8 @@ public class DesignScreen extends TileScreen {
 			centered(context, Settings.lit((design.favorite() ? "§6★ §r" : "") + design.label()), x + CARD_WIDTH / 2, y,
 					CARD_WIDTH + 4, selected ? Glass.TEXT : Glass.SILVER);
 			if (selected || design == hovered) {
-				Glass.outline(context, x - 3, cardY - 3, CARD_WIDTH + 6, CARD_HEIGHT + 6,
-						selected ? 0xFFFFFFFF : 0x80FFFFFF);
+				Glass.outline(context, x - 3, cardY - 3, CARD_WIDTH + 6, CARD_HEIGHT + 6, 6,
+						selected ? Glass.ACCENT_LIGHT : 0x80FFFFFF);
 			}
 			context.getMatrices().pushMatrix();
 			context.getMatrices().translate(x, cardY);

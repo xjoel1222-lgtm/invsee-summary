@@ -23,15 +23,16 @@ Weergave: alle
 Alles wissen
 Taal
 Rekenmenu
+Grootte
 Pos. en grootte
 Tekstkleur
 Kleur van de getallen.
 Hoeken
 Ronde of vierkante vakjes.
-vierkant
 rond
+vierkant
 Vakjes schuiven in beeld.
-Dekking: 
+Dekking
 Kies het lettertype.
 Kies de taal van de mod.
 Toets
@@ -41,6 +42,7 @@ Menuknoppen
 Alles resetten
 Items, ontwerpen, positie, toets en functies naar standaard.
 §cKlik nogmaals
+Stel alles naar wens in
 Sleep de menuknoppen
 Slepen = verplaatsen, wiel = grootte
 Grootte: 
