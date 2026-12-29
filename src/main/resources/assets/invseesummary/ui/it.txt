@@ -49,6 +49,7 @@ Trascina i pulsanti
 Trascina = sposta, rotella = grandezza
 Grandezza: 
 Ripristina
+Anteprima
 Viola
 Bianco
 Turchese

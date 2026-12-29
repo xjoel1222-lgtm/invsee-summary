@@ -49,6 +49,7 @@ Arraste os botões
 Arrastar = mover, rolagem = tamanho
 Tamanho: 
 Redefinir
+Prévia
 Roxo
 Branco
 Turquesa

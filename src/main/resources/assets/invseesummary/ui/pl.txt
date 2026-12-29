@@ -49,6 +49,7 @@ Przeciągnij przyciski
 Przeciągnij = ruch, kółko = rozmiar
 Rozmiar: 
 Reset
+Podgląd
 Fioletowy
 Biały
 Turkusowy

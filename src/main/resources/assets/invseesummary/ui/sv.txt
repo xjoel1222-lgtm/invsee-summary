@@ -49,6 +49,7 @@ Dra menyknapparna
 Dra = flytta, hjul = storlek
 Storlek: 
 Återställ
+Förhandsvisning
 Lila
 Vit
 Turkos

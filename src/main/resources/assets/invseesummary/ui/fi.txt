@@ -49,6 +49,7 @@ Raahaa valikon nappeja
 Raahaa = siirrä, rulla = koko
 Koko: 
 Palauta
+Esikatselu
 Violetti
 Valkoinen
 Turkoosi

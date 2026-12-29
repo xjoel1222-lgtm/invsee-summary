@@ -49,6 +49,7 @@ Arrastra los botones
 Arrastrar = mover, rueda = tamaño
 Tamaño: 
 Reiniciar
+Vista previa
 Morado
 Blanco
 Turquesa

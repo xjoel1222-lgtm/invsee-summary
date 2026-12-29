@@ -49,6 +49,7 @@ Drag the menu buttons
 Drag = move, slider/wheel = size
 Size: 
 Reset
+Preview
 Purple
 White
 Aqua

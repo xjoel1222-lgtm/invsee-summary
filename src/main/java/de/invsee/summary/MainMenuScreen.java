@@ -17,7 +17,6 @@ public class MainMenuScreen extends TileScreen {
 	private static final int ROW = 22;
 	private static final int HEADING = 15;
 	private static final int SPACE = 8;
-	private static final int BOX = 92;
 
 	private enum Kind { OPEN, TOGGLE, SELECT, SLIDER, DROPDOWN }
 
@@ -33,7 +32,7 @@ public class MainMenuScreen extends TileScreen {
 	private static int category = 0;
 	private int scroll = 0;
 	private int contentHeight, viewHeight;
-	private int winX, winY, winW, winH;
+	private int winX, winY, winW, winH, box, searchW;
 	private String query = "";
 	private String openDropdown;
 	private Dropdown dropdown;
@@ -54,9 +53,9 @@ public class MainMenuScreen extends TileScreen {
 	protected void init() {
 		winW = ButtonLayout.windowWidth(width);
 		winH = ButtonLayout.windowHeight(height);
-		winX = (width - winW) / 2;
+		winX = Preview.windowX(width, winW);
 		winY = (height - winH) / 2;
-		int searchW = 96;
+		searchW = winW < 340 ? 64 : 96;
 		int searchX = winX + winW - searchW - 28;
 		// Platz für die Lupe links
 		search(searchX + 11, winY + 10, searchW - 11, query, text -> {
@@ -230,12 +229,14 @@ public class MainMenuScreen extends TileScreen {
 	private void header(DrawContext context, int left) {
 		Glass.pane(context, left, winY + 7, 24, 24, 0, false);
 		Glass.icon(context, left + 8, winY + 15, ButtonLayout.icon(category), Glass.ACCENT_LIGHT);
-		int searchX = winX + winW - 124;
+		int searchX = winX + winW - searchW - 28;
 		int room = searchX - left - 34;
 		text(context, Settings.lit(ButtonLayout.label(category)), left + 30, winY + 10, room, Glass.TEXT);
-		text(context, Settings.t("Stell alles ein, wie du willst", "Configure your experience"), left + 30, winY + 21,
-				room, Glass.MUTED);
-		Glass.pane(context, searchX, winY + 10, 96, 18, 0, false);
+		if (room >= 90) {
+			text(context, Settings.t("Stell alles ein, wie du willst", "Configure your experience"), left + 30,
+					winY + 21, room, Glass.MUTED);
+		}
+		Glass.pane(context, searchX, winY + 10, searchW, 18, 0, false);
 		Glass.icon(context, searchX + 6, winY + 15, Glass.LENS, Glass.MUTED);
 		closeButton(context, winX + winW - 21, winY + 11);
 	}
@@ -251,6 +252,7 @@ public class MainMenuScreen extends TileScreen {
 		int top = winY + 38;
 		viewHeight = winH - 45;
 		header(context, left);
+		box = Math.min(92, (right - left) * 45 / 100);
 
 		List<Section> sections = visibleSections();
 		contentHeight = 0;
@@ -279,6 +281,8 @@ public class MainMenuScreen extends TileScreen {
 			int thumbY = top + (viewHeight - thumb) * scroll / (contentHeight - viewHeight);
 			scrollbar(context, right + 3, top, viewHeight, thumbY, thumb, false);
 		}
+		int previewW = Preview.width(width, winW);
+		Preview.draw(context, winX + winW + 4, winY, previewW, winH, height);
 		if (dropdown != null) popup(context);
 	}
 
@@ -289,7 +293,7 @@ public class MainMenuScreen extends TileScreen {
 		float glow = animate("row" + entry.id(), over);
 		if (glow > 0) Glass.fill(context, x + 2, y + 1, w - 4, ROW - 1, 4, (Math.round(glow * 0x16) << 24) | 0xFFFFFF);
 		if (over && entry.help() != null) tooltip(entry.help());
-		text(context, Settings.lit(entry.label()), x + 9, y + 7, w - BOX - 24, Glass.TEXT);
+		text(context, Settings.lit(entry.label()), x + 9, y + 7, w - box - 24, Glass.TEXT);
 
 		int end = x + w - 8;
 		switch (entry.kind()) {
@@ -299,19 +303,19 @@ public class MainMenuScreen extends TileScreen {
 				context.drawTextWithShadow(textRenderer, "›", end - 14, y + 7, Glass.SILVER);
 			}
 			case SELECT, DROPDOWN -> {
-				Glass.pane(context, end - BOX, y + 3, BOX, 17, glow, false);
-				text(context, Settings.lit(entry.value()), end - BOX + 7, y + 7, BOX - 22, Glass.SILVER);
+				Glass.pane(context, end - box, y + 3, box, 17, glow, false);
+				text(context, Settings.lit(entry.value()), end - box + 7, y + 7, box - 22, Glass.SILVER);
 				Glass.icon(context, end - 11, y + 10, Glass.CHEVRON, Glass.MUTED);
 				if (entry.id().equals(openDropdown)) {
-					dropdownX = end - BOX;
+					dropdownX = end - box;
 					dropdownY = y + 21;
 				}
 			}
 			case SLIDER -> {
 				Text value = Settings.lit(entry.value());
-				text(context, value, end - BOX - 6 - Math.min(34, textRenderer.getWidth(value)), y + 7, 34, Glass.SILVER);
+				text(context, value, end - box - 6 - Math.min(34, textRenderer.getWidth(value)), y + 7, 34, Glass.SILVER);
 				if (visible) {
-					slider(context, entry.id(), end - BOX, y + 6, BOX, entry.min(), entry.max(), entry.number(),
+					slider(context, entry.id(), end - box, y + 6, box, entry.min(), entry.max(), entry.number(),
 							v -> Settings.setInt(entry.id(), v));
 				}
 			}
@@ -325,17 +329,17 @@ public class MainMenuScreen extends TileScreen {
 		int count = dropdown.options().size();
 		int h = count * 13 + 4;
 		int y = Math.max(2, Math.min(dropdownY, height - h - 2));
-		Glass.fill(context, dropdownX, y, BOX, h, 6, 0xF82A2740);
-		Glass.outline(context, dropdownX, y, BOX, h, 6, 0x60FFFFFF);
+		Glass.fill(context, dropdownX, y, box, h, 6, 0xF82A2740);
+		Glass.outline(context, dropdownX, y, box, h, 6, 0x60FFFFFF);
 		for (int i = 0; i < count; i++) {
 			int index = i;
 			int rowY = y + 2 + i * 13;
-			boolean over = over(dropdownX, rowY, BOX, 13);
-			if (over) Glass.fill(context, dropdownX + 2, rowY, BOX - 4, 13, 4, Glass.accent(0x50));
-			text(context, Settings.lit(dropdown.options().get(i)), dropdownX + 7, rowY + 3, BOX - 14,
+			boolean over = over(dropdownX, rowY, box, 13);
+			if (over) Glass.fill(context, dropdownX + 2, rowY, box - 4, 13, 4, Glass.accent(0x50));
+			text(context, Settings.lit(dropdown.options().get(i)), dropdownX + 7, rowY + 3, box - 14,
 					i == dropdown.selected() ? Glass.ACCENT_LIGHT : Glass.SILVER);
 			java.util.function.IntConsumer choose = dropdown.choose();
-			area(dropdownX, rowY, BOX, 13, () -> {
+			area(dropdownX, rowY, box, 13, () -> {
 				choose.accept(index);
 				openDropdown = null;
 			});

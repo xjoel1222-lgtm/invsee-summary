@@ -49,6 +49,7 @@ Trage butoanele
 Trage = mută, rotiță = mărime
 Mărime: 
 Resetare
+Previzualizare
 Mov
 Alb
 Turcoaz

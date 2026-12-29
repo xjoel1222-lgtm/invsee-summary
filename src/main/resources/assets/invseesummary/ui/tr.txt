@@ -49,6 +49,7 @@ Düğmeleri sürükle
 Sürükle = taşı, tekerlek = boyut
 Boyut: 
 Sıfırla
+Önizleme
 Mor
 Beyaz
 Turkuaz

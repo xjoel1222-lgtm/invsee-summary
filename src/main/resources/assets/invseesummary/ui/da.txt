@@ -49,6 +49,7 @@ Træk menuknapperne
 Træk = flyt, hjul = størrelse
 Størrelse: 
 Nulstil
+Forhåndsvisning
 Lilla
 Hvid
 Turkis

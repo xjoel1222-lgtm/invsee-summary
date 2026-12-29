@@ -101,6 +101,8 @@ public enum Design {
 
 	/** Für die Einblend-Animation: 0 = unsichtbar, 1 = ganz sichtbar. */
 	public static float fade = 1f;
+	/** Design, das gerade nur in der Vorschau gezeigt wird (sonst null). */
+	public static Design preview;
 	/** true = Motiv steht still (spart Leistung im Design-Menü). */
 	public static boolean still = false;
 

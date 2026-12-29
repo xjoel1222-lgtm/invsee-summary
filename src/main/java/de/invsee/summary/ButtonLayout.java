@@ -23,7 +23,7 @@ public final class ButtonLayout {
 	}
 
 	public static int windowWidth(int screenWidth) {
-		return Math.min(384, screenWidth - 12);
+		return Math.min(Math.min(364, screenWidth - 12), Math.max(290, screenWidth - 132));
 	}
 
 	public static int windowHeight(int screenHeight) {
@@ -31,7 +31,7 @@ public final class ButtonLayout {
 	}
 
 	private static int defaultX(int screenWidth) {
-		return (screenWidth - windowWidth(screenWidth)) / 2 + 7;
+		return Preview.windowX(screenWidth, windowWidth(screenWidth)) + 7;
 	}
 
 	private static int defaultY(int i, int screenHeight) {

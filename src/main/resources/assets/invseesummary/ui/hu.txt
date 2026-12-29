@@ -49,6 +49,7 @@ Húzd a menügombokat
 Húzás = mozgatás, görgő = méret
 Méret: 
 Alaphelyzet
+Előnézet
 Lila
 Fehér
 Türkiz

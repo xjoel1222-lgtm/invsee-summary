@@ -4,7 +4,6 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 import java.util.ArrayList;
@@ -62,7 +61,7 @@ public class PositionScreen extends TileScreen {
 	@Override
 	protected void draw(DrawContext context) {
 		controls(context);
-		drawInventory(context, guiX(), guiY());
+		Preview.inventory(context, guiX(), guiY());
 
 		List<Item> items = new ArrayList<>(SummaryConfig.SELECTED);
 		if (items.isEmpty()) items = List.of(Items.TOTEM_OF_UNDYING, Items.END_CRYSTAL, Items.GOLDEN_APPLE);
@@ -86,30 +85,6 @@ public class PositionScreen extends TileScreen {
 		panelX = Math.max(0, Math.min(panelX, width - panelWidth));
 		panelY = Math.max(0, Math.min(panelY, height - panelHeight));
 		SummaryPanel.draw(context, items, counts, layout, panelX, panelY);
-	}
-
-	/** Ein nachgezeichnetes Inventar in Originalgröße. */
-	private void drawInventory(DrawContext context, int x, int y) {
-		Design.roundedRect(context, x, y, GUI_WIDTH, GUI_HEIGHT, 0xFFC6C6C6, 0xFFC6C6C6);
-		ItemStack[] sample = {Items.TOTEM_OF_UNDYING.getDefaultStack(), Items.END_CRYSTAL.getDefaultStack(),
-				Items.GOLDEN_APPLE.getDefaultStack(), Items.OBSIDIAN.getDefaultStack(),
-				Items.ENDER_PEARL.getDefaultStack()};
-		ItemStack[] armor = {Items.NETHERITE_HELMET.getDefaultStack(), Items.NETHERITE_CHESTPLATE.getDefaultStack(),
-				Items.NETHERITE_LEGGINGS.getDefaultStack(), Items.NETHERITE_BOOTS.getDefaultStack()};
-		for (int i = 0; i < 4; i++) slot(context, x + 8, y + 8 + i * 18, armor[i]);
-		context.fill(x + 26, y + 8, x + 75, y + 78, 0xFF000000); // Spielerfeld
-		for (int row = 0; row < 4; row++) {
-			int slotY = row == 3 ? y + 142 : y + 84 + row * 18;
-			for (int column = 0; column < 9; column++) {
-				int n = row * 9 + column;
-				slot(context, x + 8 + column * 18, slotY, n % 3 == 2 ? ItemStack.EMPTY : sample[(n * 7) % sample.length]);
-			}
-		}
-	}
-
-	private void slot(DrawContext context, int x, int y, ItemStack stack) {
-		context.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-		if (!stack.isEmpty()) context.drawItem(stack, x, y);
 	}
 
 	@Override

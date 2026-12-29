@@ -15,11 +15,11 @@ public class FontScreen extends TileScreen {
 	@Override
 	protected void draw(DrawContext context) {
 		Fonts[] fonts = Fonts.values();
-		int columns = Math.max(3, Math.min(5, (width - 28) / (CARD + 5)));
+		int columns = Math.max(3, Math.min(5, (width - 28 - 124) / (CARD + 5)));
 		int rows = (fonts.length + columns - 1) / columns;
 		int w = columns * (CARD + 5) + 11;
 		int h = 29 + rows * 36 + 30;
-		int x = (width - w) / 2;
+		int x = Preview.windowX(width, w);
 		int y = Math.max(2, (height - h) / 2);
 		window(context, x, y, w, h);
 		for (int i = 0; i < fonts.length; i++) {
@@ -34,6 +34,7 @@ public class FontScreen extends TileScreen {
 			centered(context, name, cardX + CARD / 2, cardY + 5, CARD - 6, Glass.TEXT);
 			centered(context, sample, cardX + CARD / 2, cardY + 18, CARD - 6, Glass.MUTED);
 		}
+		Preview.draw(context, x + w + 4, y, Preview.width(width, w), h, height);
 		int bottom = y + h - 25;
 		option(context, x + 8, bottom, Settings.s("Fett", "Bold"), "bold");
 		option(context, x + 82, bottom, Settings.s("Kursiv", "Italic"), "italic");

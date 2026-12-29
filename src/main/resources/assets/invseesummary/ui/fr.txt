@@ -49,6 +49,7 @@ Déplace les boutons du menu
 Glisser = déplacer, molette = taille
 Taille : 
 Réinit.
+Aperçu
 Violet
 Blanc
 Turquoise

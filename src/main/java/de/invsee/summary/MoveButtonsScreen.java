@@ -17,7 +17,7 @@ public class MoveButtonsScreen extends TileScreen {
 	protected void draw(DrawContext context) {
 		int w = ButtonLayout.windowWidth(width);
 		int h = ButtonLayout.windowHeight(height);
-		int x = (width - w) / 2;
+		int x = Preview.windowX(width, w);
 		int y = (height - h) / 2;
 		window(context, x, y, w, h);
 		for (int i = 0; i < ButtonLayout.COUNT; i++) {

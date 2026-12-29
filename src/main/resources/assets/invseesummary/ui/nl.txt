@@ -49,6 +49,7 @@ Sleep de menuknoppen
 Slepen = verplaatsen, wiel = grootte
 Grootte: 
 Reset
+Voorbeeld
 Paars
 Wit
 Turkoois

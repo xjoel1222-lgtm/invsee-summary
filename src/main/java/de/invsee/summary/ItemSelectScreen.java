@@ -56,11 +56,11 @@ public class ItemSelectScreen extends TileScreen {
 
 	@Override
 	protected void init() {
-		columns = Math.max(9, Math.min(16, (width - 40) / CELL));
+		columns = Math.max(9, Math.min(12, (width - 152) / CELL));
 		rows = Math.max(1, Math.min(9, (height - 98) / CELL));
 		winW = columns * CELL + 24;
 		winH = rows * CELL + 92;
-		winX = (width - winW) / 2;
+		winX = Preview.windowX(width, winW);
 		winY = Math.max(2, (height - winH) / 2);
 		gridX = winX + 8;
 		gridY = winY + 50;
@@ -154,6 +154,7 @@ public class ItemSelectScreen extends TileScreen {
 			refresh();
 		});
 		button(context, winX + 16 + 2 * third, by, third, 18, Settings.t("Fertig", "Done"), false, this::close);
+		Preview.draw(context, winX + winW + 4, winY, Preview.width(width, winW), winH, height);
 		if (hovered != null) context.drawItemTooltip(textRenderer, hovered.stack(), mouseX, mouseY);
 	}
 

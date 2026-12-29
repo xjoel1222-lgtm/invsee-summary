@@ -49,6 +49,7 @@ Přetáhni tlačítka menu
 Tažení = posun, kolečko = velikost
 Velikost: 
 Obnovit
+Náhled
 Fialová
 Bílá
 Tyrkysová

@@ -49,6 +49,7 @@ Dra menyknappene
 Dra = flytt, hjul = størrelse
 Størrelse: 
 Tilbakestill
+Forhåndsvisning
 Lilla
 Hvit
 Turkis
