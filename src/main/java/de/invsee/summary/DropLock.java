@@ -4,8 +4,10 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.util.Arm;
 
 import java.util.Set;
 
@@ -41,6 +43,27 @@ public final class DropLock {
 			if (!locked.contains(Registries.ITEM.getId(slot.getStack().getItem()).toString())) continue;
 			lock(context, guiX + slot.x + 10, guiY + slot.y - 1);
 		}
+	}
+
+	/** Schlösser auf der Hotbar und der Zweithand im Spiel. */
+	public static void drawHotbarLocks(DrawContext context) {
+		MinecraftClient client = MinecraftClient.getInstance();
+		Set<String> locked = ids();
+		if (client.player == null || locked.isEmpty()) return;
+		int middle = context.getScaledWindowWidth() / 2;
+		int y = context.getScaledWindowHeight() - 19;
+		for (int i = 0; i < 9; i++) {
+			if (isIn(locked, client.player.getInventory().getStack(i))) lock(context, middle - 90 + i * 20 + 12, y - 1);
+		}
+		if (isIn(locked, client.player.getOffHandStack())) {
+			// Die Zweithand liegt auf der Seite gegenüber der Haupthand
+			int x = client.player.getMainArm() == Arm.RIGHT ? middle - 117 : middle + 101;
+			lock(context, x + 10, y - 1);
+		}
+	}
+
+	private static boolean isIn(Set<String> locked, ItemStack stack) {
+		return !stack.isEmpty() && locked.contains(Registries.ITEM.getId(stack.getItem()).toString());
 	}
 
 	/** Kleines Schloss aus einzelnen Rechtecken. */

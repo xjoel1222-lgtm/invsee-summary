@@ -1,0 +1,3 @@
+Schriftarten aus Google Fonts (SIL Open Font License 1.1 bzw. Apache 2.0):
+Press Start 2P, Pacifico, Bangers, Comic Neue, Orbitron, Creepster, Lobster, VT323, Permanent Marker (Apache 2.0)
+https://openfontlicense.org  https://www.apache.org/licenses/LICENSE-2.0

@@ -101,6 +101,8 @@ public enum Design {
 
 	/** Für die Einblend-Animation: 0 = unsichtbar, 1 = ganz sichtbar. */
 	public static float fade = 1f;
+	/** true = Motiv steht still (spart Leistung im Design-Menü). */
+	public static boolean still = false;
 
 	public final Category category;
 	private final String de, en;
@@ -132,7 +134,7 @@ public enum Design {
 	/** Zeichnet ein Item-Kästchen mit Anzahl (oder in der Vorschau mit Namen). */
 	public void draw(DrawContext context, TextRenderer font, ItemStack icon, String value, boolean empty,
 			int x, int y, int width) {
-		long time = System.currentTimeMillis();
+		long time = still ? 1200 : System.currentTimeMillis();
 		int first = top;
 		int second = bottom;
 		if (effect == Effect.RAINBOW) {
@@ -154,7 +156,7 @@ public enum Design {
 
 		int color = Settings.textColor() != 0 ? Settings.textColor() : text;
 		boolean dark = ((color >> 16) & 0xFF) < 0x80 && ((color >> 8) & 0xFF) < 0x80;
-		context.drawText(font, value, x + 28, y + 7, empty ? 0xFFA0A0A0 : color, !dark);
+		context.drawText(font, Settings.lit(value), x + 28, y + 7, empty ? 0xFFA0A0A0 : color, !dark);
 	}
 
 	/** Wendet Deckkraft und Einblenden auf eine Farbe an. */

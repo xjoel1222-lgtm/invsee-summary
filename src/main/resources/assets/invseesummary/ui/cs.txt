@@ -1,0 +1,70 @@
+Vybrat vzhled
+Vše
+Vlastní vzhled
+Namíchej barvy. Pravý klik na vzhled = oblíbený.
+Hotovo
+Nahoře
+Dole
+Zvýraznění
+Červená
+Zelená
+Modrá
+Použít
+Zpět
+Písmo
+Tučné
+Kurzíva
+Drop-Tweaks: zámek
+Předměty k počítání
+Zobrazit: vybrané
+§6★ Oblíbené
+Zobrazit: vše
+ vybráno · pravý klik = oblíbené
+Zrušit vše
+Jazyk
+Počítací menu
+Pozice a velikost
+Barva textu
+Barva čísel.
+Rohy
+Kulatá nebo hranatá pole.
+hranaté
+kulaté
+Pole se při otevření zasunou.
+Krytí: 
+Vyber písmo modu.
+Vyber jazyk modu.
+Klávesa
+Klávesa pro otevření menu.
+Stiskni klávesu
+Tlačítka menu
+Obnovit vše
+Předměty, vzhled, pozice, klávesa a funkce na výchozí.
+§cKlikni znovu
+Přetáhni tlačítka menu
+Tažení = posun, kolečko = velikost
+Velikost: 
+Obnovit
+Hledat
+Hledat...
+Červená ochr. výbuchu
+Zbroj s ochranou proti výbuchu zčervená.
+Zobrazení předmětů
+Zapne nebo vypne pole.
+Vlastní inventář
+Zobrazit i ve tvém inventáři.
+Skrýt 0x
+Skryje chybějící předměty.
+Ve stacích
+Ukáže např. 2s+10 místo 138x.
+Bílá
+Černá
+Zlatá
+Tyrkysová
+Růžová
+Vzhled
+Drahokamy
+Příroda
+Neon
+Tmavé
+Speciální

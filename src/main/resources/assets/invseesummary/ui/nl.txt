@@ -1,0 +1,70 @@
+Kies ontwerp
+Alle
+Eigen ontwerp
+Meng je kleuren. Rechtsklik op ontwerp = favoriet.
+Klaar
+Boven
+Onder
+Accent
+Rood
+Groen
+Blauw
+Gebruik
+Terug
+Lettertype
+Vet
+Cursief
+Drop-Tweaks: items vergrendelen
+Items om te tellen
+Weergave: gekozen
+§6★ Favorieten
+Weergave: alle
+ gekozen · rechtsklik = favoriet
+Alles wissen
+Taal
+Rekenmenu
+Pos. en grootte
+Tekstkleur
+Kleur van de getallen.
+Hoeken
+Ronde of vierkante vakjes.
+vierkant
+rond
+Vakjes schuiven in beeld.
+Dekking: 
+Kies het lettertype.
+Kies de taal van de mod.
+Toets
+Toets die het menu opent.
+Druk een toets
+Menuknoppen
+Alles resetten
+Items, ontwerpen, positie, toets en functies naar standaard.
+§cKlik nogmaals
+Sleep de menuknoppen
+Slepen = verplaatsen, wiel = grootte
+Grootte: 
+Reset
+Zoeken
+Zoeken...
+Rode explosiebesch.
+Harnas met Blast Protection wordt rood.
+Itemweergave
+Vakjes aan of uit.
+Eigen inventaris
+Ook in je eigen inventaris tonen.
+0x verbergen
+Verberg items die er niet zijn.
+In stacks
+Toont bv. 2s+10 in plaats van 138x.
+Wit
+Zwart
+Goud
+Turkoois
+Roze
+Ontwerp
+Edelstenen
+Natuur
+Neon
+Donker
+Speciaal

@@ -1,6 +1,7 @@
 package de.invsee.summary;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
 import java.io.IOException;
@@ -9,7 +10,10 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
@@ -18,6 +22,8 @@ public final class Settings {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("invseesummary_settings.properties");
 	private static final Properties VALUES = new Properties();
 	private static boolean loaded = false;
+	// Listen werden sehr oft abgefragt, deshalb nur einmal zerlegen
+	private static final Map<String, Set<String>> SETS = new HashMap<>();
 
 	/** Textfarben; 0 = Farbe des Designs. */
 	public static final int[] TEXT_COLORS = {0, 0xFFFFFFFF, 0xFF202020, 0xFFFFD040, 0xFF60E8FF, 0xFF80FF70, 0xFFFF6060, 0xFFFF80D0};
@@ -50,6 +56,7 @@ public final class Settings {
 
 	public static void reset() {
 		values().clear();
+		SETS.clear();
 		save();
 	}
 
@@ -77,41 +84,55 @@ public final class Settings {
 	}
 
 	public static Set<String> getSet(String key) {
-		Set<String> set = new LinkedHashSet<>(Arrays.asList(values().getProperty(key, "").split(",")));
-		set.remove("");
-		return set;
+		return SETS.computeIfAbsent(key, k -> {
+			Set<String> set = new LinkedHashSet<>(Arrays.asList(values().getProperty(k, "").split(",")));
+			set.remove("");
+			return Collections.unmodifiableSet(set);
+		});
 	}
 
 	/** Fügt den Eintrag hinzu oder entfernt ihn. */
 	public static void toggleInSet(String key, String entry) {
-		Set<String> set = getSet(key);
+		Set<String> set = new LinkedHashSet<>(getSet(key));
 		if (!set.remove(entry)) set.add(entry);
 		values().setProperty(key, String.join(",", set));
+		SETS.remove(key);
 		save();
 	}
 
 	public static void clear(String key) {
 		values().remove(key);
+		SETS.remove(key);
 		save();
 	}
 
-	// ---- Sprache ----
-
-	public static boolean english() {
-		return getBool("english", false);
+	public static String getString(String key, String fallback) {
+		return values().getProperty(key, fallback);
 	}
+
+	public static void setString(String key, String value) {
+		values().setProperty(key, value);
+		save();
+	}
+
+	// ---- Sprache und Schrift ----
 
 	public static String s(String de, String en) {
-		return english() ? en : de;
+		return Languages.translate(de, en);
 	}
 
-	public static Text t(String de, String en) {
-		return Text.literal(s(de, en));
+	/** Text in der gewählten Schriftart. */
+	public static MutableText lit(String text) {
+		return Text.literal(text).setStyle(Fonts.current().style());
+	}
+
+	public static MutableText t(String de, String en) {
+		return lit(s(de, en));
 	}
 
 	public static String textColorName() {
 		int i = Math.floorMod(getInt("textColor", 0), TEXT_COLORS.length);
-		return english() ? COLORS_EN[i] : COLORS_DE[i];
+		return s(COLORS_DE[i], COLORS_EN[i]);
 	}
 
 	public static int textColor() {

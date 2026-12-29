@@ -1,0 +1,70 @@
+Choisir un design
+Tous
+Design perso
+Mélange tes couleurs. Clic droit sur un design = favori.
+Terminé
+Haut
+Bas
+Accent
+Rouge
+Vert
+Bleu
+Utiliser
+Retour
+Police
+Gras
+Italique
+Drop-Tweaks : verrouiller
+Objets à compter
+Vue : choisis
+§6★ Favoris
+Vue : tous
+ choisis · clic droit = favori
+Tout retirer
+Langue
+Menu de calcul
+Pos. et taille
+Couleur du texte
+Couleur des nombres.
+Coins
+Cases rondes ou carrées.
+carré
+rond
+Les cases glissent à l'ouverture.
+Opacité : 
+Choisir la police du mod.
+Choisir la langue du mod.
+Touche
+Touche qui ouvre le menu.
+Appuie sur une touche
+Boutons du menu
+Tout réinitialiser
+Objets, designs, position, touche et fonctions par défaut.
+§cClique encore
+Déplace les boutons du menu
+Glisser = déplacer, molette = taille
+Taille : 
+Réinit.
+Recherche
+Rechercher...
+Prot. explosions rouge
+L'armure avec Protection contre les explosions devient rouge.
+Affichage des objets
+Affiche ou masque les cases.
+Mon inventaire
+Afficher aussi dans ton inventaire.
+Masquer 0x
+Masquer les objets absents.
+En piles
+Affiche p. ex. 2s+10 au lieu de 138x.
+Blanc
+Noir
+Or
+Turquoise
+Rose
+Design
+Gemmes
+Nature
+Néon
+Sombre
+Spécial

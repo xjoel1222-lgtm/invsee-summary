@@ -1,0 +1,70 @@
+Choose design
+All
+Custom design
+Mix your own colors. Right-click a design = favorite.
+Done
+Top
+Bottom
+Accent
+Red
+Green
+Blue
+Use
+Back
+Font
+Bold
+Italic
+Drop tweaks: lock items
+Items to count
+View: Selected
+§6★ Favorites
+View: All
+ selected · right-click = favorite
+Clear all
+Language
+Calculator Mod
+Pos. & Size
+Text color
+Color of the numbers.
+Corners
+Round or square boxes.
+square
+round
+Boxes slide in when opened.
+Opacity: 
+Choose the font of the mod.
+Choose the language of the mod.
+Key
+Key that opens the menu.
+Press a key
+Menu buttons
+Reset everything
+Items, designs, position, key and features back to default.
+§cClick again
+Drag the menu buttons
+Drag = move, slider/wheel = size
+Size: 
+Reset
+Search
+Search...
+Red Blast Prot
+Worn armor with Blast Protection turns red.
+Item display
+Turn the item boxes on or off.
+Own inventory
+Also show boxes in your inventory.
+Hide 0x
+Hide items that are not there.
+In stacks
+Shows e.g. 2s+10 instead of 138x.
+White
+Black
+Gold
+Aqua
+Pink
+Design
+Gems
+Nature
+Neon
+Dark
+Special

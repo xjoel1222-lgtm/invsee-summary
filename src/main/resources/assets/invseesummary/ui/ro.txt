@@ -1,0 +1,70 @@
+Alege design
+Toate
+Design propriu
+Amestecă culori. Clic dreapta pe design = favorit.
+Gata
+Sus
+Jos
+Accent
+Roșu
+Verde
+Albastru
+Folosește
+Înapoi
+Font
+Aldin
+Cursiv
+Drop-Tweaks: blocare
+Obiecte de numărat
+Vezi: alese
+§6★ Favorite
+Vezi: toate
+ alese · clic dreapta = favorit
+Șterge tot
+Limbă
+Meniu de calcul
+Poz. și mărime
+Culoare text
+Culoarea numerelor.
+Colțuri
+Casete rotunde sau pătrate.
+pătrat
+rotund
+Casetele alunecă la deschidere.
+Opacitate: 
+Alege fontul modului.
+Alege limba modului.
+Tastă
+Tasta care deschide meniul.
+Apasă o tastă
+Butoane meniu
+Resetează tot
+Obiecte, design, poziție, tastă și funcții implicite.
+§cMai apasă o dată
+Trage butoanele
+Trage = mută, rotiță = mărime
+Mărime: 
+Resetare
+Caută
+Caută...
+Prot. explozii roșie
+Armura cu Blast Protection devine roșie.
+Afișare obiecte
+Pornește sau oprește casetele.
+Inventarul meu
+Arată și în inventarul tău.
+Ascunde 0x
+Ascunde obiectele lipsă.
+În stive
+Arată ex. 2s+10 în loc de 138x.
+Alb
+Negru
+Auriu
+Turcoaz
+Roz
+Design
+Nestemate
+Natură
+Neon
+Întunecat
+Special

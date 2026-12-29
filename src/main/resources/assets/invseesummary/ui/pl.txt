@@ -1,0 +1,70 @@
+Wybierz wygląd
+Wszystkie
+Własny wygląd
+Mieszaj kolory. Prawy klik na wygląd = ulubiony.
+Gotowe
+Góra
+Dół
+Akcent
+Czerwony
+Zielony
+Niebieski
+Użyj
+Wstecz
+Czcionka
+Pogrubienie
+Kursywa
+Drop-Tweaks: blokada
+Przedmioty do liczenia
+Widok: wybrane
+§6★ Ulubione
+Widok: wszystkie
+ wybrane · prawy klik = ulubione
+Wyczyść
+Język
+Menu liczenia
+Poz. i rozmiar
+Kolor tekstu
+Kolor liczb.
+Rogi
+Okrągłe lub kwadratowe pola.
+kwadrat
+okrągłe
+Pola wsuwają się przy otwarciu.
+Krycie: 
+Wybierz czcionkę moda.
+Wybierz język moda.
+Klawisz
+Klawisz otwierający menu.
+Naciśnij klawisz
+Przyciski menu
+Resetuj wszystko
+Przywróć domyślne przedmioty, wygląd, pozycję, klawisz i funkcje.
+§cKliknij ponownie
+Przeciągnij przyciski
+Przeciągnij = ruch, kółko = rozmiar
+Rozmiar: 
+Reset
+Szukaj
+Szukaj...
+Czerwona ochr. wybuch.
+Zbroja z ochroną przed wybuchami jest czerwona.
+Pokaż przedmioty
+Włącz lub wyłącz pola.
+Mój ekwipunek
+Pokazuj też w twoim ekwipunku.
+Ukryj 0x
+Ukrywa brakujące przedmioty.
+W stackach
+Pokazuje np. 2s+10 zamiast 138x.
+Biały
+Czarny
+Złoty
+Turkusowy
+Różowy
+Wygląd
+Klejnoty
+Natura
+Neon
+Ciemne
+Specjalne

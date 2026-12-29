@@ -1,0 +1,70 @@
+Välj design
+Alla
+Egen design
+Blanda färger. Högerklick på design = favorit.
+Klar
+Topp
+Botten
+Accent
+Röd
+Grön
+Blå
+Använd
+Tillbaka
+Typsnitt
+Fet
+Kursiv
+Drop-Tweaks: lås föremål
+Föremål att räkna
+Visa: valda
+§6★ Favoriter
+Visa: alla
+ valda · högerklick = favorit
+Rensa alla
+Språk
+Räknemeny
+Pos. och storlek
+Textfärg
+Sifforna får denna färg.
+Hörn
+Runda eller fyrkantiga rutor.
+fyrkant
+rund
+Rutorna glider in.
+Opacitet: 
+Välj moddens typsnitt.
+Välj moddens språk.
+Tangent
+Tangent som öppnar menyn.
+Tryck en tangent
+Menyknappar
+Återställ allt
+Föremål, design, position, tangent och funktioner återställs.
+§cKlicka igen
+Dra menyknapparna
+Dra = flytta, hjul = storlek
+Storlek: 
+Återställ
+Sök
+Sök...
+Röd sprängskydd
+Rustning med Blast Protection blir röd.
+Föremålsvisning
+Slå på eller av rutorna.
+Eget förråd
+Visa även i ditt förråd.
+Dölj 0x
+Dölj föremål som saknas.
+I stackar
+Visar t.ex. 2s+10 i stället för 138x.
+Vit
+Svart
+Guld
+Turkos
+Rosa
+Design
+Ädelstenar
+Natur
+Neon
+Mörk
+Speciell

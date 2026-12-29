@@ -1,0 +1,70 @@
+Scegli design
+Tutti
+Design personale
+Mescola i tuoi colori. Clic destro = preferito.
+Fatto
+Sopra
+Sotto
+Accento
+Rosso
+Verde
+Blu
+Usa
+Indietro
+Carattere
+Grassetto
+Corsivo
+Drop-Tweaks: blocca oggetti
+Oggetti da contare
+Vista: scelti
+§6★ Preferiti
+Vista: tutti
+ scelti · clic destro = preferito
+Togli tutti
+Lingua
+Menu di calcolo
+Pos. e grandezza
+Colore testo
+Colore dei numeri.
+Angoli
+Riquadri tondi o quadrati.
+quadrato
+tondo
+I riquadri scorrono all'apertura.
+Opacità: 
+Scegli il carattere della mod.
+Scegli la lingua della mod.
+Tasto
+Tasto che apre il menu.
+Premi un tasto
+Pulsanti del menu
+Ripristina tutto
+Oggetti, design, posizione, tasto e funzioni predefiniti.
+§cClicca ancora
+Trascina i pulsanti
+Trascina = sposta, rotella = grandezza
+Grandezza: 
+Ripristina
+Cerca
+Cerca...
+Prot. esplosioni rossa
+L'armatura con Protezione esplosioni diventa rossa.
+Mostra oggetti
+Attiva o disattiva i riquadri.
+Mio inventario
+Mostra anche nel tuo inventario.
+Nascondi 0x
+Nasconde gli oggetti assenti.
+In stack
+Mostra es. 2s+10 invece di 138x.
+Bianco
+Nero
+Oro
+Turchese
+Rosa
+Design
+Gemme
+Natura
+Neon
+Scuro
+Speciale

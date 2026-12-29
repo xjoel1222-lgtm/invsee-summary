@@ -1,0 +1,70 @@
+Escolher design
+Todos
+Design próprio
+Misture cores. Clique direito num design = favorito.
+Pronto
+Cima
+Baixo
+Destaque
+Vermelho
+Verde
+Azul
+Usar
+Voltar
+Fonte
+Negrito
+Itálico
+Drop-Tweaks: travar itens
+Itens para contar
+Ver: escolhidos
+§6★ Favoritos
+Ver: todos
+ escolhidos · clique direito = favorito
+Limpar tudo
+Idioma
+Menu de contas
+Pos. e tamanho
+Cor do texto
+Cor dos números.
+Cantos
+Caixas redondas ou quadradas.
+quadrado
+redondo
+As caixas deslizam ao abrir.
+Opacidade: 
+Escolha a fonte do mod.
+Escolha o idioma do mod.
+Tecla
+Tecla que abre o menu.
+Pressione uma tecla
+Botões do menu
+Redefinir tudo
+Itens, designs, posição, tecla e funções no padrão.
+§cClique de novo
+Arraste os botões
+Arrastar = mover, rolagem = tamanho
+Tamanho: 
+Redefinir
+Busca
+Buscar...
+Prot. explosão vermelha
+Armadura com Proteção contra Explosões fica vermelha.
+Mostrar itens
+Liga ou desliga as caixas.
+Meu inventário
+Mostrar também no seu inventário.
+Ocultar 0x
+Oculta itens que não existem.
+Em stacks
+Mostra ex. 2s+10 em vez de 138x.
+Branco
+Preto
+Ouro
+Turquesa
+Rosa
+Design
+Gemas
+Natureza
+Neon
+Escuro
+Especial

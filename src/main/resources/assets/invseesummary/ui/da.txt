@@ -1,0 +1,70 @@
+Vælg design
+Alle
+Eget design
+Bland farver. Højreklik på design = favorit.
+Færdig
+Top
+Bund
+Accent
+Rød
+Grøn
+Blå
+Brug
+Tilbage
+Skrifttype
+Fed
+Kursiv
+Drop-Tweaks: lås ting
+Ting der tælles
+Vis: valgte
+§6★ Favoritter
+Vis: alle
+ valgt · højreklik = favorit
+Ryd alle
+Sprog
+Regnemenu
+Pos. og størrelse
+Tekstfarve
+Tallenes farve.
+Hjørner
+Runde eller firkantede felter.
+firkant
+rund
+Felterne glider ind.
+Dækning: 
+Vælg skrifttypen.
+Vælg modens sprog.
+Tast
+Tast der åbner menuen.
+Tryk på en tast
+Menuknapper
+Nulstil alt
+Ting, design, position, tast og funktioner nulstilles.
+§cKlik igen
+Træk menuknapperne
+Træk = flyt, hjul = størrelse
+Størrelse: 
+Nulstil
+Søg
+Søg...
+Rød eksplosionsværn
+Rustning med Blast Protection bliver rød.
+Tingvisning
+Slå felterne til eller fra.
+Eget inventar
+Vis også i dit inventar.
+Skjul 0x
+Skjul ting der mangler.
+I stakke
+Viser fx 2s+10 i stedet for 138x.
+Hvid
+Sort
+Guld
+Turkis
+Lyserød
+Design
+Ædelsten
+Natur
+Neon
+Mørk
+Speciel

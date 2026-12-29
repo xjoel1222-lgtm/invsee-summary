@@ -1,0 +1,70 @@
+Velg design
+Alle
+Eget design
+Bland farger. Høyreklikk på design = favoritt.
+Ferdig
+Topp
+Bunn
+Aksent
+Rød
+Grønn
+Blå
+Bruk
+Tilbake
+Skrifttype
+Fet
+Kursiv
+Drop-Tweaks: lås ting
+Ting som telles
+Vis: valgte
+§6★ Favoritter
+Vis: alle
+ valgt · høyreklikk = favoritt
+Fjern alle
+Språk
+Regnemeny
+Pos. og størrelse
+Tekstfarge
+Fargen på tallene.
+Hjørner
+Runde eller firkantede bokser.
+firkant
+rund
+Boksene glir inn.
+Dekkevne: 
+Velg skrifttypen.
+Velg språket.
+Tast
+Tasten som åpner menyen.
+Trykk en tast
+Menyknapper
+Tilbakestill alt
+Ting, design, posisjon, tast og funksjoner tilbakestilles.
+§cKlikk igjen
+Dra menyknappene
+Dra = flytt, hjul = størrelse
+Størrelse: 
+Tilbakestill
+Søk
+Søk...
+Rødt eksplosjonsvern
+Rustning med Blast Protection blir rød.
+Tingvisning
+Slå boksene av eller på.
+Eget inventar
+Vis også i ditt inventar.
+Skjul 0x
+Skjul ting som mangler.
+I stabler
+Viser f.eks. 2s+10 i stedet for 138x.
+Hvit
+Svart
+Gull
+Turkis
+Rosa
+Design
+Edelstener
+Natur
+Neon
+Mørk
+Spesiell

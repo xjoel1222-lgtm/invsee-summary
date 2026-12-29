@@ -1,0 +1,197 @@
+package de.invsee.summary;
+
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntConsumer;
+
+/** Grundlage aller Menüs im Glas-Design: selbst gezeichnete Buttons, Schalter und Regler. */
+public abstract class TileScreen extends Screen {
+	/** Ein anklickbarer Bereich. */
+	private record Area(int x, int y, int width, int height, Runnable action) {}
+
+	private final List<Area> areas = new ArrayList<>();
+	private final Map<String, Float> animations = new HashMap<>();
+	protected final Screen parent;
+	protected int mouseX, mouseY;
+	private String activeSlider;
+	private long lastFrame;
+	private float step;
+	private Text tooltip;
+
+	protected TileScreen(Text title, Screen parent) {
+		super(title);
+		this.parent = parent;
+	}
+
+	/** Kein Abdunkeln und kein Weichzeichnen: die Welt bleibt klar sichtbar. */
+	@Override
+	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+	}
+
+	@Override
+	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+		this.mouseX = mouseX;
+		this.mouseY = mouseY;
+		long now = System.currentTimeMillis();
+		step = Math.min(1f, (now - lastFrame) / 110f);
+		lastFrame = now;
+		areas.clear(); // wird beim Zeichnen neu gefüllt
+		tooltip = null;
+		draw(context);
+		super.render(context, mouseX, mouseY, delta); // Suchleisten liegen über dem Glas
+		if (tooltip != null) context.drawTooltip(textRenderer, tooltip, mouseX, mouseY);
+	}
+
+	protected abstract void draw(DrawContext context);
+
+	protected void tooltip(Text text) {
+		tooltip = text;
+	}
+
+	protected boolean over(int x, int y, int w, int h) {
+		return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+	}
+
+	protected void area(int x, int y, int w, int h, Runnable action) {
+		areas.add(new Area(x, y, w, h, action));
+	}
+
+	/** Weicher Übergang zwischen 0 und 1. */
+	protected float animate(String id, boolean active) {
+		float target = active ? 1f : 0f;
+		float value = animations.getOrDefault(id, target);
+		value += Math.max(-step, Math.min(step, target - value));
+		animations.put(id, value);
+		return value;
+	}
+
+	/** Text, der bei breiten Schriftarten verkleinert statt abgeschnitten wird. */
+	protected void text(DrawContext context, Text text, int x, int y, int maxWidth, int color) {
+		int w = textRenderer.getWidth(text);
+		if (w <= maxWidth) {
+			context.drawTextWithShadow(textRenderer, text, x, y, color);
+			return;
+		}
+		float scale = maxWidth / (float) w;
+		context.getMatrices().pushMatrix();
+		context.getMatrices().translate(x, y + 4 * (1 - scale));
+		context.getMatrices().scale(scale, scale);
+		context.drawTextWithShadow(textRenderer, text, 0, 0, color);
+		context.getMatrices().popMatrix();
+	}
+
+	protected void centered(DrawContext context, Text text, int middle, int y, int maxWidth, int color) {
+		int w = Math.min(maxWidth, textRenderer.getWidth(text));
+		text(context, text, middle - w / 2, y, maxWidth, color);
+	}
+
+	/** Glas-Button mit zentrierter Beschriftung; gibt zurück, ob die Maus darauf ist. */
+	protected boolean button(DrawContext context, int x, int y, int w, int h, Text label, boolean selected,
+			Runnable action) {
+		boolean over = over(x, y, w, h);
+		Glass.pane(context, x, y, w, h, animate("b" + x + "," + y, over), selected);
+		centered(context, label, x + w / 2, y + (h - 8) / 2, w - 6, Glass.TEXT);
+		area(x, y, w, h, action);
+		return over;
+	}
+
+	/** Glasfläche zum Anklicken ohne Beschriftung. */
+	protected boolean card(DrawContext context, int x, int y, int w, int h, boolean selected, Runnable action) {
+		boolean over = over(x, y, w, h);
+		Glass.pane(context, x, y, w, h, animate("c" + x + "," + y, over), selected);
+		area(x, y, w, h, action);
+		return over;
+	}
+
+	/** Fenster mit Titel und Schließen-Knopf. */
+	protected void window(DrawContext context, int x, int y, int w, int h) {
+		Glass.window(context, x, y, w, h);
+		text(context, Settings.lit(title.getString()), x + 10, y + 9, w - 40, Glass.TEXT);
+		context.fill(x + 8, y + 23, x + w - 8, y + 24, Glass.LINE);
+		closeButton(context, x + w - 21, y + 5);
+	}
+
+	protected void closeButton(DrawContext context, int x, int y) {
+		boolean over = over(x, y, 15, 15);
+		Glass.pane(context, x, y, 15, 15, animate("close", over), false);
+		Glass.icon(context, x + 4, y + 4, Glass.CROSS, Glass.TEXT);
+		area(x, y, 15, 15, this::close);
+	}
+
+	/** Dünner Regler; sein Wert folgt der Maus, solange die Taste gedrückt ist. */
+	protected void slider(DrawContext context, String id, int x, int y, int w, int min, int max, int value,
+			IntConsumer onChange) {
+		if (id.equals(activeSlider)) {
+			float part = Math.max(0, Math.min(1, (mouseX - x) / (float) w));
+			int next = Math.round(min + part * (max - min));
+			if (next != value) {
+				onChange.accept(next);
+				value = next;
+			}
+		}
+		int knob = x + Math.round((value - min) / (float) (max - min) * (w - 6));
+		context.fill(x, y + 4, x + w, y + 6, 0x40FFFFFF);
+		context.fill(x, y + 4, knob + 3, y + 6, 0xF0FFFFFF);
+		Glass.fill(context, knob, y, 6, 10, 0xFFFFFFFF);
+		area(x - 3, y - 2, w + 6, 14, () -> activeSlider = id);
+	}
+
+	/** Schmale Scrollleiste. */
+	protected void scrollbar(DrawContext context, int x, int y, int height, int thumbY, int thumbHeight,
+			boolean active) {
+		context.fill(x + 1, y, x + 3, y + height, 0x30FFFFFF);
+		Glass.fill(context, x, thumbY, 4, thumbHeight, active ? 0xFFFFFFFF : 0xA0FFFFFF);
+	}
+
+	/** Suchleiste auf Glas. */
+	protected TextFieldWidget search(int x, int y, int w, String value, java.util.function.Consumer<String> changed) {
+		TextFieldWidget field = new TextFieldWidget(textRenderer, x + 6, y + 5, w - 12, 10,
+				Settings.t("Suche", "Search"));
+		field.setDrawsBackground(false);
+		field.setText(value);
+		field.setPlaceholder(Settings.t("Suchen...", "Search..."));
+		field.setChangedListener(changed);
+		addDrawableChild(field);
+		setInitialFocus(field);
+		return field;
+	}
+
+	@Override
+	public boolean mouseClicked(Click click, boolean doubled) {
+		if (click.button() == 0) {
+			// zuletzt gezeichnete Bereiche liegen oben
+			for (int i = areas.size() - 1; i >= 0; i--) {
+				Area area = areas.get(i);
+				if (over(area.x, area.y, area.width, area.height)) {
+					area.action.run();
+					return true;
+				}
+			}
+		}
+		return super.mouseClicked(click, doubled);
+	}
+
+	@Override
+	public boolean mouseReleased(Click click) {
+		activeSlider = null;
+		return super.mouseReleased(click);
+	}
+
+	@Override
+	public void close() {
+		client.setScreen(parent);
+	}
+
+	@Override
+	public boolean shouldPause() {
+		return false;
+	}
+}

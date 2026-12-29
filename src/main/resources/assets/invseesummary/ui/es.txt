@@ -1,0 +1,70 @@
+Elegir diseño
+Todos
+Diseño propio
+Mezcla tus colores. Clic derecho en un diseño = favorito.
+Listo
+Arriba
+Abajo
+Acento
+Rojo
+Verde
+Azul
+Usar
+Atrás
+Fuente
+Negrita
+Cursiva
+Drop-Tweaks: bloquear objetos
+Objetos a contar
+Vista: elegidos
+§6★ Favoritos
+Vista: todos
+ elegidos · clic derecho = favorito
+Quitar todo
+Idioma
+Menú de cuentas
+Pos. y tamaño
+Color del texto
+Color de los números.
+Esquinas
+Cajas redondas o cuadradas.
+cuadrado
+redondo
+Las cajas se deslizan al abrir.
+Opacidad: 
+Elige la fuente del mod.
+Elige el idioma del mod.
+Tecla
+Tecla que abre el menú.
+Pulsa una tecla
+Botones del menú
+Restablecer todo
+Objetos, diseños, posición, tecla y funciones por defecto.
+§cClic otra vez
+Arrastra los botones
+Arrastrar = mover, rueda = tamaño
+Tamaño: 
+Reiniciar
+Buscar
+Buscar...
+Prot. explosiones roja
+La armadura con Protección contra explosiones se ve roja.
+Mostrar objetos
+Activa o desactiva las cajas.
+Mi inventario
+Mostrar también en tu inventario.
+Ocultar 0x
+Oculta los objetos que no hay.
+En stacks
+Muestra p. ej. 2s+10 en vez de 138x.
+Blanco
+Negro
+Oro
+Turquesa
+Rosa
+Diseño
+Gemas
+Naturaleza
+Neón
+Oscuro
+Especial

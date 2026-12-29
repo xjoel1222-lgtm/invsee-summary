@@ -4,6 +4,8 @@ import de.invsee.summary.mixin.HandledScreenAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -45,6 +47,9 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			}
 		});
 
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("invseesummary", "locks"),
+				(context, tickCounter) -> DropLock.drawHotbarLocks(context));
+
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			// Schloss-Symbole in allen Inventar-Fenstern (nicht im Kreativmenü)
 			if (screen instanceof HandledScreen<?> handled && !(screen instanceof CreativeInventoryScreen)) {
@@ -59,7 +64,7 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			SummaryPanel.openedAt = System.currentTimeMillis();
 
 			Screens.getButtons(screen).add(ButtonWidget
-					.builder(Text.literal("Summary-Menü"), b -> client.setScreen(new MainMenuScreen(container)))
+					.builder(Settings.lit("Summary-Menü"), b -> client.setScreen(new MainMenuScreen(container)))
 					.dimensions(4, 4, 90, 20)
 					.build());
 

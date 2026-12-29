@@ -1,0 +1,70 @@
+Dizájn választása
+Mind
+Saját dizájn
+Keverj színeket. Jobb klikk = kedvenc.
+Kész
+Fent
+Lent
+Kiemelés
+Piros
+Zöld
+Kék
+Használ
+Vissza
+Betűtípus
+Félkövér
+Dőlt
+Drop-Tweaks: zárolás
+Számolandó tárgyak
+Nézet: kijelölt
+§6★ Kedvencek
+Nézet: mind
+ kijelölve · jobb klikk = kedvenc
+Törlés
+Nyelv
+Számoló menü
+Hely és méret
+Szövegszín
+A számok színe.
+Sarkok
+Kerek vagy szögletes dobozok.
+szögletes
+kerek
+A dobozok becsúsznak.
+Átlátszatlanság: 
+Válassz betűtípust.
+Válassz nyelvet.
+Billentyű
+A menüt nyitó billentyű.
+Nyomj egy gombot
+Menügombok
+Minden visszaállítása
+Tárgyak, dizájn, hely, billentyű és funkciók alapra.
+§cKattints újra
+Húzd a menügombokat
+Húzás = mozgatás, görgő = méret
+Méret: 
+Alaphelyzet
+Keresés
+Keresés...
+Piros robbanásvéd.
+A robbanásvédelmes páncél piros lesz.
+Tárgykijelző
+Dobozok be vagy ki.
+Saját eszköztár
+A saját eszköztáradban is mutatja.
+0x elrejtése
+Elrejti a hiányzó tárgyakat.
+Stackekben
+Pl. 2s+10 a 138x helyett.
+Fehér
+Fekete
+Arany
+Türkiz
+Rózsaszín
+Dizájn
+Drágakő
+Természet
+Neon
+Sötét
+Különleges

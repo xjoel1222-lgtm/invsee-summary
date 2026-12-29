@@ -1,0 +1,70 @@
+Tasarım seç
+Hepsi
+Özel tasarım
+Renkleri karıştır. Sağ tık = favori.
+Bitti
+Üst
+Alt
+Vurgu
+Kırmızı
+Yeşil
+Mavi
+Kullan
+Geri
+Yazı tipi
+Kalın
+İtalik
+Drop-Tweaks: eşya kilitle
+Sayılacak eşyalar
+Görünüm: seçili
+§6★ Favoriler
+Görünüm: hepsi
+ seçili · sağ tık = favori
+Temizle
+Dil
+Hesap menüsü
+Konum ve boyut
+Yazı rengi
+Sayıların rengi.
+Köşeler
+Yuvarlak veya kare kutular.
+kare
+yuvarlak
+Kutular açılışta kayar.
+Opaklık: 
+Mod yazı tipini seç.
+Mod dilini seç.
+Tuş
+Menüyü açan tuş.
+Bir tuşa bas
+Menü düğmeleri
+Her şeyi sıfırla
+Eşya, tasarım, konum, tuş ve özellikler varsayılana döner.
+§cTekrar tıkla
+Düğmeleri sürükle
+Sürükle = taşı, tekerlek = boyut
+Boyut: 
+Sıfırla
+Ara
+Ara...
+Kırmızı patlama kor.
+Patlama Korumalı zırh kırmızı olur.
+Eşya gösterimi
+Kutuları aç veya kapat.
+Kendi envanterim
+Envanterinde de göster.
+0x gizle
+Olmayan eşyaları gizle.
+Stack olarak
+138x yerine 2s+10 gösterir.
+Beyaz
+Siyah
+Altın
+Turkuaz
+Pembe
+Tasarım
+Mücevher
+Doğa
+Neon
+Koyu
+Özel

@@ -3,8 +3,6 @@ package de.invsee.summary;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
@@ -16,10 +14,10 @@ import java.util.Locale;
 import java.util.Set;
 
 /** Kreativ-artiges Auswahlmenü mit Suchleiste. */
-public class ItemSelectScreen extends Screen {
+public class ItemSelectScreen extends TileScreen {
 	private static final int CELL = 20;
 
-	private final Screen parent;
+	private int winX, winY, winW, winH;
 	private final boolean locking; // true = Drop-Tweaks, false = Zusammenzählen
 	private final List<Item> shown = new ArrayList<>();
 	private String query = "";
@@ -27,16 +25,12 @@ public class ItemSelectScreen extends Screen {
 	private int scroll = 0;
 	private int columns, rows, gridX, gridY;
 	private Item hovered;
-	private ButtonWidget keyButton;
-	private boolean waitingForKey = false;
 	private boolean dragging = false;
 	private int grab;
-	private int lastMouseX, lastMouseY;
 
 	public ItemSelectScreen(Screen parent, boolean locking) {
 		super(locking ? Settings.t("Drop-Tweaks: Items sperren", "Drop tweaks: lock items")
-				: Settings.t("Items zum Zusammenzählen", "Items to count"));
-		this.parent = parent;
+				: Settings.t("Items zum Zusammenzählen", "Items to count"), parent);
 		this.locking = locking;
 	}
 
@@ -51,42 +45,20 @@ public class ItemSelectScreen extends Screen {
 
 	@Override
 	protected void init() {
-		columns = Math.max(1, Math.min(16, (width - 40) / CELL));
-		rows = Math.max(1, (height - 90) / CELL);
-		gridX = (width - columns * CELL) / 2;
-		gridY = 48;
+		columns = Math.max(9, Math.min(16, (width - 40) / CELL));
+		rows = Math.max(1, Math.min(9, (height - 98) / CELL));
+		winW = columns * CELL + 24;
+		winH = rows * CELL + 92;
+		winX = (width - winW) / 2;
+		winY = Math.max(2, (height - winH) / 2);
+		gridX = winX + 8;
+		gridY = winY + 50;
 
-		int searchX = Math.max(20, width / 2 - 100);
-		TextFieldWidget search = new TextFieldWidget(textRenderer, searchX, 22, width - 2 * searchX, 18, Settings.t("Suche", "Search"));
-		search.setText(query);
-		search.setPlaceholder(Settings.t("Suchen...", "Search..."));
-		search.setChangedListener(text -> {
+		search(winX + 8, winY + 28, winW - 16, query, text -> {
 			query = text;
 			scroll = 0;
 			refresh();
 		});
-		addDrawableChild(search);
-		setInitialFocus(search);
-
-		int by = height - 28;
-		addDrawableChild(ButtonWidget.builder(tabText(), b -> {
-			tab = (tab + 1) % 3;
-			b.setMessage(tabText());
-			scroll = 0;
-			refresh();
-		}).dimensions(width / 2 - 155, by, 100, 20).build());
-		addDrawableChild(ButtonWidget.builder(Settings.t("Alle abwählen", "Clear all"), b -> {
-			if (locking) {
-				DropLock.clear();
-			} else {
-				SummaryConfig.SELECTED.clear();
-				SummaryConfig.save();
-			}
-			refresh();
-		}).dimensions(width / 2 - 50, by, 100, 20).build());
-		addDrawableChild(ButtonWidget.builder(Settings.t("Fertig", "Done"), b -> close())
-				.dimensions(width / 2 + 55, by, 100, 20).build());
-
 		refresh();
 	}
 
@@ -117,13 +89,10 @@ public class ItemSelectScreen extends Screen {
 	}
 
 	@Override
-	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-		super.render(context, mouseX, mouseY, delta);
-		context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFFFF);
-
-		lastMouseX = mouseX;
-		lastMouseY = mouseY;
-		drawScrollbar(context, mouseY);
+	protected void draw(DrawContext context) {
+		window(context, winX, winY, winW, winH);
+		Glass.pane(context, winX + 8, winY + 28, winW - 16, 18, 0, false);
+		drawScrollbar(context);
 
 		hovered = null;
 		int start = scroll * columns;
@@ -135,8 +104,9 @@ public class ItemSelectScreen extends Screen {
 			boolean selected = isChosen(item);
 			boolean over = mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL;
 
-			context.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1,
-					selected ? 0xFF2E7D32 : over ? 0x80FFFFFF : 0x60000000);
+			Glass.fill(context, x + 1, y + 1, CELL - 2, CELL - 2,
+					selected ? 0x70FFFFFF : over ? 0x40FFFFFF : 0x14FFFFFF);
+			if (selected) Glass.outline(context, x, y, CELL, CELL, 0xFFFFFFFF);
 			context.drawItem(item.getDefaultStack(), x + 2, y + 2);
 			if (favorites.contains(Registries.ITEM.getId(item).toString())) {
 				context.fill(x + 1, y + 1, x + 5, y + 5, 0xFFFFC020); // Favoriten-Markierung
@@ -145,9 +115,27 @@ public class ItemSelectScreen extends Screen {
 			if (over) hovered = item;
 		}
 
-		context.drawCenteredTextWithShadow(textRenderer,
-				Text.literal((locking ? DropLock.ids().size() : SummaryConfig.SELECTED.size())
-						+ Settings.s(" gewählt · Rechtsklick = Favorit", " selected · right-click = favorite")), width / 2, height - 40, 0xFFA0A0A0);
+		centered(context, Settings.lit((locking ? DropLock.ids().size() : SummaryConfig.SELECTED.size())
+				+ Settings.s(" gewählt · Rechtsklick = Favorit", " selected · right-click = favorite")),
+				winX + winW / 2, gridY + rows * CELL + 6, winW - 16, Glass.MUTED);
+
+		int by = winY + winH - 23;
+		int third = (winW - 24) / 3;
+		button(context, winX + 8, by, third, 18, tabText(), false, () -> {
+			tab = (tab + 1) % 3;
+			scroll = 0;
+			refresh();
+		});
+		button(context, winX + 12 + third, by, third, 18, Settings.t("Alle abwählen", "Clear all"), false, () -> {
+			if (locking) {
+				DropLock.clear();
+			} else {
+				SummaryConfig.SELECTED.clear();
+				SummaryConfig.save();
+			}
+			refresh();
+		});
+		button(context, winX + 16 + 2 * third, by, third, 18, Settings.t("Fertig", "Done"), false, this::close);
 		if (hovered != null) context.drawItemTooltip(textRenderer, hovered.getDefaultStack(), mouseX, mouseY);
 	}
 
@@ -165,15 +153,13 @@ public class ItemSelectScreen extends Screen {
 		return gridY + (rows * CELL - thumbHeight()) * scroll / maxScroll();
 	}
 
-	private void drawScrollbar(DrawContext context, int mouseY) {
+	private void drawScrollbar(DrawContext context) {
 		int travel = rows * CELL - thumbHeight();
 		if (dragging && travel > 0) {
 			int target = Math.round((mouseY - gridY - grab) * maxScroll() / (float) travel);
 			scroll = Math.max(0, Math.min(maxScroll(), target));
 		}
-		int x = barX();
-		context.fill(x, gridY, x + 6, gridY + rows * CELL, 0x80000000);
-		context.fill(x, thumbY(), x + 6, thumbY() + thumbHeight(), dragging ? 0xFFFFFFFF : 0xFFB0B0B0);
+		scrollbar(context, barX(), gridY, rows * CELL, thumbY(), thumbHeight(), dragging);
 	}
 
 	@Override
@@ -184,10 +170,9 @@ public class ItemSelectScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
-		if (click.button() == 0 && lastMouseX >= barX() - 1 && lastMouseX < barX() + 7
-				&& lastMouseY >= gridY && lastMouseY < gridY + rows * CELL) {
-			boolean onThumb = lastMouseY >= thumbY() && lastMouseY < thumbY() + thumbHeight();
-			grab = onThumb ? lastMouseY - thumbY() : thumbHeight() / 2;
+		if (click.button() == 0 && over(barX() - 2, gridY, 9, rows * CELL)) {
+			boolean onThumb = mouseY >= thumbY() && mouseY < thumbY() + thumbHeight();
+			grab = onThumb ? mouseY - thumbY() : thumbHeight() / 2;
 			dragging = true;
 			return true;
 		}
@@ -214,15 +199,5 @@ public class ItemSelectScreen extends Screen {
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
 		scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.signum(vertical)));
 		return true;
-	}
-
-	@Override
-	public void close() {
-		client.setScreen(parent);
-	}
-
-	@Override
-	public boolean shouldPause() {
-		return false;
 	}
 }

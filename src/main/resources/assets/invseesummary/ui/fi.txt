@@ -1,0 +1,70 @@
+Valitse tyyli
+Kaikki
+Oma tyyli
+Sekoita värit. Oikea klikkaus = suosikki.
+Valmis
+Ylä
+Ala
+Korostus
+Punainen
+Vihreä
+Sininen
+Käytä
+Takaisin
+Fontti
+Lihavointi
+Kursiivi
+Drop-Tweaks: lukitse
+Laskettavat esineet
+Näytä: valitut
+§6★ Suosikit
+Näytä: kaikki
+ valittu · oikea klikkaus = suosikki
+Tyhjennä
+Kieli
+Laskuvalikko
+Sijainti ja koko
+Tekstin väri
+Numeroiden väri.
+Kulmat
+Pyöreät tai kulmikkaat ruudut.
+kulmikas
+pyöreä
+Ruudut liukuvat esiin.
+Peittävyys: 
+Valitse modin fontti.
+Valitse modin kieli.
+Näppäin
+Valikon avaava näppäin.
+Paina näppäintä
+Valikon napit
+Palauta kaikki
+Esineet, tyylit, sijainti, näppäin ja toiminnot oletuksiin.
+§cKlikkaa uudelleen
+Raahaa valikon nappeja
+Raahaa = siirrä, rulla = koko
+Koko: 
+Palauta
+Haku
+Hae...
+Punainen räjähdyssuoja
+Räjähdyssuojattu haarniska näkyy punaisena.
+Esinenäyttö
+Ruudut päälle tai pois.
+Oma tavaraluettelo
+Näytä myös omassa luettelossa.
+Piilota 0x
+Piilota puuttuvat esineet.
+Pinoina
+Näyttää esim. 2s+10 eikä 138x.
+Valkoinen
+Musta
+Kulta
+Turkoosi
+Pinkki
+Tyyli
+Jalokivet
+Luonto
+Neon
+Tumma
+Erikoinen

@@ -89,7 +89,7 @@ public final class SummaryPanel {
 		TextRenderer font = MinecraftClient.getInstance().textRenderer;
 		int boxWidth = 76;
 		for (Item item : items) {
-			boxWidth = Math.max(boxWidth, 36 + font.getWidth(format(item, counts.getOrDefault(item, 0L))));
+			boxWidth = Math.max(boxWidth, 36 + font.getWidth(Settings.lit(format(item, counts.getOrDefault(item, 0L)))));
 		}
 		float scale = Settings.scale() / 100f;
 		int perColumn = Math.max(1, (int) (((screenHeight - 8) / scale + GAP) / (BOX_HEIGHT + GAP)));

@@ -1,41 +1,58 @@
 package de.invsee.summary;
 
-/** Positionen der Buttons im Hauptmenü (frei verschiebbar). */
+/** Die Kategorie-Buttons des Hauptmenüs: Platz in der Seitenleiste, frei verschiebbar. */
 public final class ButtonLayout {
-	public static final int WIDTH = 120;
+	public static final int WIDTH = 82;
 	public static final int HEIGHT = 22;
 	public static final int COUNT = 5;
+
+	private static final String[] LABELS = {"Main", "Combat", "Visuals", "Player", "Config"};
+	private static final String[][] ICONS = {Glass.HOME, Glass.SWORD, Glass.EYE, Glass.PERSON, Glass.GEAR};
 
 	private ButtonLayout() {}
 
 	public static String label(int i) {
-		return switch (i) {
-			case 0 -> "Invsee Summary";
-			case 1 -> "Drop-Tweaks";
-			case 2 -> "Designs";
-			case 3 -> Settings.s("Pos. & Größe", "Pos. & Size");
-			default -> "Settings";
-		};
+		return LABELS[i];
 	}
 
-	/** Gespeicherte oder Standard-Position, immer innerhalb des Fensters. */
+	public static String[] icon(int i) {
+		return ICONS[i];
+	}
+
+	public static int windowWidth(int screenWidth) {
+		return Math.min(340, screenWidth - 12);
+	}
+
+	public static int windowHeight(int screenHeight) {
+		return Math.min(224, screenHeight - 12);
+	}
+
+	private static int defaultX(int screenWidth) {
+		return (screenWidth - windowWidth(screenWidth)) / 2 + 7;
+	}
+
+	private static int defaultY(int i, int screenHeight) {
+		return (screenHeight - windowHeight(screenHeight)) / 2 + 31 + i * 26;
+	}
+
+	/** Standardplatz plus gespeicherte Verschiebung, immer innerhalb des Bildschirms. */
 	public static int[] position(int i, int screenWidth, int screenHeight) {
-		int x = Settings.getInt("button" + i + "x", 30);
-		int y = Settings.getInt("button" + i + "y", 50 + i * 28);
+		int x = defaultX(screenWidth) + Settings.getInt("category" + i + "x", 0);
+		int y = defaultY(i, screenHeight) + Settings.getInt("category" + i + "y", 0);
 		return new int[]{
 				Math.max(0, Math.min(x, screenWidth - WIDTH)),
 				Math.max(0, Math.min(y, screenHeight - HEIGHT))};
 	}
 
-	public static void set(int i, int x, int y) {
-		Settings.setInt("button" + i + "x", x);
-		Settings.setInt("button" + i + "y", y);
+	public static void set(int i, int x, int y, int screenWidth, int screenHeight) {
+		Settings.setInt("category" + i + "x", x - defaultX(screenWidth));
+		Settings.setInt("category" + i + "y", y - defaultY(i, screenHeight));
 	}
 
 	public static void reset() {
 		for (int i = 0; i < COUNT; i++) {
-			Settings.clear("button" + i + "x");
-			Settings.clear("button" + i + "y");
+			Settings.clear("category" + i + "x");
+			Settings.clear("category" + i + "y");
 		}
 	}
 }
