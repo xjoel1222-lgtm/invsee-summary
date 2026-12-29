@@ -8,82 +8,136 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 
-/** Design-Menü: links die Auswahl, rechts eine große Vorschau. */
+/** Design-Menü: große Kacheln in drei Spalten, Name darüber, Scrollleiste rechts. */
 public class DesignScreen extends Screen {
-	private static final int CARD = 80;
-	private static final int PREVIEW = 136;
-	private static final int STEP = Design.BOX_HEIGHT + 4;
+	private static final int CARD_WIDTH = 90;
+	private static final int CARD_HEIGHT = 40;
+	private static final float SCALE = 1.8f;
+	private static final int GAP = 10;
+	private static final int ROW = CARD_HEIGHT + 18;
+	private static final int TOP = 24;
 
 	private final Screen parent;
 	private Design hovered;
+	private int scroll = 0;
+	private int rows = 1;
+	private boolean dragging = false;
+	private int grab, lastMouseX, lastMouseY;
 
 	public DesignScreen(Screen parent) {
 		super(Text.literal("Design auswählen"));
 		this.parent = parent;
 	}
 
-	private int left() {
-		return (width - (2 * CARD + 4 + 10 + PREVIEW)) / 2;
-	}
-
 	@Override
 	protected void init() {
-		int previewX = left() + 2 * CARD + 14;
+		rows = Math.max(1, (height - TOP - 28) / ROW);
+		scroll = Math.min(scroll, maxScroll());
 		addDrawableChild(ButtonWidget.builder(Text.literal("Fertig"), b -> close())
-				.dimensions(previewX + 18, height - 24, 100, 20).build());
+				.dimensions(width / 2 - 50, height - 24, 100, 20).build());
+	}
+
+	private int totalRows() {
+		return (Design.values().length + 2) / 3;
+	}
+
+	private int maxScroll() {
+		return Math.max(0, totalRows() - rows);
+	}
+
+	private int gridX() {
+		return (width - (3 * CARD_WIDTH + 2 * GAP)) / 2;
+	}
+
+	private int barX() {
+		return Math.min(width - 8, gridX() + 3 * CARD_WIDTH + 2 * GAP + 6);
+	}
+
+	private int trackHeight() {
+		return rows * ROW - 4;
+	}
+
+	private int thumbHeight() {
+		return Math.max(16, trackHeight() * rows / Math.max(rows, totalRows()));
+	}
+
+	private int thumbY() {
+		if (maxScroll() == 0) return TOP;
+		return TOP + (trackHeight() - thumbHeight()) * scroll / maxScroll();
 	}
 
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
 		super.render(context, mouseX, mouseY, delta);
-		context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 10, 0xFFFFFFFF);
+		lastMouseX = mouseX;
+		lastMouseY = mouseY;
+		context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFFFF);
+
+		int travel = trackHeight() - thumbHeight();
+		if (dragging && travel > 0) {
+			int target = Math.round((mouseY - TOP - grab) * maxScroll() / (float) travel);
+			scroll = Math.max(0, Math.min(maxScroll(), target));
+		}
 
 		Design[] designs = Design.values();
-		int gridX = left();
-		int gridY = 28;
-		int step = Math.min(STEP, (height - gridY - 4) / ((designs.length + 1) / 2));
 		ItemStack totem = Items.TOTEM_OF_UNDYING.getDefaultStack();
 		hovered = null;
 
-		for (int i = 0; i < designs.length; i++) {
+		for (int i = scroll * 3; i < designs.length && i < (scroll + rows) * 3; i++) {
 			Design design = designs[i];
-			int x = gridX + (i % 2) * (CARD + 4);
-			int y = gridY + (i / 2) * step;
-			if (mouseX >= x && mouseX < x + CARD && mouseY >= y && mouseY < y + Design.BOX_HEIGHT) hovered = design;
-			if (design == Design.current()) {
-				Design.roundedRect(context, x - 2, y - 2, CARD + 4, Design.BOX_HEIGHT + 4, 0xFFFFFFFF, 0xFFFFFFFF);
-			} else if (design == hovered) {
-				Design.roundedRect(context, x - 1, y - 1, CARD + 2, Design.BOX_HEIGHT + 2, 0x90FFFFFF, 0x90FFFFFF);
+			int x = gridX() + (i % 3) * (CARD_WIDTH + GAP);
+			int y = TOP + (i / 3 - scroll) * ROW;
+			int cardY = y + 11;
+			if (mouseX >= x && mouseX < x + CARD_WIDTH && mouseY >= cardY && mouseY < cardY + CARD_HEIGHT) {
+				hovered = design;
 			}
-			design.draw(context, textRenderer, totem, design.label, false, x, y, CARD);
+			boolean selected = design == Design.current();
+
+			context.drawCenteredTextWithShadow(textRenderer, Text.literal(design.label), x + CARD_WIDTH / 2, y,
+					selected ? 0xFF80FF90 : 0xFFFFFFFF);
+			if (selected || design == hovered) {
+				int color = selected ? 0xFF60E070 : 0x90FFFFFF;
+				Design.roundedRect(context, x - 2, cardY - 2, CARD_WIDTH + 4, CARD_HEIGHT + 4, color, color);
+			}
+			context.getMatrices().pushMatrix();
+			context.getMatrices().translate(x, cardY);
+			context.getMatrices().scale(SCALE, SCALE);
+			design.draw(context, textRenderer, totem, "64x", false, 0, 0, (int) (CARD_WIDTH / SCALE));
+			context.getMatrices().popMatrix();
 		}
 
-		// Große Vorschau des Designs unter der Maus, sonst des gewählten
-		Design preview = hovered != null ? hovered : Design.current();
-		int px = gridX + 2 * CARD + 14;
-		Design.roundedRect(context, px, gridY, PREVIEW, 174, 0xB0202028, 0xB0101014);
-		context.drawCenteredTextWithShadow(textRenderer, Text.literal(preview.label), px + PREVIEW / 2, gridY + 7,
-				0xFFFFFFFF);
-
-		ItemStack[] icons = {totem, Items.END_CRYSTAL.getDefaultStack(),
-				Items.ENCHANTED_GOLDEN_APPLE.getDefaultStack(), Items.OBSIDIAN.getDefaultStack()};
-		String[] counts = {"12x", "64x", "26x", "128x"};
-		context.getMatrices().pushMatrix();
-		context.getMatrices().translate(px + 11, gridY + 24);
-		context.getMatrices().scale(1.5f, 1.5f);
-		for (int i = 0; i < icons.length; i++) {
-			preview.draw(context, textRenderer, icons[i], counts[i], false, 0, i * 25, 76);
-		}
-		context.getMatrices().popMatrix();
+		context.fill(barX(), TOP, barX() + 6, TOP + trackHeight(), 0x80000000);
+		context.fill(barX(), thumbY(), barX() + 6, thumbY() + thumbHeight(), dragging ? 0xFFFFFFFF : 0xFFB0B0B0);
 	}
 
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
-		if (click.button() == 0 && hovered != null) {
-			Design.select(hovered);
-			return true;
+		if (click.button() == 0) {
+			if (lastMouseX >= barX() - 1 && lastMouseX < barX() + 7
+					&& lastMouseY >= TOP && lastMouseY < TOP + trackHeight()) {
+				boolean onThumb = lastMouseY >= thumbY() && lastMouseY < thumbY() + thumbHeight();
+				grab = onThumb ? lastMouseY - thumbY() : thumbHeight() / 2;
+				dragging = true;
+				return true;
+			}
+			if (hovered != null) {
+				Design.select(hovered);
+				return true;
+			}
 		}
 		return super.mouseClicked(click, doubled);
+	}
+
+	@Override
+	public boolean mouseReleased(Click click) {
+		dragging = false;
+		return super.mouseReleased(click);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+		scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.signum(vertical)));
+		return true;
 	}
 
 	@Override

@@ -1,0 +1,52 @@
+package de.invsee.summary.mixin;
+
+import de.invsee.summary.Feature;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.entity.equipment.EquipmentModel;
+import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.util.Identifier;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Färbt getragene Rüstung mit Blast Protection rot. */
+@Mixin(EquipmentRenderer.class)
+public class EquipmentRendererMixin {
+	@Unique
+	private static final String RENDER = "render(Lnet/minecraft/client/render/entity/equipment/EquipmentModel$LayerType;"
+			+ "Lnet/minecraft/registry/RegistryKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;"
+			+ "Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/util/math/MatrixStack;"
+			+ "Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;ILnet/minecraft/util/Identifier;II)V";
+
+	@Unique
+	private static boolean invsee$red = false;
+
+	@Inject(method = RENDER, at = @At("HEAD"))
+	private void invsee$start(EquipmentModel.LayerType layerType, RegistryKey<?> assetKey, Model<?> model,
+			Object state, ItemStack stack, MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
+			Identifier textureId, int outlineColor, int initialOrder, CallbackInfo ci) {
+		invsee$red = Feature.BLAST_RED.on() && stack.getEnchantments().getEnchantments().stream()
+				.anyMatch(entry -> entry.matchesKey(Enchantments.BLAST_PROTECTION));
+	}
+
+	@Inject(method = RENDER, at = @At("RETURN"))
+	private void invsee$end(EquipmentModel.LayerType layerType, RegistryKey<?> assetKey, Model<?> model,
+			Object state, ItemStack stack, MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
+			Identifier textureId, int outlineColor, int initialOrder, CallbackInfo ci) {
+		invsee$red = false;
+	}
+
+	@Inject(method = "getDyeColor", at = @At("RETURN"), cancellable = true)
+	private static void invsee$color(EquipmentModel.Layer layer, int dyeColor, CallbackInfoReturnable<Integer> cir) {
+		// 0 bedeutet "Ebene nicht zeichnen", das bleibt so
+		if (invsee$red && cir.getReturnValueI() != 0) cir.setReturnValue(0xFFFF2020);
+	}
+}

@@ -72,6 +72,9 @@ public class ItemSelectScreen extends Screen {
 		addDrawableChild(ButtonWidget.builder(Text.literal("Position"), b -> client.setScreen(new PositionScreen(this)))
 				.dimensions(4, 42, 80, 18).build());
 
+		addDrawableChild(ButtonWidget.builder(Text.literal("Funktionen"), b -> client.setScreen(new FeatureScreen(this)))
+				.dimensions(4, 62, 80, 18).build());
+
 		int by = height - 28;
 		addDrawableChild(ButtonWidget.builder(filterText(), b -> {
 			onlySelected = !onlySelected;

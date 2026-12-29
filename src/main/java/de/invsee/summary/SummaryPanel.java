@@ -25,10 +25,11 @@ public final class SummaryPanel {
 
 	public static void render(DrawContext context, HandledScreen<?> screen) {
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.player == null || SummaryConfig.SELECTED.isEmpty()) return;
+		if (client.player == null || SummaryConfig.SELECTED.isEmpty() || !Feature.SHOW_PANEL.on()) return;
 
 		// Im eigenen Inventar (E): deine Items. In Kisten/invsee: nur die oberen Slots.
 		boolean own = screen instanceof InventoryScreen;
+		if (own && !Feature.OWN_INVENTORY.on()) return;
 		// Shulkerboxen werden nicht geöffnet bzw. ihr Inhalt nicht gezählt.
 		Map<Item, Long> counts = new HashMap<>();
 		if (own) {
@@ -48,10 +49,12 @@ public final class SummaryPanel {
 
 		TextRenderer font = client.textRenderer;
 		List<Item> items = new ArrayList<>(SummaryConfig.SELECTED);
+		if (Feature.HIDE_ZERO.on()) items.removeIf(item -> counts.getOrDefault(item, 0L) == 0);
+		if (items.isEmpty()) return;
 		int boxWidth = 76;
 		for (Item item : items) {
 			long n = counts.getOrDefault(item, 0L);
-			boxWidth = Math.max(boxWidth, 36 + font.getWidth(n + "x"));
+			boxWidth = Math.max(boxWidth, 36 + font.getWidth(format(item, n)));
 		}
 
 		// Jedes Item bekommt ein eigenes Kästchen
@@ -81,7 +84,13 @@ public final class SummaryPanel {
 			int bx = x + (i / perColumn) * (boxWidth + GAP);
 			int by = y + (i % perColumn) * (BOX_HEIGHT + GAP);
 			long n = counts.getOrDefault(items.get(i), 0L);
-			design.draw(context, font, items.get(i).getDefaultStack(), n + "x", n == 0, bx, by, boxWidth);
+			design.draw(context, font, items.get(i).getDefaultStack(), format(items.get(i), n), n == 0, bx, by, boxWidth);
 		}
+	}
+
+	private static String format(Item item, long n) {
+		int max = item.getDefaultStack().getMaxCount();
+		if (!Feature.STACKS.on() || max <= 1 || n < max) return n + "x";
+		return (n / max) + "s" + (n % max == 0 ? "" : "+" + n % max);
 	}
 }
