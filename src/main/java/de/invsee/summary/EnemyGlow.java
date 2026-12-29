@@ -11,6 +11,8 @@ import net.minecraft.particle.TintedParticleEffect;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 
 /**
@@ -20,11 +22,10 @@ import java.util.UUID;
 public final class EnemyGlow {
 	private static final int BLUE = 0xFF3C7CFF;
 	private static final int GOLD = 0xFFFFC928;
-	private static final int GOLD_TICKS = 200; // 10 Sekunden
 	private static final int EAT_TICKS = 30; // Essen dauert 32 Ticks, etwas Spielraum wegen Lag
 
 	private static final Map<UUID, Integer> EATING = new HashMap<>();
-	private static final Map<UUID, Long> GOLD_UNTIL = new HashMap<>();
+	private static final Set<UUID> GAPPLE_TRACKED = new HashSet<>();
 	private static long time = 0;
 
 	private EnemyGlow() {}
@@ -34,7 +35,7 @@ public final class EnemyGlow {
 		time++;
 		if (client.world == null || client.player == null) {
 			EATING.clear();
-			GOLD_UNTIL.clear();
+			GAPPLE_TRACKED.clear();
 			return;
 		}
 		for (PlayerEntity player : client.world.getPlayers()) {
@@ -42,12 +43,20 @@ public final class EnemyGlow {
 			UUID id = player.getUuid();
 			if (!player.isAlive()) {
 				EATING.remove(id);
-				GOLD_UNTIL.remove(id);
-			} else if (player.isUsingItem() && player.getActiveItem().getItem() == Items.ENCHANTED_GOLDEN_APPLE) {
+				GAPPLE_TRACKED.remove(id);
+				continue;
+			}
+			if (player.isUsingItem() && player.getActiveItem().getItem() == Items.ENCHANTED_GOLDEN_APPLE) {
 				EATING.merge(id, 1, Integer::sum);
 			} else {
 				Integer ticks = EATING.remove(id);
-				if (ticks != null && ticks >= EAT_TICKS) GOLD_UNTIL.put(id, time + GOLD_TICKS);
+				if (ticks != null && ticks >= EAT_TICKS && player.getAbsorptionAmount() > 0.0F) {
+					GAPPLE_TRACKED.add(id);
+				}
+			}
+			// Gold bleibt aktiv, solange die durch den Apfel erhaltene Absorption vorhanden ist.
+			if (GAPPLE_TRACKED.contains(id) && player.getAbsorptionAmount() <= 0.0F) {
+				GAPPLE_TRACKED.remove(id);
 			}
 		}
 	}
@@ -59,7 +68,8 @@ public final class EnemyGlow {
 				|| client.player.isTeammate(entity)) {
 			return 0;
 		}
-		if (Feature.GAPPLE_GOLD.on() && GOLD_UNTIL.getOrDefault(entity.getUuid(), 0L) > time) return GOLD;
+		if (Feature.GAPPLE_GOLD.on() && GAPPLE_TRACKED.contains(entity.getUuid())
+				&& entity.getAbsorptionAmount() > 0.0F) return GOLD;
 		if (Feature.TURTLE_BLUE.on() && hasTurtleMaster(entity)) return BLUE;
 		return 0;
 	}

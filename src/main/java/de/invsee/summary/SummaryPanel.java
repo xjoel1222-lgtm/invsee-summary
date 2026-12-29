@@ -10,11 +10,13 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 /** Das Fenster neben dem Inventar. */
 public final class SummaryPanel {
@@ -79,6 +81,10 @@ public final class SummaryPanel {
 		x -= Math.round((1 - eased) * 14);
 		Design.fade = eased;
 		draw(context, items, counts, layout, x, y);
+		if (!own && Feature.SHOW_ENEMY_HEALTH.on()) {
+			PlayerEntity target = findViewedPlayer(screen, client);
+			if (target != null) drawEnemyHealth(context, client, target, x, y);
+		}
 		Design.fade = 1f;
 	}
 
@@ -114,6 +120,29 @@ public final class SummaryPanel {
 					(i % layout.perColumn()) * (BOX_HEIGHT + GAP), layout.boxWidth());
 		}
 		context.getMatrices().popMatrix();
+	}
+
+	/** Findet den Spieler anhand des Namens im Titel des geöffneten InvSee-Fensters. */
+	private static PlayerEntity findViewedPlayer(HandledScreen<?> screen, MinecraftClient client) {
+		String title = screen.getTitle().getString().toLowerCase(Locale.ROOT);
+		for (PlayerEntity player : client.world.getPlayers()) {
+			if (player == client.player) continue;
+			String name = player.getName().getString().toLowerCase(Locale.ROOT);
+			String display = player.getDisplayName().getString().toLowerCase(Locale.ROOT);
+			if (!name.isBlank() && (title.contains(name) || title.contains(display))) return player;
+		}
+		return null;
+	}
+
+	private static void drawEnemyHealth(DrawContext context, MinecraftClient client, PlayerEntity target, int x, int y) {
+		float health = Math.max(0, target.getHealth()) / 2.0F;
+		float absorption = Math.max(0, target.getAbsorptionAmount()) / 2.0F;
+		String label = String.format(Locale.ROOT, "♥ %.1f   + %.1f", health, absorption);
+		int width = client.textRenderer.getWidth(label) + 12;
+		int badgeY = Math.max(2, y - 16);
+		Glass.fill(context, x, badgeY, width, 14, 5, 0xE51A1C24);
+		Glass.outline(context, x, badgeY, width, 14, 5, Glass.accent(0xB0));
+		context.drawText(client.textRenderer, Text.literal(label), x + 6, badgeY + 3, 0xFFFFFFFF, false);
 	}
 
 	private static String format(Item item, long n) {

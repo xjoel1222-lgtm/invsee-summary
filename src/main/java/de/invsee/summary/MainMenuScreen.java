@@ -36,7 +36,8 @@ public class MainMenuScreen extends TileScreen {
 	private static final Map<String, String> ROW_ICONS = Map.ofEntries(
 			Map.entry("SHOW_PANEL", "panel"), Map.entry("OWN_INVENTORY", "inventory"),
 			Map.entry("HIDE_ZERO", "hidezero"), Map.entry("STACKS", "stacks"),
-			Map.entry("BLAST_RED", "blast"), Map.entry("TURTLE_BLUE", "turtle"), Map.entry("GAPPLE_GOLD", "gapple"));
+			Map.entry("BLAST_RED", "blast"), Map.entry("TURTLE_BLUE", "turtle"),
+			Map.entry("GAPPLE_GOLD", "gapple"), Map.entry("SHOW_ENEMY_HEALTH", "player"));
 
 	private static int category = 0;
 	private static int tab = 0;
@@ -120,7 +121,8 @@ public class MainMenuScreen extends TileScreen {
 										() -> client.setScreen(new PositionScreen(this)))))));
 			}
 			case 1 -> list.add(new Section("Combat", List.of(List.of(feature(Feature.BLAST_RED)),
-					List.of(feature(Feature.TURTLE_BLUE), feature(Feature.GAPPLE_GOLD)))));
+					List.of(feature(Feature.TURTLE_BLUE), feature(Feature.GAPPLE_GOLD)),
+					List.of(feature(Feature.SHOW_ENEMY_HEALTH)))));
 			case 2 -> {
 				List<String> colors = new ArrayList<>();
 				for (int i = 0; i < Settings.TEXT_COLORS.length; i++) colors.add(Settings.colorName(i));

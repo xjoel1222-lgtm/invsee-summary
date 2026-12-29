@@ -27,3 +27,8 @@ JAR und die Fabric API (für 1.21.11) in den `mods`-Ordner legen.
 - Rechtsklick auf Item oder Design = Favorit. Eigene Farben unter Designs > Eigenes Design.
 - Mit Mod Menu öffnet das Zahnrad das Menü.
 - In Kisten und invsee zählt nur der obere Teil, im eigenen Inventar (E) deine Items. Shulker-Inhalte nicht.
+
+
+## Neue Änderungen
+- Die Gapple-Gold-Markierung bleibt aktiv, solange beim beobachteten Spieler Absorptionsleben vorhanden ist.
+- Unter Combat gibt es den Schalter „Gegner-Herzen“. Wenn aktiviert, zeigt das InvSee-Zusammenfassungsfenster Lebens- und Absorptionsherzen des Spielers an, sofern dessen Name im Fenstertitel vorkommt und der Spieler in der geladenen Welt sichtbar/geladen ist.
