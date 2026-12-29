@@ -25,6 +25,8 @@ Dil
 Hesap menüsü
 Boyut
 Konum ve boyut
+Menü tasarımı
+Tüm menünün renkleri.
 Yazı rengi
 Sayıların rengi.
 Köşeler
@@ -47,6 +49,12 @@ Düğmeleri sürükle
 Sürükle = taşı, tekerlek = boyut
 Boyut: 
 Sıfırla
+Mor
+Beyaz
+Turkuaz
+Altın
+Pembe
+Siyah
 Ara
 Ara...
 Kırmızı patlama kor.
@@ -59,11 +67,6 @@ Envanterinde de göster.
 Olmayan eşyaları gizle.
 Stack olarak
 138x yerine 2s+10 gösterir.
-Beyaz
-Siyah
-Altın
-Turkuaz
-Pembe
 Tasarım
 Mücevher
 Doğa

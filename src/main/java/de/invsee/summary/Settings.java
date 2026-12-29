@@ -25,6 +25,8 @@ public final class Settings {
 	// Listen werden sehr oft abgefragt, deshalb nur einmal zerlegen
 	private static final Map<String, Set<String>> SETS = new HashMap<>();
 
+	private static final Map<String, Integer> INTS = new HashMap<>();
+
 	/** Textfarben; 0 = Farbe des Designs. */
 	public static final int[] TEXT_COLORS = {0, 0xFFFFFFFF, 0xFF202020, 0xFFFFD040, 0xFF60E8FF, 0xFF80FF70, 0xFFFF6060, 0xFFFF80D0};
 	private static final String[] COLORS_DE = {"Design", "Weiß", "Schwarz", "Gold", "Türkis", "Grün", "Rot", "Pink"};
@@ -47,6 +49,7 @@ public final class Settings {
 	}
 
 	private static void save() {
+		INTS.clear();
 		try (Writer writer = Files.newBufferedWriter(FILE)) {
 			values().store(writer, "Invsee Summary");
 		} catch (IOException e) {
@@ -61,8 +64,13 @@ public final class Settings {
 	}
 
 	public static int getInt(String key, int fallback) {
+		Integer cached = INTS.get(key);
+		if (cached != null) return cached;
+		if (values().getProperty(key) == null) return fallback;
 		try {
-			return Integer.parseInt(values().getProperty(key, ""));
+			int value = Integer.parseInt(values().getProperty(key, ""));
+			INTS.put(key, value);
+			return value;
 		} catch (NumberFormatException e) {
 			return fallback;
 		}

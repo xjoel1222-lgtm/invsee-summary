@@ -25,6 +25,8 @@ Langue
 Menu de calcul
 Taille
 Pos. et taille
+Style du menu
+Couleurs de tout le menu.
 Couleur du texte
 Couleur des nombres.
 Coins
@@ -47,6 +49,12 @@ Déplace les boutons du menu
 Glisser = déplacer, molette = taille
 Taille : 
 Réinit.
+Violet
+Blanc
+Turquoise
+Or
+Rose
+Noir
 Recherche
 Rechercher...
 Prot. explosions rouge
@@ -59,11 +67,6 @@ Masquer 0x
 Masquer les objets absents.
 En piles
 Affiche p. ex. 2s+10 au lieu de 138x.
-Blanc
-Noir
-Or
-Turquoise
-Rose
 Design
 Gemmes
 Nature

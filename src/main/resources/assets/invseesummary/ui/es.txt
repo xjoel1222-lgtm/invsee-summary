@@ -25,6 +25,8 @@ Idioma
 Menú de cuentas
 Tamaño
 Pos. y tamaño
+Estilo del menú
+Colores de todo el menú.
 Color del texto
 Color de los números.
 Esquinas
@@ -47,6 +49,12 @@ Arrastra los botones
 Arrastrar = mover, rueda = tamaño
 Tamaño: 
 Reiniciar
+Morado
+Blanco
+Turquesa
+Oro
+Rosa
+Negro
 Buscar
 Buscar...
 Prot. explosiones roja
@@ -59,11 +67,6 @@ Ocultar 0x
 Oculta los objetos que no hay.
 En stacks
 Muestra p. ej. 2s+10 en vez de 138x.
-Blanco
-Negro
-Oro
-Turquesa
-Rosa
 Diseño
 Gemas
 Naturaleza

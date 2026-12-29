@@ -25,6 +25,8 @@ Sprog
 Regnemenu
 Størrelse
 Pos. og størrelse
+Menustil
+Farver for hele menuen.
 Tekstfarve
 Tallenes farve.
 Hjørner
@@ -47,6 +49,12 @@ Træk menuknapperne
 Træk = flyt, hjul = størrelse
 Størrelse: 
 Nulstil
+Lilla
+Hvid
+Turkis
+Guld
+Lyserød
+Sort
 Søg
 Søg...
 Rød eksplosionsværn
@@ -59,11 +67,6 @@ Skjul 0x
 Skjul ting der mangler.
 I stakke
 Viser fx 2s+10 i stedet for 138x.
-Hvid
-Sort
-Guld
-Turkis
-Lyserød
 Design
 Ædelsten
 Natur

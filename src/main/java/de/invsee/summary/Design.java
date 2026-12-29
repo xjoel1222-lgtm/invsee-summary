@@ -429,12 +429,16 @@ public enum Design {
 
 	private static void fillShape(DrawContext context, int x, int y, int width, int height, int top, int bottom,
 			int[] insets) {
-		for (int row = 0; row < height; row++) {
-			int edge = Math.min(row, height - 1 - row);
-			int inset = edge < insets.length ? insets[edge] : 0;
-			context.fill(x + inset, y + row, x + width - inset, y + row + 1,
-					mix(top, bottom, row / (float) Math.max(1, height - 1)));
+		int corner = Math.min(insets.length, height / 2);
+		float last = Math.max(1, height - 1);
+		for (int row = 0; row < corner; row++) {
+			int low = height - 1 - row;
+			context.fill(x + insets[row], y + row, x + width - insets[row], y + row + 1, mix(top, bottom, row / last));
+			context.fill(x + insets[row], y + low, x + width - insets[row], y + low + 1, mix(top, bottom, low / last));
 		}
+		// Die Mitte in einem Stück statt Zeile für Zeile
+		context.fillGradient(x, y + corner, x + width, y + height - corner,
+				mix(top, bottom, corner / last), mix(top, bottom, (height - 1 - corner) / last));
 	}
 
 	private static int mix(int a, int b, float t) {

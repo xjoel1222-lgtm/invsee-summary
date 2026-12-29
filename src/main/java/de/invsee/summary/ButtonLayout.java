@@ -10,7 +10,7 @@ public final class ButtonLayout {
 	private static final String[][] ICONS = {Glass.HOME, Glass.SWORD, Glass.EYE, Glass.PERSON, Glass.GEAR};
 
 	/** Höhe der Buttons im Fenster; dazwischen stehen die Überschriften. */
-	private static final int[] TOPS = {39, 61, 127, 83, 163};
+	private static final int[] TOPS = {12, 34, 100, 56, 136};
 
 	private ButtonLayout() {}
 

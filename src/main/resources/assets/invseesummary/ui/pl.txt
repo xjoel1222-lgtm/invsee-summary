@@ -25,6 +25,8 @@ Język
 Menu liczenia
 Rozmiar
 Poz. i rozmiar
+Styl menu
+Kolory całego menu.
 Kolor tekstu
 Kolor liczb.
 Rogi
@@ -47,6 +49,12 @@ Przeciągnij przyciski
 Przeciągnij = ruch, kółko = rozmiar
 Rozmiar: 
 Reset
+Fioletowy
+Biały
+Turkusowy
+Złoty
+Różowy
+Czarny
 Szukaj
 Szukaj...
 Czerwona ochr. wybuch.
@@ -59,11 +67,6 @@ Ukryj 0x
 Ukrywa brakujące przedmioty.
 W stackach
 Pokazuje np. 2s+10 zamiast 138x.
-Biały
-Czarny
-Złoty
-Turkusowy
-Różowy
 Wygląd
 Klejnoty
 Natura

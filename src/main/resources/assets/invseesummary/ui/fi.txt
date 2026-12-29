@@ -25,6 +25,8 @@ Kieli
 Laskuvalikko
 Koko
 Sijainti ja koko
+Valikon tyyli
+Koko valikon värit.
 Tekstin väri
 Numeroiden väri.
 Kulmat
@@ -47,6 +49,12 @@ Raahaa valikon nappeja
 Raahaa = siirrä, rulla = koko
 Koko: 
 Palauta
+Violetti
+Valkoinen
+Turkoosi
+Kulta
+Pinkki
+Musta
 Haku
 Hae...
 Punainen räjähdyssuoja
@@ -59,11 +67,6 @@ Piilota 0x
 Piilota puuttuvat esineet.
 Pinoina
 Näyttää esim. 2s+10 eikä 138x.
-Valkoinen
-Musta
-Kulta
-Turkoosi
-Pinkki
 Tyyli
 Jalokivet
 Luonto

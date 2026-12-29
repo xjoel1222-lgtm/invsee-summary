@@ -25,6 +25,8 @@ Språk
 Räknemeny
 Storlek
 Pos. och storlek
+Menystil
+Färger för hela menyn.
 Textfärg
 Sifforna får denna färg.
 Hörn
@@ -47,6 +49,12 @@ Dra menyknapparna
 Dra = flytta, hjul = storlek
 Storlek: 
 Återställ
+Lila
+Vit
+Turkos
+Guld
+Rosa
+Svart
 Sök
 Sök...
 Röd sprängskydd
@@ -59,11 +67,6 @@ Dölj 0x
 Dölj föremål som saknas.
 I stackar
 Visar t.ex. 2s+10 i stället för 138x.
-Vit
-Svart
-Guld
-Turkos
-Rosa
 Design
 Ädelstenar
 Natur

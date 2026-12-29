@@ -31,6 +31,12 @@ public class DesignScreen extends TileScreen {
 		super(Settings.t("Design auswählen", "Choose design"), parent);
 	}
 
+	/** Nur abdunkeln: Weichzeichnen kostet bei großen Listen Leistung. */
+	@Override
+	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+		context.fill(0, 0, width, height, 0x60000000);
+	}
+
 	@Override
 	protected void init() {
 		columns = Math.max(3, Math.min(6, (width - 40) / (CARD_WIDTH + GAP)));

@@ -25,6 +25,8 @@ Language
 Calculator Mod
 Size
 Pos. & Size
+Menu design
+Color style of the whole menu.
 Text color
 Color of the numbers.
 Corners
@@ -47,6 +49,12 @@ Drag the menu buttons
 Drag = move, slider/wheel = size
 Size: 
 Reset
+Purple
+White
+Aqua
+Gold
+Pink
+Black
 Search
 Search...
 Red Blast Prot
@@ -59,11 +67,6 @@ Hide 0x
 Hide items that are not there.
 In stacks
 Shows e.g. 2s+10 instead of 138x.
-White
-Black
-Gold
-Aqua
-Pink
 Design
 Gems
 Nature

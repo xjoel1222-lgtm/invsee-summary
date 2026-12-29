@@ -4,6 +4,7 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
@@ -19,12 +20,16 @@ public class ItemSelectScreen extends TileScreen {
 
 	private int winX, winY, winW, winH;
 	private final boolean locking; // true = Drop-Tweaks, false = Zusammenzählen
-	private final List<Item> shown = new ArrayList<>();
+	/** Einmal vorbereitet, damit beim Zeichnen nichts neu berechnet wird. */
+	private record Cell(Item item, String id, ItemStack stack, String name) {}
+
+	private final List<Cell> all = new ArrayList<>();
+	private final List<Cell> shown = new ArrayList<>();
 	private String query = "";
 	private int tab = 0; // 0 = alle, 1 = gewählte, 2 = Favoriten
 	private int scroll = 0;
 	private int columns, rows, gridX, gridY;
-	private Item hovered;
+	private Cell hovered;
 	private boolean dragging = false;
 	private int grab;
 
@@ -41,6 +46,12 @@ public class ItemSelectScreen extends TileScreen {
 	private void choose(Item item) {
 		if (locking) DropLock.toggle(item);
 		else SummaryConfig.toggle(item);
+	}
+
+	/** Nur abdunkeln: Weichzeichnen kostet bei großen Listen Leistung. */
+	@Override
+	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+		context.fill(0, 0, width, height, 0x60000000);
 	}
 
 	@Override
@@ -71,15 +82,21 @@ public class ItemSelectScreen extends TileScreen {
 	}
 
 	private void refresh() {
+		if (all.isEmpty()) {
+			for (Item item : Registries.ITEM) {
+				if (item == Items.AIR) continue;
+				ItemStack stack = item.getDefaultStack();
+				all.add(new Cell(item, Registries.ITEM.getId(item).toString(), stack,
+						stack.getName().getString().toLowerCase(Locale.ROOT)));
+			}
+		}
 		String q = query.toLowerCase(Locale.ROOT).trim();
 		shown.clear();
 		Set<String> favorites = Settings.getSet("favoriteItems");
-		for (Item item : Registries.ITEM) {
-			if (item == Items.AIR) continue;
-			if (tab == 1 && !isChosen(item)) continue;
-			if (tab == 2 && !favorites.contains(Registries.ITEM.getId(item).toString())) continue;
-			String name = item.getDefaultStack().getName().getString().toLowerCase(Locale.ROOT);
-			if (name.contains(q) || Registries.ITEM.getId(item).toString().contains(q)) shown.add(item);
+		for (Cell cell : all) {
+			if (tab == 1 && !isChosen(cell.item())) continue;
+			if (tab == 2 && !favorites.contains(cell.id())) continue;
+			if (cell.name().contains(q) || cell.id().contains(q)) shown.add(cell);
 		}
 		scroll = Math.max(0, Math.min(scroll, maxScroll()));
 	}
@@ -97,22 +114,23 @@ public class ItemSelectScreen extends TileScreen {
 		hovered = null;
 		int start = scroll * columns;
 		Set<String> favorites = Settings.getSet("favoriteItems");
+		Set<String> locked = DropLock.ids();
 		for (int i = 0; i < columns * rows && start + i < shown.size(); i++) {
-			Item item = shown.get(start + i);
+			Cell cell = shown.get(start + i);
 			int x = gridX + (i % columns) * CELL;
 			int y = gridY + (i / columns) * CELL;
-			boolean selected = isChosen(item);
+			boolean selected = locking ? locked.contains(cell.id()) : SummaryConfig.SELECTED.contains(cell.item());
 			boolean over = mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL;
 
-			Glass.fill(context, x + 1, y + 1, CELL - 2, CELL - 2, 4,
-					selected ? 0x908B5CF6 : over ? 0x40FFFFFF : 0x14FFFFFF);
-			if (selected) Glass.outline(context, x, y, CELL, CELL, 4, Glass.ACCENT_LIGHT);
-			context.drawItem(item.getDefaultStack(), x + 2, y + 2);
-			if (favorites.contains(Registries.ITEM.getId(item).toString())) {
+			context.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1,
+					selected ? Glass.accent(0x90) : over ? 0x40FFFFFF : 0x14FFFFFF);
+			if (selected) context.drawStrokedRectangle(x, y, CELL, CELL, Glass.ACCENT_LIGHT);
+			context.drawItem(cell.stack(), x + 2, y + 2);
+			if (favorites.contains(cell.id())) {
 				context.fill(x + 1, y + 1, x + 5, y + 5, 0xFFFFC020); // Favoriten-Markierung
 			}
 			if (locking && selected) DropLock.lock(context, x + 12, y + 1);
-			if (over) hovered = item;
+			if (over) hovered = cell;
 		}
 
 		centered(context, Settings.lit((locking ? DropLock.ids().size() : SummaryConfig.SELECTED.size())
@@ -136,7 +154,7 @@ public class ItemSelectScreen extends TileScreen {
 			refresh();
 		});
 		button(context, winX + 16 + 2 * third, by, third, 18, Settings.t("Fertig", "Done"), false, this::close);
-		if (hovered != null) context.drawItemTooltip(textRenderer, hovered.getDefaultStack(), mouseX, mouseY);
+		if (hovered != null) context.drawItemTooltip(textRenderer, hovered.stack(), mouseX, mouseY);
 	}
 
 	private int barX() {
@@ -177,7 +195,7 @@ public class ItemSelectScreen extends TileScreen {
 			return true;
 		}
 		if (click.button() == 1 && hovered != null) {
-			Settings.toggleInSet("favoriteItems", Registries.ITEM.getId(hovered).toString());
+			Settings.toggleInSet("favoriteItems", hovered.id());
 			if (tab == 2) {
 				refresh();
 				hovered = null;
@@ -185,7 +203,7 @@ public class ItemSelectScreen extends TileScreen {
 			return true;
 		}
 		if (click.button() == 0 && hovered != null) {
-			choose(hovered);
+			choose(hovered.item());
 			if (tab == 1) {
 				refresh();
 				hovered = null;

@@ -25,6 +25,8 @@ Språk
 Regnemeny
 Størrelse
 Pos. og størrelse
+Menystil
+Farger for hele menyen.
 Tekstfarge
 Fargen på tallene.
 Hjørner
@@ -47,6 +49,12 @@ Dra menyknappene
 Dra = flytt, hjul = størrelse
 Størrelse: 
 Tilbakestill
+Lilla
+Hvit
+Turkis
+Gull
+Rosa
+Svart
 Søk
 Søk...
 Rødt eksplosjonsvern
@@ -59,11 +67,6 @@ Skjul 0x
 Skjul ting som mangler.
 I stabler
 Viser f.eks. 2s+10 i stedet for 138x.
-Hvit
-Svart
-Gull
-Turkis
-Rosa
 Design
 Edelstener
 Natur

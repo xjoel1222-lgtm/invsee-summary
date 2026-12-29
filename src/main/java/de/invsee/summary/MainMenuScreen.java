@@ -109,6 +109,12 @@ public class MainMenuScreen extends TileScreen {
 			case 2 -> {
 				List<String> colors = new ArrayList<>();
 				for (int i = 0; i < Settings.TEXT_COLORS.length; i++) colors.add(Settings.colorName(i));
+				List<String> themes = new ArrayList<>();
+				for (Theme theme : Theme.values()) themes.add(theme.label());
+				list.add(new Section(Settings.s("Menü-Design", "Menu design"), List.of(
+						dropdown("theme", Settings.s("Menü-Design", "Menu design"),
+								Settings.t("Farbstil des ganzen Menüs.", "Color style of the whole menu."), themes,
+								Theme.current().ordinal(), i -> Settings.setInt("theme", i)))));
 				list.add(new Section("Designs", List.of(
 						open("Designs", () -> client.setScreen(new DesignScreen(this))),
 						dropdown("color", Settings.s("Textfarbe", "Text color"),
@@ -181,21 +187,11 @@ public class MainMenuScreen extends TileScreen {
 		Glass.fill(context, x + 1, y + 1, side - 1, winH - 2, 9, 0x10FFFFFF);
 		context.fill(x + side, y + 1, x + side + 1, y + winH - 1, Glass.LINE);
 
-		// Logo in zwei Farben, etwas größer
-		context.getMatrices().pushMatrix();
-		context.getMatrices().translate(x + 14, y + 11);
-		context.getMatrices().scale(1.4f, 1.4f);
-		Text left = Settings.lit("inv");
-		context.drawTextWithShadow(textRenderer, left, 0, 0, Glass.ACCENT_LIGHT);
-		context.drawTextWithShadow(textRenderer, Settings.lit("see"), textRenderer.getWidth(left), 0, Glass.TEXT);
-		context.getMatrices().popMatrix();
-
-		text(context, Settings.lit("INVSEE"), x + 10, y + 28, side - 16, Glass.MUTED);
-		text(context, Settings.lit("VISUALS"), x + 10, y + 114, side - 16, Glass.MUTED);
-		text(context, Settings.lit("MISC"), x + 10, y + 151, side - 16, Glass.MUTED);
+		text(context, Settings.lit("VISUALS"), x + 10, y + 87, side - 16, Glass.MUTED);
+		text(context, Settings.lit("MISC"), x + 10, y + 124, side - 16, Glass.MUTED);
 
 		// Spielerkarte unten
-		if (winH >= 220) {
+		if (winH >= 195) {
 			int cardY = y + winH - 34;
 			Glass.fill(context, x + 7, cardY, ButtonLayout.WIDTH, 27, 13, 0x1CFFFFFF);
 			Glass.outline(context, x + 7, cardY, ButtonLayout.WIDTH, 27, 13, 0x30FFFFFF);
@@ -335,7 +331,7 @@ public class MainMenuScreen extends TileScreen {
 			int index = i;
 			int rowY = y + 2 + i * 13;
 			boolean over = over(dropdownX, rowY, BOX, 13);
-			if (over) Glass.fill(context, dropdownX + 2, rowY, BOX - 4, 13, 4, 0x508B5CF6);
+			if (over) Glass.fill(context, dropdownX + 2, rowY, BOX - 4, 13, 4, Glass.accent(0x50));
 			text(context, Settings.lit(dropdown.options().get(i)), dropdownX + 7, rowY + 3, BOX - 14,
 					i == dropdown.selected() ? Glass.ACCENT_LIGHT : Glass.SILVER);
 			java.util.function.IntConsumer choose = dropdown.choose();

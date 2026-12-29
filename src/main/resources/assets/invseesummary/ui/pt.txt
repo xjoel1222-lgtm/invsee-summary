@@ -25,6 +25,8 @@ Idioma
 Menu de contas
 Tamanho
 Pos. e tamanho
+Estilo do menu
+Cores de todo o menu.
 Cor do texto
 Cor dos números.
 Cantos
@@ -47,6 +49,12 @@ Arraste os botões
 Arrastar = mover, rolagem = tamanho
 Tamanho: 
 Redefinir
+Roxo
+Branco
+Turquesa
+Ouro
+Rosa
+Preto
 Busca
 Buscar...
 Prot. explosão vermelha
@@ -59,11 +67,6 @@ Ocultar 0x
 Oculta itens que não existem.
 Em stacks
 Mostra ex. 2s+10 em vez de 138x.
-Branco
-Preto
-Ouro
-Turquesa
-Rosa
 Design
 Gemas
 Natureza

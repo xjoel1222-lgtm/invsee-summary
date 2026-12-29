@@ -25,6 +25,8 @@ Nyelv
 Számoló menü
 Méret
 Hely és méret
+Menüstílus
+Az egész menü színei.
 Szövegszín
 A számok színe.
 Sarkok
@@ -47,6 +49,12 @@ Húzd a menügombokat
 Húzás = mozgatás, görgő = méret
 Méret: 
 Alaphelyzet
+Lila
+Fehér
+Türkiz
+Arany
+Rózsaszín
+Fekete
 Keresés
 Keresés...
 Piros robbanásvéd.
@@ -59,11 +67,6 @@ A saját eszköztáradban is mutatja.
 Elrejti a hiányzó tárgyakat.
 Stackekben
 Pl. 2s+10 a 138x helyett.
-Fehér
-Fekete
-Arany
-Türkiz
-Rózsaszín
 Dizájn
 Drágakő
 Természet

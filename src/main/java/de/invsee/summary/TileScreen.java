@@ -44,6 +44,7 @@ public abstract class TileScreen extends Screen {
 		long now = System.currentTimeMillis();
 		step = Math.min(1f, (now - lastFrame) / 110f);
 		lastFrame = now;
+		Glass.applyTheme();
 		areas.clear(); // wird beim Zeichnen neu gefüllt
 		tooltip = null;
 		draw(context);

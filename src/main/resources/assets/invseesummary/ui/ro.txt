@@ -25,6 +25,8 @@ Limbă
 Meniu de calcul
 Mărime
 Poz. și mărime
+Stil meniu
+Culorile întregului meniu.
 Culoare text
 Culoarea numerelor.
 Colțuri
@@ -47,6 +49,12 @@ Trage butoanele
 Trage = mută, rotiță = mărime
 Mărime: 
 Resetare
+Mov
+Alb
+Turcoaz
+Auriu
+Roz
+Negru
 Caută
 Caută...
 Prot. explozii roșie
@@ -59,11 +67,6 @@ Ascunde 0x
 Ascunde obiectele lipsă.
 În stive
 Arată ex. 2s+10 în loc de 138x.
-Alb
-Negru
-Auriu
-Turcoaz
-Roz
 Design
 Nestemate
 Natură

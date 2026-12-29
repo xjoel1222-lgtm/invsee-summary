@@ -25,6 +25,8 @@ Jazyk
 Počítací menu
 Velikost
 Pozice a velikost
+Vzhled menu
+Barvy celého menu.
 Barva textu
 Barva čísel.
 Rohy
@@ -47,6 +49,12 @@ Přetáhni tlačítka menu
 Tažení = posun, kolečko = velikost
 Velikost: 
 Obnovit
+Fialová
+Bílá
+Tyrkysová
+Zlatá
+Růžová
+Černá
 Hledat
 Hledat...
 Červená ochr. výbuchu
@@ -59,11 +67,6 @@ Skrýt 0x
 Skryje chybějící předměty.
 Ve stacích
 Ukáže např. 2s+10 místo 138x.
-Bílá
-Černá
-Zlatá
-Tyrkysová
-Růžová
 Vzhled
 Drahokamy
 Příroda

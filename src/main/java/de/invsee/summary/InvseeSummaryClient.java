@@ -8,15 +8,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -62,11 +59,6 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			if (!(screen instanceof GenericContainerScreen || screen instanceof InventoryScreen)) return;
 			HandledScreen<?> container = (HandledScreen<?>) screen;
 			SummaryPanel.openedAt = System.currentTimeMillis();
-
-			Screens.getButtons(screen).add(ButtonWidget
-					.builder(Settings.lit("Summary-Menü"), b -> client.setScreen(new MainMenuScreen(container)))
-					.dimensions(4, 4, 90, 20)
-					.build());
 
 			ScreenKeyboardEvents.afterKeyPress(screen).register((s, input) -> {
 				if (openKey.matchesKey(input)) pending[0] = container;

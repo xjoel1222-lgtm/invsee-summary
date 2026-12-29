@@ -25,6 +25,8 @@ Lingua
 Menu di calcolo
 Grandezza
 Pos. e grandezza
+Stile del menu
+Colori di tutto il menu.
 Colore testo
 Colore dei numeri.
 Angoli
@@ -47,6 +49,12 @@ Trascina i pulsanti
 Trascina = sposta, rotella = grandezza
 Grandezza: 
 Ripristina
+Viola
+Bianco
+Turchese
+Oro
+Rosa
+Nero
 Cerca
 Cerca...
 Prot. esplosioni rossa
@@ -59,11 +67,6 @@ Nascondi 0x
 Nasconde gli oggetti assenti.
 In stack
 Mostra es. 2s+10 invece di 138x.
-Bianco
-Nero
-Oro
-Turchese
-Rosa
 Design
 Gemme
 Natura

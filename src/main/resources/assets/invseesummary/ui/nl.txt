@@ -25,6 +25,8 @@ Taal
 Rekenmenu
 Grootte
 Pos. en grootte
+Menustijl
+Kleuren van het hele menu.
 Tekstkleur
 Kleur van de getallen.
 Hoeken
@@ -47,6 +49,12 @@ Sleep de menuknoppen
 Slepen = verplaatsen, wiel = grootte
 Grootte: 
 Reset
+Paars
+Wit
+Turkoois
+Goud
+Roze
+Zwart
 Zoeken
 Zoeken...
 Rode explosiebesch.
@@ -59,11 +67,6 @@ Ook in je eigen inventaris tonen.
 Verberg items die er niet zijn.
 In stacks
 Toont bv. 2s+10 in plaats van 138x.
-Wit
-Zwart
-Goud
-Turkoois
-Roze
 Ontwerp
 Edelstenen
 Natuur
