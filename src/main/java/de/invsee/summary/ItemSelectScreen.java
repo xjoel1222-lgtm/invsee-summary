@@ -31,6 +31,9 @@ public class ItemSelectScreen extends Screen {
 	private Item hovered;
 	private ButtonWidget keyButton;
 	private boolean waitingForKey = false;
+	private boolean dragging = false;
+	private int grab;
+	private int lastMouseX, lastMouseY;
 
 	public ItemSelectScreen(HandledScreen<?> parent) {
 		super(Text.literal("Items zum Zusammenzählen"));
@@ -39,12 +42,13 @@ public class ItemSelectScreen extends Screen {
 
 	@Override
 	protected void init() {
-		columns = Math.max(1, Math.min(16, (width - 40) / CELL));
+		columns = Math.max(1, Math.min(16, (width - 180) / CELL));
 		rows = Math.max(1, (height - 90) / CELL);
 		gridX = (width - columns * CELL) / 2;
 		gridY = 48;
 
-		TextFieldWidget search = new TextFieldWidget(textRenderer, width / 2 - 100, 22, 200, 18, Text.literal("Suche"));
+		int searchX = Math.max(90, width / 2 - 100);
+		TextFieldWidget search = new TextFieldWidget(textRenderer, searchX, 22, width - 2 * searchX, 18, Text.literal("Suche"));
 		search.setText(query);
 		search.setPlaceholder(Text.literal("Suchen..."));
 		search.setChangedListener(text -> {
@@ -63,7 +67,10 @@ public class ItemSelectScreen extends Screen {
 		}).dimensions(4, 2, 80, 18).build());
 
 		addDrawableChild(ButtonWidget.builder(Text.literal("Designs"), b -> client.setScreen(new DesignScreen(this)))
-				.dimensions(width - 84, 2, 80, 18).build());
+				.dimensions(4, 22, 80, 18).build()); // direkt unter dem Tasten-Button
+
+		addDrawableChild(ButtonWidget.builder(Text.literal("Position"), b -> client.setScreen(new PositionScreen(this)))
+				.dimensions(4, 42, 80, 18).build());
 
 		int by = height - 28;
 		addDrawableChild(ButtonWidget.builder(filterText(), b -> {
@@ -126,6 +133,10 @@ public class ItemSelectScreen extends Screen {
 		super.render(context, mouseX, mouseY, delta);
 		context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFFFF);
 
+		lastMouseX = mouseX;
+		lastMouseY = mouseY;
+		drawScrollbar(context, mouseY);
+
 		hovered = null;
 		int start = scroll * columns;
 		for (int i = 0; i < columns * rows && start + i < shown.size(); i++) {
@@ -146,8 +157,46 @@ public class ItemSelectScreen extends Screen {
 		if (hovered != null) context.drawItemTooltip(textRenderer, hovered.getDefaultStack(), mouseX, mouseY);
 	}
 
+	private int barX() {
+		return gridX + columns * CELL + 4;
+	}
+
+	private int thumbHeight() {
+		int track = rows * CELL;
+		return Math.max(16, track * rows / Math.max(rows, rows + maxScroll()));
+	}
+
+	private int thumbY() {
+		if (maxScroll() == 0) return gridY;
+		return gridY + (rows * CELL - thumbHeight()) * scroll / maxScroll();
+	}
+
+	private void drawScrollbar(DrawContext context, int mouseY) {
+		int travel = rows * CELL - thumbHeight();
+		if (dragging && travel > 0) {
+			int target = Math.round((mouseY - gridY - grab) * maxScroll() / (float) travel);
+			scroll = Math.max(0, Math.min(maxScroll(), target));
+		}
+		int x = barX();
+		context.fill(x, gridY, x + 6, gridY + rows * CELL, 0x80000000);
+		context.fill(x, thumbY(), x + 6, thumbY() + thumbHeight(), dragging ? 0xFFFFFFFF : 0xFFB0B0B0);
+	}
+
+	@Override
+	public boolean mouseReleased(Click click) {
+		dragging = false;
+		return super.mouseReleased(click);
+	}
+
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
+		if (click.button() == 0 && lastMouseX >= barX() - 1 && lastMouseX < barX() + 7
+				&& lastMouseY >= gridY && lastMouseY < gridY + rows * CELL) {
+			boolean onThumb = lastMouseY >= thumbY() && lastMouseY < thumbY() + thumbHeight();
+			grab = onThumb ? lastMouseY - thumbY() : thumbHeight() / 2;
+			dragging = true;
+			return true;
+		}
 		if (click.button() == 0 && hovered != null) {
 			SummaryConfig.toggle(hovered);
 			if (onlySelected) {

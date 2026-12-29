@@ -6,6 +6,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
@@ -30,10 +31,19 @@ public final class SummaryPanel {
 		boolean own = screen instanceof InventoryScreen;
 		// Shulkerboxen werden nicht geöffnet bzw. ihr Inhalt nicht gezählt.
 		Map<Item, Long> counts = new HashMap<>();
-		for (Slot slot : screen.getScreenHandler().slots) {
-			if ((slot.inventory == client.player.getInventory()) != own || !slot.hasStack()) continue;
-			ItemStack stack = slot.getStack();
-			counts.merge(stack.getItem(), (long) stack.getCount(), Long::sum);
+		if (own) {
+			// Direkt aus dem Inventar lesen: Hotbar, Inventar, Rüstung und Zweithand
+			PlayerInventory inventory = client.player.getInventory();
+			for (int i = 0; i < inventory.size(); i++) {
+				ItemStack stack = inventory.getStack(i);
+				if (!stack.isEmpty()) counts.merge(stack.getItem(), (long) stack.getCount(), Long::sum);
+			}
+		} else {
+			for (Slot slot : screen.getScreenHandler().slots) {
+				if (slot.inventory == client.player.getInventory() || !slot.hasStack()) continue;
+				ItemStack stack = slot.getStack();
+				counts.merge(stack.getItem(), (long) stack.getCount(), Long::sum);
+			}
 		}
 
 		TextRenderer font = client.textRenderer;
@@ -60,12 +70,18 @@ public final class SummaryPanel {
 		if (x < 0) x = 2;
 		int y = Math.max(0, Math.min(gui.invsee$getY(), screen.height - height));
 
+		Position.load();
+		if (Position.custom) { // selbst gewählte Position
+			x = Math.max(0, Math.min(gui.invsee$getX() + Position.dx, screen.width - width));
+			y = Math.max(0, Math.min(gui.invsee$getY() + Position.dy, screen.height - height));
+		}
+
 		Design design = Design.current();
 		for (int i = 0; i < items.size(); i++) {
 			int bx = x + (i / perColumn) * (boxWidth + GAP);
 			int by = y + (i % perColumn) * (BOX_HEIGHT + GAP);
 			long n = counts.getOrDefault(items.get(i), 0L);
-			design.draw(context, font, items.get(i).getDefaultStack(), n, bx, by, boxWidth);
+			design.draw(context, font, items.get(i).getDefaultStack(), n + "x", n == 0, bx, by, boxWidth);
 		}
 	}
 }
