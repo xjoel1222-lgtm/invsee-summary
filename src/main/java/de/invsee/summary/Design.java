@@ -171,10 +171,6 @@ public enum Design {
 		return (a << 24) | accentColor();
 	}
 
-	private void dot(DrawContext context, int x, int y, int w, int h, int color) {
-		context.fill(x, y, x + w, y + h, visible(color));
-	}
-
 	// Zeichenfläche des aktuellen Kästchens, damit kein Effekt darüber hinausragt
 	private static int minX, minY, maxX, maxY;
 
