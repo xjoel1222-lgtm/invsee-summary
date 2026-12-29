@@ -70,7 +70,7 @@ public class ItemSelectScreen extends Screen {
 
 		menuButton(22, Settings.t("Designs", "Designs"), Settings.t("Aussehen der Kästchen wählen.", "Pick how the boxes look."),
 				new DesignScreen(this));
-		menuButton(42, Settings.t("Position", "Position"), Settings.t("Kästchen mit der Maus verschieben.", "Drag the boxes around."),
+		menuButton(42, Settings.t("Pos. & Größe", "Pos. & Size"), Settings.t("Kästchen verschieben und Größe ändern.", "Move and resize the boxes."),
 				new PositionScreen(this));
 		menuButton(62, Settings.t("Funktionen", "Features"), Settings.t("Weitere Einstellungen.", "More settings."),
 				new FeatureScreen(this));

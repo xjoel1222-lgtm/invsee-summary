@@ -24,6 +24,7 @@ public class DesignScreen extends Screen {
 	private final Screen parent;
 	private Design hovered;
 	private int scroll = 0;
+	private int filter = 0; // 0 = alle, sonst Kategorie
 	private int rows = 1;
 	private boolean dragging = false;
 	private int grab, lastMouseX, lastMouseY;
@@ -37,6 +38,11 @@ public class DesignScreen extends Screen {
 	protected void init() {
 		rows = Math.max(1, (height - TOP - 28) / ROW);
 		scroll = Math.min(scroll, maxScroll());
+		addDrawableChild(ButtonWidget.builder(filterText(), b -> {
+			filter = (filter + 1) % (Design.Category.values().length + 1);
+			scroll = 0;
+			b.setMessage(filterText());
+		}).dimensions(4, 2, 90, 18).build());
 		ButtonWidget custom = ButtonWidget.builder(Settings.t("Eigenes Design", "Custom design"),
 				b -> client.setScreen(new DesignerScreen(this))).dimensions(width / 2 - 105, height - 24, 100, 20).build();
 		custom.setTooltip(Tooltip.of(Settings.t("Eigene Farben mischen. Rechtsklick auf ein Design = Favorit.",
@@ -46,8 +52,21 @@ public class DesignScreen extends Screen {
 				.dimensions(width / 2 + 5, height - 24, 100, 20).build());
 	}
 
+	private Text filterText() {
+		return filter == 0 ? Settings.t("Alle", "All") : Text.literal(Design.Category.values()[filter - 1].label());
+	}
+
+	/** Designs der gewählten Kategorie, Favoriten zuerst. */
+	private Design[] visibleDesigns() {
+		Design[] list = Arrays.stream(Design.values())
+				.filter(d -> filter == 0 || d.category == Design.Category.values()[filter - 1])
+				.toArray(Design[]::new);
+		Arrays.sort(list, Comparator.comparing((Design d) -> !d.favorite()));
+		return list;
+	}
+
 	private int totalRows() {
-		return (Design.values().length + 2) / 3;
+		return (visibleDesigns().length + 2) / 3;
 	}
 
 	private int maxScroll() {
@@ -88,9 +107,7 @@ public class DesignScreen extends Screen {
 			scroll = Math.max(0, Math.min(maxScroll(), target));
 		}
 
-		// Favoriten zuerst
-		Design[] designs = Design.values().clone();
-		Arrays.sort(designs, Comparator.comparing((Design d) -> !d.favorite()));
+		Design[] designs = visibleDesigns();
 		ItemStack totem = Items.TOTEM_OF_UNDYING.getDefaultStack();
 		hovered = null;
 

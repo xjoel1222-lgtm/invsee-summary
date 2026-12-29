@@ -5,18 +5,18 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.text.Text;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/** Hier zieht man die Kästchen mit der Maus an die gewünschte Stelle. */
+/** Position und Größe einstellen, mit Inventar-Vorschau, die sich sofort mitändert. */
 public class PositionScreen extends Screen {
 	private static final int GUI_WIDTH = 176;
 	private static final int GUI_HEIGHT = 166;
-	private static final int BOX_WIDTH = 76;
-	private static final int GAP = 4;
 
 	private final Screen parent;
 	private boolean dragging = false;
@@ -24,7 +24,7 @@ public class PositionScreen extends Screen {
 	private int panelX, panelY, panelWidth, panelHeight;
 
 	public PositionScreen(Screen parent) {
-		super(Settings.t("Kästchen mit der Maus verschieben", "Drag the boxes with your mouse"));
+		super(Settings.t("Ziehen = verschieben, Regler/Mausrad = Größe", "Drag = move, slider/wheel = size"));
 		this.parent = parent;
 	}
 
@@ -39,10 +39,16 @@ public class PositionScreen extends Screen {
 	@Override
 	protected void init() {
 		Position.load();
-		addDrawableChild(ButtonWidget.builder(Settings.t("Automatisch", "Automatic"), b -> Position.reset())
-				.dimensions(width / 2 - 105, height - 24, 100, 20).build());
+		int left = width / 2 - 144;
+		addDrawableChild(new ColorSlider(left, height - 24, 120, 50, 200, Settings.scale(),
+				v -> Settings.s("Größe: ", "Size: ") + v + "%", v -> Settings.setInt("scale", v)));
+		addDrawableChild(ButtonWidget.builder(Settings.t("Reset", "Reset"), b -> {
+			Position.reset();
+			Settings.setInt("scale", 100);
+			clearAndInit(); // Regler neu aufbauen
+		}).dimensions(left + 124, height - 24, 80, 20).build());
 		addDrawableChild(ButtonWidget.builder(Settings.t("Fertig", "Done"), b -> close())
-				.dimensions(width / 2 + 5, height - 24, 100, 20).build());
+				.dimensions(left + 208, height - 24, 80, 20).build());
 	}
 
 	@Override
@@ -50,19 +56,17 @@ public class PositionScreen extends Screen {
 		super.render(context, mouseX, mouseY, delta);
 		lastMouseX = mouseX;
 		lastMouseY = mouseY;
-		context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 10, 0xFFFFFFFF);
-
-		// Platzhalter für das Inventar
-		Design.roundedRect(context, guiX(), guiY(), GUI_WIDTH, GUI_HEIGHT, 0xC0505058, 0xC0303038);
-		context.drawCenteredTextWithShadow(textRenderer, Settings.t("Inventar", "Inventory"), width / 2, height / 2 - 4,
-				0xFFC0C0C0);
+		context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFFFF);
+		drawInventory(context, guiX(), guiY());
 
 		List<Item> items = new ArrayList<>(SummaryConfig.SELECTED);
 		if (items.isEmpty()) items = List.of(Items.TOTEM_OF_UNDYING, Items.END_CRYSTAL, Items.GOLDEN_APPLE);
-		int perColumn = Math.max(1, (height - 8 + GAP) / (Design.BOX_HEIGHT + GAP));
-		int columns = (items.size() + perColumn - 1) / perColumn;
-		panelWidth = columns * (BOX_WIDTH + GAP) - GAP;
-		panelHeight = Math.min(items.size(), perColumn) * (Design.BOX_HEIGHT + GAP) - GAP;
+		Map<Item, Long> counts = new HashMap<>();
+		for (Item item : items) counts.put(item, 64L);
+
+		SummaryPanel.Layout layout = SummaryPanel.layout(items, counts, height);
+		panelWidth = layout.width();
+		panelHeight = layout.height();
 
 		if (dragging) {
 			panelX = mouseX - grabX;
@@ -76,17 +80,36 @@ public class PositionScreen extends Screen {
 		}
 		panelX = Math.max(0, Math.min(panelX, width - panelWidth));
 		panelY = Math.max(0, Math.min(panelY, height - panelHeight));
+		SummaryPanel.draw(context, items, counts, layout, panelX, panelY);
+	}
 
-		for (int i = 0; i < items.size(); i++) {
-			Design.current().draw(context, textRenderer, items.get(i).getDefaultStack(), "64x", false,
-					panelX + (i / perColumn) * (BOX_WIDTH + GAP),
-					panelY + (i % perColumn) * (Design.BOX_HEIGHT + GAP), BOX_WIDTH);
+	/** Ein nachgezeichnetes Inventar in Originalgröße. */
+	private void drawInventory(DrawContext context, int x, int y) {
+		Design.roundedRect(context, x, y, GUI_WIDTH, GUI_HEIGHT, 0xFFC6C6C6, 0xFFC6C6C6);
+		ItemStack[] sample = {Items.TOTEM_OF_UNDYING.getDefaultStack(), Items.END_CRYSTAL.getDefaultStack(),
+				Items.GOLDEN_APPLE.getDefaultStack(), Items.OBSIDIAN.getDefaultStack(),
+				Items.ENDER_PEARL.getDefaultStack()};
+		ItemStack[] armor = {Items.NETHERITE_HELMET.getDefaultStack(), Items.NETHERITE_CHESTPLATE.getDefaultStack(),
+				Items.NETHERITE_LEGGINGS.getDefaultStack(), Items.NETHERITE_BOOTS.getDefaultStack()};
+		for (int i = 0; i < 4; i++) slot(context, x + 8, y + 8 + i * 18, armor[i]);
+		context.fill(x + 26, y + 8, x + 75, y + 78, 0xFF000000); // Spielerfeld
+		for (int row = 0; row < 4; row++) {
+			int slotY = row == 3 ? y + 142 : y + 84 + row * 18;
+			for (int column = 0; column < 9; column++) {
+				int n = row * 9 + column;
+				slot(context, x + 8 + column * 18, slotY, n % 3 == 2 ? ItemStack.EMPTY : sample[(n * 7) % sample.length]);
+			}
 		}
+	}
+
+	private void slot(DrawContext context, int x, int y, ItemStack stack) {
+		context.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
+		if (!stack.isEmpty()) context.drawItem(stack, x, y);
 	}
 
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
-		// Buttons haben Vorrang, falls die Kästchen darüber liegen
+		// Regler und Buttons haben Vorrang
 		if (super.mouseClicked(click, doubled)) return true;
 		if (click.button() == 0 && lastMouseX >= panelX && lastMouseX < panelX + panelWidth
 				&& lastMouseY >= panelY && lastMouseY < panelY + panelHeight) {
@@ -106,6 +129,14 @@ public class PositionScreen extends Screen {
 			return true;
 		}
 		return super.mouseReleased(click);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+		int scale = Settings.scale() + (int) Math.signum(vertical) * 5;
+		Settings.setInt("scale", Math.max(50, Math.min(200, scale)));
+		clearAndInit();
+		return true;
 	}
 
 	@Override

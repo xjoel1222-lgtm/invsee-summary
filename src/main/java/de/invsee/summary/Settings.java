@@ -113,6 +113,11 @@ public final class Settings {
 		return TEXT_COLORS[Math.floorMod(getInt("textColor", 0), TEXT_COLORS.length)];
 	}
 
+	/** Größe der Anzeige in Prozent (50 bis 200). */
+	public static int scale() {
+		return Math.max(50, Math.min(200, getInt("scale", 100)));
+	}
+
 	/** Deckkraft in Prozent (10 bis 100). */
 	public static int opacity() {
 		return Math.max(10, Math.min(100, getInt("opacity", 100)));
