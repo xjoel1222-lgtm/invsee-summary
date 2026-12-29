@@ -3,13 +3,8 @@ package de.invsee.summary;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.input.KeyInput;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
@@ -25,6 +20,7 @@ public class ItemSelectScreen extends Screen {
 	private static final int CELL = 20;
 
 	private final Screen parent;
+	private final boolean locking; // true = Drop-Tweaks, false = Zusammenzählen
 	private final List<Item> shown = new ArrayList<>();
 	private String query = "";
 	private int tab = 0; // 0 = alle, 1 = gewählte, 2 = Favoriten
@@ -37,19 +33,30 @@ public class ItemSelectScreen extends Screen {
 	private int grab;
 	private int lastMouseX, lastMouseY;
 
-	public ItemSelectScreen(Screen parent) {
-		super(Settings.t("Items zum Zusammenzählen", "Items to count"));
+	public ItemSelectScreen(Screen parent, boolean locking) {
+		super(locking ? Settings.t("Drop-Tweaks: Items sperren", "Drop tweaks: lock items")
+				: Settings.t("Items zum Zusammenzählen", "Items to count"));
 		this.parent = parent;
+		this.locking = locking;
+	}
+
+	private boolean isChosen(Item item) {
+		return locking ? DropLock.isLocked(item) : SummaryConfig.SELECTED.contains(item);
+	}
+
+	private void choose(Item item) {
+		if (locking) DropLock.toggle(item);
+		else SummaryConfig.toggle(item);
 	}
 
 	@Override
 	protected void init() {
-		columns = Math.max(1, Math.min(16, (width - 180) / CELL));
+		columns = Math.max(1, Math.min(16, (width - 40) / CELL));
 		rows = Math.max(1, (height - 90) / CELL);
 		gridX = (width - columns * CELL) / 2;
 		gridY = 48;
 
-		int searchX = Math.max(90, width / 2 - 100);
+		int searchX = Math.max(20, width / 2 - 100);
 		TextFieldWidget search = new TextFieldWidget(textRenderer, searchX, 22, width - 2 * searchX, 18, Settings.t("Suche", "Search"));
 		search.setText(query);
 		search.setPlaceholder(Settings.t("Suchen...", "Search..."));
@@ -61,21 +68,6 @@ public class ItemSelectScreen extends Screen {
 		addDrawableChild(search);
 		setInitialFocus(search);
 
-		waitingForKey = false;
-		keyButton = addDrawableChild(ButtonWidget.builder(keyText(), b -> {
-			waitingForKey = true;
-			b.setMessage(Settings.t("Taste drücken", "Press a key"));
-			setFocused(null);
-		}).dimensions(4, 2, 80, 18).build());
-
-		menuButton(22, Settings.t("Designs", "Designs"), Settings.t("Aussehen der Kästchen wählen.", "Pick how the boxes look."),
-				new DesignScreen(this));
-		menuButton(42, Settings.t("Pos. & Größe", "Pos. & Size"), Settings.t("Kästchen verschieben und Größe ändern.", "Move and resize the boxes."),
-				new PositionScreen(this));
-		menuButton(62, Settings.t("Funktionen", "Features"), Settings.t("Weitere Einstellungen.", "More settings."),
-				new FeatureScreen(this));
-		keyButton.setTooltip(Tooltip.of(Settings.t("Taste zum Öffnen dieses Menüs.", "Key that opens this menu.")));
-
 		int by = height - 28;
 		addDrawableChild(ButtonWidget.builder(tabText(), b -> {
 			tab = (tab + 1) % 3;
@@ -84,8 +76,12 @@ public class ItemSelectScreen extends Screen {
 			refresh();
 		}).dimensions(width / 2 - 155, by, 100, 20).build());
 		addDrawableChild(ButtonWidget.builder(Settings.t("Alle abwählen", "Clear all"), b -> {
-			SummaryConfig.SELECTED.clear();
-			SummaryConfig.save();
+			if (locking) {
+				DropLock.clear();
+			} else {
+				SummaryConfig.SELECTED.clear();
+				SummaryConfig.save();
+			}
 			refresh();
 		}).dimensions(width / 2 - 50, by, 100, 20).build());
 		addDrawableChild(ButtonWidget.builder(Settings.t("Fertig", "Done"), b -> close())
@@ -102,37 +98,13 @@ public class ItemSelectScreen extends Screen {
 		};
 	}
 
-	private void menuButton(int y, Text label, Text help, Screen target) {
-		ButtonWidget button = ButtonWidget.builder(label, b -> client.setScreen(target)).dimensions(4, y, 80, 18).build();
-		button.setTooltip(Tooltip.of(help));
-		addDrawableChild(button);
-	}
-
-	private Text keyText() {
-		return Text.literal(Settings.s("Taste: ", "Key: ")).append(InvseeSummaryClient.openKey.getBoundKeyLocalizedText());
-	}
-
-	@Override
-	public boolean keyPressed(KeyInput input) {
-		if (!waitingForKey) return super.keyPressed(input);
-		if (!input.isEscape()) { // Esc bricht ab
-			InvseeSummaryClient.openKey.setBoundKey(InputUtil.fromKeyCode(input));
-			KeyBinding.updateKeysByCode();
-			client.options.write();
-		}
-		waitingForKey = false;
-		keyButton.setMessage(keyText());
-		setFocused(null);
-		return true;
-	}
-
 	private void refresh() {
 		String q = query.toLowerCase(Locale.ROOT).trim();
 		shown.clear();
 		Set<String> favorites = Settings.getSet("favoriteItems");
 		for (Item item : Registries.ITEM) {
 			if (item == Items.AIR) continue;
-			if (tab == 1 && !SummaryConfig.SELECTED.contains(item)) continue;
+			if (tab == 1 && !isChosen(item)) continue;
 			if (tab == 2 && !favorites.contains(Registries.ITEM.getId(item).toString())) continue;
 			String name = item.getDefaultStack().getName().getString().toLowerCase(Locale.ROOT);
 			if (name.contains(q) || Registries.ITEM.getId(item).toString().contains(q)) shown.add(item);
@@ -160,7 +132,7 @@ public class ItemSelectScreen extends Screen {
 			Item item = shown.get(start + i);
 			int x = gridX + (i % columns) * CELL;
 			int y = gridY + (i / columns) * CELL;
-			boolean selected = SummaryConfig.SELECTED.contains(item);
+			boolean selected = isChosen(item);
 			boolean over = mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL;
 
 			context.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1,
@@ -169,11 +141,12 @@ public class ItemSelectScreen extends Screen {
 			if (favorites.contains(Registries.ITEM.getId(item).toString())) {
 				context.fill(x + 1, y + 1, x + 5, y + 5, 0xFFFFC020); // Favoriten-Markierung
 			}
+			if (locking && selected) DropLock.lock(context, x + 12, y + 1);
 			if (over) hovered = item;
 		}
 
 		context.drawCenteredTextWithShadow(textRenderer,
-				Text.literal(SummaryConfig.SELECTED.size()
+				Text.literal((locking ? DropLock.ids().size() : SummaryConfig.SELECTED.size())
 						+ Settings.s(" gewählt · Rechtsklick = Favorit", " selected · right-click = favorite")), width / 2, height - 40, 0xFFA0A0A0);
 		if (hovered != null) context.drawItemTooltip(textRenderer, hovered.getDefaultStack(), mouseX, mouseY);
 	}
@@ -227,7 +200,7 @@ public class ItemSelectScreen extends Screen {
 			return true;
 		}
 		if (click.button() == 0 && hovered != null) {
-			SummaryConfig.toggle(hovered);
+			choose(hovered);
 			if (tab == 1) {
 				refresh();
 				hovered = null;
@@ -245,10 +218,7 @@ public class ItemSelectScreen extends Screen {
 
 	@Override
 	public void close() {
-		// Zurück ins Invsee-Fenster nur, falls es serverseitig noch offen ist
-		boolean closedContainer = parent instanceof HandledScreen<?> container
-				&& (client.player == null || client.player.currentScreenHandler != container.getScreenHandler());
-		client.setScreen(closedContainer ? null : parent);
+		client.setScreen(parent);
 	}
 
 	@Override

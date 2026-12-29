@@ -4,7 +4,9 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 
 /** Menü für die weiteren Funktionen, zwei Spalten mit Erklärungen beim Drüberfahren. */
@@ -14,6 +16,8 @@ public class FeatureScreen extends Screen {
 	private final Screen parent;
 	private int slot;
 	private boolean confirmReset = false;
+	private boolean waitingForKey = false;
+	private ButtonWidget keyButton;
 
 	public FeatureScreen(Screen parent) {
 		super(Settings.t("Funktionen", "Features"));
@@ -38,6 +42,15 @@ public class FeatureScreen extends Screen {
 	@Override
 	protected void init() {
 		slot = 0;
+		waitingForKey = false;
+		int keyX = nextX();
+		keyButton = ButtonWidget.builder(keyText(), b -> {
+			waitingForKey = true;
+			b.setMessage(Settings.t("Taste drücken", "Press a key"));
+			setFocused(null);
+		}).dimensions(keyX, nextY(), W, 20).build();
+		keyButton.setTooltip(Tooltip.of(Settings.t("Taste zum Öffnen des Menüs.", "Key that opens the menu.")));
+		addDrawableChild(keyButton);
 		for (Feature feature : Feature.values()) {
 			button(label(feature), feature.help(), b -> {
 				feature.toggle();
@@ -82,6 +95,24 @@ public class FeatureScreen extends Screen {
 
 		addDrawableChild(ButtonWidget.builder(Settings.t("Fertig", "Done"), b -> close())
 				.dimensions(width / 2 - 50, height - 26, 100, 20).build());
+	}
+
+	private Text keyText() {
+		return Text.literal(Settings.s("Taste: ", "Key: ")).append(InvseeSummaryClient.openKey.getBoundKeyLocalizedText());
+	}
+
+	@Override
+	public boolean keyPressed(KeyInput input) {
+		if (!waitingForKey) return super.keyPressed(input);
+		if (!input.isEscape()) { // Esc bricht ab
+			InvseeSummaryClient.openKey.setBoundKey(InputUtil.fromKeyCode(input));
+			KeyBinding.updateKeysByCode();
+			client.options.write();
+		}
+		waitingForKey = false;
+		keyButton.setMessage(keyText());
+		setFocused(null);
+		return true;
 	}
 
 	private void resetAll() {

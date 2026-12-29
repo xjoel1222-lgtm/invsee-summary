@@ -90,6 +90,11 @@ public final class Settings {
 		save();
 	}
 
+	public static void clear(String key) {
+		values().remove(key);
+		save();
+	}
+
 	// ---- Sprache ----
 
 	public static boolean english() {

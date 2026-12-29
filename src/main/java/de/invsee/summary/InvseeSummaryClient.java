@@ -1,11 +1,13 @@
 package de.invsee.summary;
 
+import de.invsee.summary.mixin.HandledScreenAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
@@ -35,22 +37,29 @@ public class InvseeSummaryClient implements ClientModInitializer {
 				loaded[0] = true;
 			}
 			if (pending[0] != null) {
-				if (client.currentScreen == pending[0]) client.setScreen(new ItemSelectScreen(pending[0]));
+				if (client.currentScreen == pending[0]) client.setScreen(new MainMenuScreen(pending[0]));
 				pending[0] = null;
 			}
 			while (openKey.wasPressed()) {
-				if (client.currentScreen == null) client.setScreen(new ItemSelectScreen(null));
+				if (client.currentScreen == null) client.setScreen(new MainMenuScreen(null));
 			}
 		});
 
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+			// Schloss-Symbole in allen Inventar-Fenstern (nicht im Kreativmenü)
+			if (screen instanceof HandledScreen<?> handled && !(screen instanceof CreativeInventoryScreen)) {
+				ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, delta) -> {
+					HandledScreenAccessor gui = (HandledScreenAccessor) handled;
+					DropLock.drawLocks(context, handled, gui.invsee$getX(), gui.invsee$getY());
+				});
+			}
 			// Kisten und /invsee sowie das eigene Inventar
 			if (!(screen instanceof GenericContainerScreen || screen instanceof InventoryScreen)) return;
 			HandledScreen<?> container = (HandledScreen<?>) screen;
 			SummaryPanel.openedAt = System.currentTimeMillis();
 
 			Screens.getButtons(screen).add(ButtonWidget
-					.builder(Text.literal("Summary-Items"), b -> client.setScreen(new ItemSelectScreen(container)))
+					.builder(Text.literal("Summary-Menü"), b -> client.setScreen(new MainMenuScreen(container)))
 					.dimensions(4, 4, 90, 20)
 					.build());
 

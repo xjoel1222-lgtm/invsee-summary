@@ -40,6 +40,8 @@ public class PositionScreen extends Screen {
 	protected void init() {
 		Position.load();
 		int left = width / 2 - 144;
+		addDrawableChild(ButtonWidget.builder(Settings.t("Menü-Buttons", "Menu buttons"),
+				b -> client.setScreen(new MoveButtonsScreen(this))).dimensions(4, 20, 90, 18).build());
 		addDrawableChild(new ColorSlider(left, height - 24, 120, 50, 200, Settings.scale(),
 				v -> Settings.s("Größe: ", "Size: ") + v + "%", v -> Settings.setInt("scale", v)));
 		addDrawableChild(ButtonWidget.builder(Settings.t("Reset", "Reset"), b -> {

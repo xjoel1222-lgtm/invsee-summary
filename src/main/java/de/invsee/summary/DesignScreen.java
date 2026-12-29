@@ -12,13 +12,13 @@ import net.minecraft.text.Text;
 import java.util.Arrays;
 import java.util.Comparator;
 
-/** Design-Menü: große Kacheln in drei Spalten, Name darüber, Scrollleiste rechts. */
+/** Design-Menü: viele kleine Kacheln pro Reihe, Name darüber, Scrollleiste rechts. */
 public class DesignScreen extends Screen {
-	private static final int CARD_WIDTH = 90;
-	private static final int CARD_HEIGHT = 40;
-	private static final float SCALE = 1.8f;
-	private static final int GAP = 10;
-	private static final int ROW = CARD_HEIGHT + 18;
+	private static final int CARD_WIDTH = 60;
+	private static final int CARD_HEIGHT = 26;
+	private static final float SCALE = 1.2f;
+	private static final int GAP = 6;
+	private static final int ROW = CARD_HEIGHT + 15;
 	private static final int TOP = 24;
 
 	private final Screen parent;
@@ -26,6 +26,7 @@ public class DesignScreen extends Screen {
 	private int scroll = 0;
 	private int filter = 0; // 0 = alle, sonst Kategorie
 	private int rows = 1;
+	private int columns = 4;
 	private boolean dragging = false;
 	private int grab, lastMouseX, lastMouseY;
 
@@ -36,6 +37,7 @@ public class DesignScreen extends Screen {
 
 	@Override
 	protected void init() {
+		columns = Math.max(3, Math.min(9, (width - 30) / (CARD_WIDTH + GAP)));
 		rows = Math.max(1, (height - TOP - 28) / ROW);
 		scroll = Math.min(scroll, maxScroll());
 		addDrawableChild(ButtonWidget.builder(filterText(), b -> {
@@ -66,7 +68,7 @@ public class DesignScreen extends Screen {
 	}
 
 	private int totalRows() {
-		return (visibleDesigns().length + 2) / 3;
+		return (visibleDesigns().length + columns - 1) / columns;
 	}
 
 	private int maxScroll() {
@@ -74,11 +76,11 @@ public class DesignScreen extends Screen {
 	}
 
 	private int gridX() {
-		return (width - (3 * CARD_WIDTH + 2 * GAP)) / 2;
+		return (width - (columns * CARD_WIDTH + (columns - 1) * GAP)) / 2;
 	}
 
 	private int barX() {
-		return Math.min(width - 8, gridX() + 3 * CARD_WIDTH + 2 * GAP + 6);
+		return Math.min(width - 8, gridX() + columns * CARD_WIDTH + (columns - 1) * GAP + 6);
 	}
 
 	private int trackHeight() {
@@ -111,10 +113,10 @@ public class DesignScreen extends Screen {
 		ItemStack totem = Items.TOTEM_OF_UNDYING.getDefaultStack();
 		hovered = null;
 
-		for (int i = scroll * 3; i < designs.length && i < (scroll + rows) * 3; i++) {
+		for (int i = scroll * columns; i < designs.length && i < (scroll + rows) * columns; i++) {
 			Design design = designs[i];
-			int x = gridX() + (i % 3) * (CARD_WIDTH + GAP);
-			int y = TOP + (i / 3 - scroll) * ROW;
+			int x = gridX() + (i % columns) * (CARD_WIDTH + GAP);
+			int y = TOP + (i / columns - scroll) * ROW;
 			int cardY = y + 11;
 			if (mouseX >= x && mouseX < x + CARD_WIDTH && mouseY >= cardY && mouseY < cardY + CARD_HEIGHT) {
 				hovered = design;
