@@ -3,10 +3,14 @@ package de.invsee.summary;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
+
+import java.util.Arrays;
+import java.util.Comparator;
 
 /** Design-Menü: große Kacheln in drei Spalten, Name darüber, Scrollleiste rechts. */
 public class DesignScreen extends Screen {
@@ -25,7 +29,7 @@ public class DesignScreen extends Screen {
 	private int grab, lastMouseX, lastMouseY;
 
 	public DesignScreen(Screen parent) {
-		super(Text.literal("Design auswählen"));
+		super(Settings.t("Design auswählen", "Choose design"));
 		this.parent = parent;
 	}
 
@@ -33,8 +37,13 @@ public class DesignScreen extends Screen {
 	protected void init() {
 		rows = Math.max(1, (height - TOP - 28) / ROW);
 		scroll = Math.min(scroll, maxScroll());
-		addDrawableChild(ButtonWidget.builder(Text.literal("Fertig"), b -> close())
-				.dimensions(width / 2 - 50, height - 24, 100, 20).build());
+		ButtonWidget custom = ButtonWidget.builder(Settings.t("Eigenes Design", "Custom design"),
+				b -> client.setScreen(new DesignerScreen(this))).dimensions(width / 2 - 105, height - 24, 100, 20).build();
+		custom.setTooltip(Tooltip.of(Settings.t("Eigene Farben mischen. Rechtsklick auf ein Design = Favorit.",
+				"Mix your own colors. Right-click a design = favorite.")));
+		addDrawableChild(custom);
+		addDrawableChild(ButtonWidget.builder(Settings.t("Fertig", "Done"), b -> close())
+				.dimensions(width / 2 + 5, height - 24, 100, 20).build());
 	}
 
 	private int totalRows() {
@@ -79,7 +88,9 @@ public class DesignScreen extends Screen {
 			scroll = Math.max(0, Math.min(maxScroll(), target));
 		}
 
-		Design[] designs = Design.values();
+		// Favoriten zuerst
+		Design[] designs = Design.values().clone();
+		Arrays.sort(designs, Comparator.comparing((Design d) -> !d.favorite()));
 		ItemStack totem = Items.TOTEM_OF_UNDYING.getDefaultStack();
 		hovered = null;
 
@@ -93,7 +104,7 @@ public class DesignScreen extends Screen {
 			}
 			boolean selected = design == Design.current();
 
-			context.drawCenteredTextWithShadow(textRenderer, Text.literal(design.label), x + CARD_WIDTH / 2, y,
+			context.drawCenteredTextWithShadow(textRenderer, Text.literal((design.favorite() ? "§6★ §r" : "") + design.label()), x + CARD_WIDTH / 2, y,
 					selected ? 0xFF80FF90 : 0xFFFFFFFF);
 			if (selected || design == hovered) {
 				int color = selected ? 0xFF60E070 : 0x90FFFFFF;
@@ -112,6 +123,10 @@ public class DesignScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
+		if (click.button() == 1 && hovered != null) {
+			Settings.toggleInSet("favoriteDesigns", hovered.name());
+			return true;
+		}
 		if (click.button() == 0) {
 			if (lastMouseX >= barX() - 1 && lastMouseX < barX() + 7
 					&& lastMouseY >= TOP && lastMouseY < TOP + trackHeight()) {

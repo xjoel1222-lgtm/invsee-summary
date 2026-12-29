@@ -23,6 +23,9 @@ public final class SummaryPanel {
 
 	private SummaryPanel() {}
 
+	/** Zeitpunkt, zu dem das Fenster geöffnet wurde. */
+	static long openedAt = 0;
+
 	public static void render(DrawContext context, HandledScreen<?> screen) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		if (client.player == null || SummaryConfig.SELECTED.isEmpty() || !Feature.SHOW_PANEL.on()) return;
@@ -79,6 +82,12 @@ public final class SummaryPanel {
 			y = Math.max(0, Math.min(gui.invsee$getY() + Position.dy, screen.height - height));
 		}
 
+		float progress = Settings.getBool("animate", true)
+				? Math.min(1f, (System.currentTimeMillis() - openedAt) / 220f) : 1f;
+		float eased = 1 - (1 - progress) * (1 - progress);
+		x -= Math.round((1 - eased) * 14);
+		Design.fade = eased;
+
 		Design design = Design.current();
 		for (int i = 0; i < items.size(); i++) {
 			int bx = x + (i / perColumn) * (boxWidth + GAP);
@@ -86,6 +95,7 @@ public final class SummaryPanel {
 			long n = counts.getOrDefault(items.get(i), 0L);
 			design.draw(context, font, items.get(i).getDefaultStack(), format(items.get(i), n), n == 0, bx, by, boxWidth);
 		}
+		Design.fade = 1f;
 	}
 
 	private static String format(Item item, long n) {

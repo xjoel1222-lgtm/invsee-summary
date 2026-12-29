@@ -2,7 +2,13 @@ plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
 
+repositories {
+	maven { url = "https://maven.terraformersmc.com/" }
+}
+
 dependencies {
+	// Nur zum Kompilieren; Mod Menu bleibt für Spieler freiwillig
+	modCompileOnly("com.terraformersmc:modmenu:17.0.0") { transitive = false }
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"

@@ -47,6 +47,7 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			// Kisten und /invsee sowie das eigene Inventar
 			if (!(screen instanceof GenericContainerScreen || screen instanceof InventoryScreen)) return;
 			HandledScreen<?> container = (HandledScreen<?>) screen;
+			SummaryPanel.openedAt = System.currentTimeMillis();
 
 			Screens.getButtons(screen).add(ButtonWidget
 					.builder(Text.literal("Summary-Items"), b -> client.setScreen(new ItemSelectScreen(container)))

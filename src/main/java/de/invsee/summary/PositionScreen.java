@@ -24,7 +24,7 @@ public class PositionScreen extends Screen {
 	private int panelX, panelY, panelWidth, panelHeight;
 
 	public PositionScreen(Screen parent) {
-		super(Text.literal("Kästchen mit der Maus verschieben"));
+		super(Settings.t("Kästchen mit der Maus verschieben", "Drag the boxes with your mouse"));
 		this.parent = parent;
 	}
 
@@ -39,9 +39,9 @@ public class PositionScreen extends Screen {
 	@Override
 	protected void init() {
 		Position.load();
-		addDrawableChild(ButtonWidget.builder(Text.literal("Automatisch"), b -> Position.reset())
+		addDrawableChild(ButtonWidget.builder(Settings.t("Automatisch", "Automatic"), b -> Position.reset())
 				.dimensions(width / 2 - 105, height - 24, 100, 20).build());
-		addDrawableChild(ButtonWidget.builder(Text.literal("Fertig"), b -> close())
+		addDrawableChild(ButtonWidget.builder(Settings.t("Fertig", "Done"), b -> close())
 				.dimensions(width / 2 + 5, height - 24, 100, 20).build());
 	}
 
@@ -54,7 +54,7 @@ public class PositionScreen extends Screen {
 
 		// Platzhalter für das Inventar
 		Design.roundedRect(context, guiX(), guiY(), GUI_WIDTH, GUI_HEIGHT, 0xC0505058, 0xC0303038);
-		context.drawCenteredTextWithShadow(textRenderer, Text.literal("Inventar"), width / 2, height / 2 - 4,
+		context.drawCenteredTextWithShadow(textRenderer, Settings.t("Inventar", "Inventory"), width / 2, height / 2 - 4,
 				0xFFC0C0C0);
 
 		List<Item> items = new ArrayList<>(SummaryConfig.SELECTED);
