@@ -1,6 +1,7 @@
 package de.invsee.summary.mixin;
 
 import de.invsee.summary.Feature;
+import de.invsee.summary.GlowState;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
@@ -29,10 +30,14 @@ public class EquipmentRendererMixin {
 	@Unique
 	private static boolean invsee$red = false;
 
+	@Unique
+	private static int invsee$glow = 0;
+
 	@Inject(method = RENDER, at = @At("HEAD"))
 	private void invsee$start(EquipmentModel.LayerType layerType, RegistryKey<?> assetKey, Model<?> model,
 			Object state, ItemStack stack, MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
 			Identifier textureId, int outlineColor, int initialOrder, CallbackInfo ci) {
+		invsee$glow = state instanceof GlowState glow ? glow.invsee$getGlow() : 0;
 		invsee$red = Feature.BLAST_RED.on() && stack.getEnchantments().getEnchantments().stream()
 				.anyMatch(entry -> entry.matchesKey(Enchantments.BLAST_PROTECTION));
 	}
@@ -42,11 +47,14 @@ public class EquipmentRendererMixin {
 			Object state, ItemStack stack, MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
 			Identifier textureId, int outlineColor, int initialOrder, CallbackInfo ci) {
 		invsee$red = false;
+		invsee$glow = 0;
 	}
 
 	@Inject(method = "getDyeColor", at = @At("RETURN"), cancellable = true)
 	private static void invsee$color(EquipmentModel.Layer layer, int dyeColor, CallbackInfoReturnable<Integer> cir) {
 		// 0 bedeutet "Ebene nicht zeichnen", das bleibt so
-		if (invsee$red && cir.getReturnValueI() != 0) cir.setReturnValue(0xFFFF2020);
+		if (cir.getReturnValueI() == 0) return;
+		if (invsee$glow != 0) cir.setReturnValue(invsee$glow);
+		else if (invsee$red) cir.setReturnValue(0xFFFF2020);
 	}
 }

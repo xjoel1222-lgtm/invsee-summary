@@ -39,6 +39,7 @@ public final class SummaryConfig {
 	}
 
 	public static void save() {
+		Preview.changed();
 		try {
 			String[] ids = SELECTED.stream().map(i -> Registries.ITEM.getId(i).toString()).toArray(String[]::new);
 			Files.writeString(FILE, GSON.toJson(ids));

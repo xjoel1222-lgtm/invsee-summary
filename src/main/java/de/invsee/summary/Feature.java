@@ -13,6 +13,10 @@ import java.util.List;
 public enum Feature {
 	BLAST_RED("Blast Prot rot", "Red Blast Prot", false,
 			"Getragene Rüstung mit Blast Protection wird rot.", "Worn armor with Blast Protection turns red."),
+	TURTLE_BLUE("Turtle Master blau", "Turtle Master blue", true,
+			"Gegner mit Turtle Master werden blau.", "Enemies with Turtle Master turn blue."),
+	GAPPLE_GOLD("Gapple gold", "Gapple gold", true,
+			"Gegner leuchten 10s gold nach einem OP-Apfel.", "Enemies glow gold for 10s after an enchanted apple."),
 	SHOW_PANEL("Item-Anzeige", "Item display", true,
 			"Die Item-Kästchen ein- oder ausschalten.", "Turn the item boxes on or off."),
 	OWN_INVENTORY("Eigenes Inventar", "Own inventory", true,
@@ -56,6 +60,10 @@ public enum Feature {
 		}
 	}
 
+	public boolean changed() {
+		return on() != fallback;
+	}
+
 	public boolean on() {
 		load();
 		return enabled;
@@ -64,6 +72,7 @@ public enum Feature {
 	public void toggle() {
 		load();
 		enabled = !enabled;
+		if (this == SHOW_PANEL || this == OWN_INVENTORY || this == HIDE_ZERO || this == STACKS) Preview.changed();
 		// Eine Zeile pro Funktion: NAME=true/false
 		List<String> lines = new ArrayList<>();
 		for (Feature f : values()) lines.add(f.name() + "=" + f.enabled);

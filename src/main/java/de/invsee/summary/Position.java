@@ -33,6 +33,7 @@ public final class Position {
 	}
 
 	public static void set(int newDx, int newDy) {
+		Preview.changed();
 		dx = newDx;
 		dy = newDy;
 		custom = true;
@@ -44,6 +45,7 @@ public final class Position {
 	}
 
 	public static void reset() {
+		Preview.changed();
 		custom = false;
 		try {
 			Files.deleteIfExists(FILE);

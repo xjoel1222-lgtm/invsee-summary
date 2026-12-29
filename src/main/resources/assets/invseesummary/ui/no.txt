@@ -25,8 +25,6 @@ Språk
 Regnemeny
 Størrelse
 Pos. og størrelse
-Menystil
-Farger for hele menyen.
 Tekstfarge
 Fargen på tallene.
 Hjørner
@@ -35,6 +33,8 @@ rund
 firkant
 Boksene glir inn.
 Dekkevne
+Menystil
+Farger for hele menyen.
 Velg skrifttypen.
 Velg språket.
 Tast
@@ -44,7 +44,7 @@ Menyknapper
 Tilbakestill alt
 Ting, design, posisjon, tast og funksjoner tilbakestilles.
 §cKlikk igjen
-Still inn alt som du vil
+Gjelder med en gang.
 Dra menyknappene
 Dra = flytt, hjul = størrelse
 Størrelse: 
@@ -60,6 +60,10 @@ Søk
 Søk...
 Rødt eksplosjonsvern
 Rustning med Blast Protection blir rød.
+Turtle Master blå
+Fiender med Turtle Master blir blå.
+Gulleple
+Fiender gull i 10s etter fortryllet eple.
 Tingvisning
 Slå boksene av eller på.
 Eget inventar

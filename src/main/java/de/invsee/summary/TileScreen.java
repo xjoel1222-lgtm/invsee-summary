@@ -49,10 +49,30 @@ public abstract class TileScreen extends Screen {
 		tooltip = null;
 		draw(context);
 		super.render(context, mouseX, mouseY, delta); // Suchleisten liegen über dem Glas
+		int[] window = previewWindow();
+		if (window != null && (previewForced() || Preview.recent())) {
+			Design.preview = previewDesign();
+			Preview.show(context, window, width, height, mouseX, mouseY);
+			Design.preview = null;
+		}
 		if (tooltip != null) context.drawTooltip(textRenderer, tooltip, mouseX, mouseY);
 	}
 
 	protected abstract void draw(DrawContext context);
+
+	/** Fenster {x, y, Breite, Höhe}, neben dem die Vorschau erscheint; null = keine Vorschau. */
+	protected int[] previewWindow() {
+		return null;
+	}
+
+	/** true = Vorschau zeigen, auch ohne dass gerade etwas geändert wurde. */
+	protected boolean previewForced() {
+		return false;
+	}
+
+	protected Design previewDesign() {
+		return null;
+	}
 
 	protected void tooltip(Text text) {
 		tooltip = text;
@@ -79,14 +99,14 @@ public abstract class TileScreen extends Screen {
 	protected void text(DrawContext context, Text text, int x, int y, int maxWidth, int color) {
 		int w = textRenderer.getWidth(text);
 		if (w <= maxWidth) {
-			context.drawTextWithShadow(textRenderer, text, x, y, color);
+			context.drawText(textRenderer, text, x, y, color, false);
 			return;
 		}
 		float scale = maxWidth / (float) w;
 		context.getMatrices().pushMatrix();
 		context.getMatrices().translate(x, y + 4 * (1 - scale));
 		context.getMatrices().scale(scale, scale);
-		context.drawTextWithShadow(textRenderer, text, 0, 0, color);
+		context.drawText(textRenderer, text, 0, 0, color, false);
 		context.getMatrices().popMatrix();
 	}
 
@@ -116,7 +136,7 @@ public abstract class TileScreen extends Screen {
 	/** Fenster mit Titel und Schließen-Knopf. */
 	protected void window(DrawContext context, int x, int y, int w, int h) {
 		Glass.window(context, x, y, w, h);
-		text(context, Settings.lit(title.getString()), x + 10, y + 9, w - 40, Glass.TEXT);
+		text(context, Fonts.heading(title.getString()), x + 10, y + 9, w - 40, Glass.TEXT);
 		context.fill(x + 8, y + 23, x + w - 8, y + 24, Glass.LINE);
 		closeButton(context, x + w - 21, y + 5);
 	}
@@ -124,7 +144,7 @@ public abstract class TileScreen extends Screen {
 	protected void closeButton(DrawContext context, int x, int y) {
 		boolean over = over(x, y, 15, 15);
 		Glass.pane(context, x, y, 15, 15, animate("close", over), false);
-		Glass.icon(context, x + 4, y + 4, Glass.CROSS, Glass.TEXT);
+		Glass.icon(context, x + 3, y + 3, Glass.CROSS, Glass.TEXT);
 		area(x, y, 15, 15, this::close);
 	}
 

@@ -467,6 +467,7 @@ public enum Design {
 
 	public static void select(Design design) {
 		current = design;
+		Preview.changed();
 		try {
 			Files.writeString(FILE, design.name());
 		} catch (IOException e) {

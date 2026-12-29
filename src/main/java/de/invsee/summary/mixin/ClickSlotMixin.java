@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Verhindert das Wegwerfen gesperrter Items aus Inventar-Fenstern. */
+/** Verhindert das Wegwerfen gesperrter Items mit Q in Inventar-Fenstern. */
 @Mixin(ClientPlayerInteractionManager.class)
 public class ClickSlotMixin {
 	@Inject(method = "clickSlot", at = @At("HEAD"), cancellable = true)
@@ -22,10 +22,8 @@ public class ClickSlotMixin {
 			// Q oder Strg+Q über einem Platz in deinem Inventar
 			Slot slot = player.currentScreenHandler.getSlot(slotId);
 			if (slot.inventory == player.getInventory()) stack = slot.getStack();
-		} else if (actionType == SlotActionType.PICKUP && slotId == -999) {
-			// Klick neben das Fenster mit einem Item an der Maus
-			stack = player.currentScreenHandler.getCursorStack();
 		}
+		// Mit der Maus aus dem Fenster ziehen bleibt absichtlich erlaubt.
 		if (!stack.isEmpty() && DropLock.isLocked(stack.getItem())) ci.cancel();
 	}
 }

@@ -17,7 +17,13 @@ Die JAR liegt danach in `build/libs/`.
 JAR und die Fabric API (für 1.21.11) in den `mods`-Ordner legen.
 
 ## Benutzen
-- Taste K (änderbar im Auswahlmenü oben links oder in den Steuerungsoptionen) oder Button "Summary-Items": Auswahl öffnen.
-- Items anklicken (grün = gewählt), Suchleiste oben, Mausrad zum Scrollen.
-- Bei /invsee und in Kisten erscheint rechts die Summe.
-- Gezählt wird nur der obere Teil, nicht dein eigenes Inventar. Shulker-Inhalte nicht.
+- Taste K (änderbar unter Config > Taste): öffnet das Glas-Menü.
+- Main: Invsee Summary (Items wählen), Item-Anzeige, Eigenes Inventar, 0x ausblenden, In Stacks, Pos. & Größe.
+- Combat: Blast Prot rot, Turtle Master blau, Gapple gold (andere Spieler werden eingefärbt, nicht durch Wände sichtbar).
+- Visuals: Menü-Design (9 Farbstile), Designs, Textfarbe, Ecken, Animation, Deckkraft, Schriftart.
+- Player: Drop-Tweaks. Gesperrte Items lassen sich nicht mit Q werfen (Hotbar und Inventar), mit der Maus aus dem Inventar ziehen geht.
+  Das Kreativ-Inventar ist nicht geschützt.
+- Config: Sprache (22 Sprachen mit Suche), Taste, Menü-Buttons verschieben, Alles zurücksetzen.
+- Rechtsklick auf Item oder Design = Favorit. Eigene Farben unter Designs > Eigenes Design.
+- Mit Mod Menu öffnet das Zahnrad das Menü.
+- In Kisten und invsee zählt nur der obere Teil, im eigenen Inventar (E) deine Items. Shulker-Inhalte nicht.

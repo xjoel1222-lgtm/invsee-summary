@@ -1,0 +1,6 @@
+{
+  "providers": [
+    {"type": "ttf", "file": "invseesummary:inter.ttf", "size": 9.5, "oversample": 4, "shift": [0, 0]},
+    {"type": "reference", "id": "minecraft:default"}
+  ]
+}

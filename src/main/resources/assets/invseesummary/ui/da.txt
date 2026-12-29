@@ -25,8 +25,6 @@ Sprog
 Regnemenu
 Størrelse
 Pos. og størrelse
-Menustil
-Farver for hele menuen.
 Tekstfarve
 Tallenes farve.
 Hjørner
@@ -35,6 +33,8 @@ rund
 firkant
 Felterne glider ind.
 Dækning
+Menustil
+Farver for hele menuen.
 Vælg skrifttypen.
 Vælg modens sprog.
 Tast
@@ -44,7 +44,7 @@ Menuknapper
 Nulstil alt
 Ting, design, position, tast og funktioner nulstilles.
 §cKlik igen
-Indstil alt, som du vil
+Gælder med det samme.
 Træk menuknapperne
 Træk = flyt, hjul = størrelse
 Størrelse: 
@@ -60,6 +60,10 @@ Søg
 Søg...
 Rød eksplosionsværn
 Rustning med Blast Protection bliver rød.
+Turtle Master blå
+Fjender med Turtle Master bliver blå.
+Guldæble
+Fjender guld i 10s efter fortryllet æble.
 Tingvisning
 Slå felterne til eller fra.
 Eget inventar

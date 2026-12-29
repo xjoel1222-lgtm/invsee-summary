@@ -19,16 +19,38 @@ public final class Preview {
 
 	private Preview() {}
 
-	/** Breite der Vorschau neben einem Fenster; 0, wenn kein Platz ist. */
-	public static int width(int screenWidth, int windowWidth) {
-		int free = Math.min(200, screenWidth - windowWidth - 8);
-		return free >= 80 ? free : 0;
+	/** So lange bleibt die Vorschau nach einer Änderung sichtbar. */
+	private static final long SHOW_MILLIS = 3000;
+	private static long visibleUntil = 0;
+
+	/** Wird aufgerufen, wenn sich etwas ändert, das man im Inventar sieht. */
+	public static void changed() {
+		visibleUntil = System.currentTimeMillis() + SHOW_MILLIS;
 	}
 
-	/** Linke Kante des Fensters, damit Fenster und Vorschau zusammen mittig stehen. */
+	public static boolean recent() {
+		return System.currentTimeMillis() < visibleUntil;
+	}
+
 	public static int windowX(int screenWidth, int windowWidth) {
-		int preview = width(screenWidth, windowWidth);
-		return (screenWidth - windowWidth - (preview > 0 ? preview + 4 : 0)) / 2;
+		return (screenWidth - windowWidth) / 2;
+	}
+
+	/** Rechts neben dem Fenster; ist dort kein Platz, kurz über dem linken Rand. */
+	public static void show(DrawContext context, int[] window, int screenWidth, int screenHeight, int mouseX,
+			int mouseY) {
+		int x = window[0] + window[2] + 4;
+		int y = window[1];
+		int w = Math.min(200, screenWidth - x - 2);
+		int h = window[3];
+		if (w < 90) {
+			x = 2;
+			w = Math.min(130, Math.max(112, window[0] + 108));
+			// Liegt die Maus dort, bleibt der Platz frei zum Anklicken
+			if (mouseX < x + w && mouseY >= y && mouseY < y + h) return;
+			Glass.fill(context, x, y, w, h, 10, 0xF4101116);
+		}
+		draw(context, x, y, w, h, screenHeight);
 	}
 
 	public static void draw(DrawContext context, int x, int y, int w, int h, int screenHeight) {

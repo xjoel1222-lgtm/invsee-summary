@@ -35,6 +35,7 @@ public class InvseeSummaryClient implements ClientModInitializer {
 				SummaryConfig.load();
 				loaded[0] = true;
 			}
+			EnemyGlow.tick(client);
 			if (pending[0] != null) {
 				if (client.currentScreen == pending[0]) client.setScreen(new MainMenuScreen(pending[0]));
 				pending[0] = null;

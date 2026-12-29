@@ -1,6 +1,11 @@
 package de.invsee.summary;
 
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Identifier;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /** Zeichnet Glasflächen, Schalter und Icons der Menüs. */
 public final class Glass {
@@ -11,26 +16,11 @@ public final class Glass {
 	public static int ACCENT = 0xFF8B5CF6;
 	public static int ACCENT_LIGHT = 0xFFA78BFA;
 
-	public static final String[] HOME = {
-			"....#....", "...#.#...", "..#...#..", ".#.....#.", "#.......#",
-			".#.....#.", ".#..#..#.", ".#..#..#.", ".#######."};
-	public static final String[] SWORD = {
-			"......###", ".....#..#", "....#..#.", "#..#..#..", "##.#.#...",
-			".###.....", "..##.....", ".##.##...", "##......."};
-	public static final String[] EYE = {
-			".........", "..#####..", ".#.....#.", "#..###..#", "#..###..#",
-			"#..###..#", ".#.....#.", "..#####..", "........."};
-	public static final String[] PERSON = {
-			"...###...", "..#...#..", "..#...#..", "...###...", ".........",
-			"..#####..", ".#.....#.", "#.......#", "#.......#"};
-	public static final String[] GEAR = {
-			"...###...", ".##...##.", ".#.....#.", "#..###..#", "#..#.#..#",
-			"#..###..#", ".#.....#.", ".##...##.", "...###..."};
-	public static final String[] CROSS = {
-			"#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"};
-	public static final String[] CHEVRON = {"#...#", ".#.#.", "..#.."};
-	public static final String[] LENS = {
-			".###...", "#...#..", "#...#..", "#...#..", ".###...", "....##.", ".....##"};
+	/** Namen der Icon-Bilder in textures/icons. */
+	public static final String HOME = "home", SWORD = "combat", EYE = "visuals", PERSON = "player", GEAR = "config",
+			CROSS = "close", CHEVRON = "down", LENS = "search", RESET = "reset", NEXT = "next";
+
+	private static final Map<String, Identifier> ICONS = new HashMap<>();
 
 	private Glass() {}
 
@@ -83,18 +73,13 @@ public final class Glass {
 		context.fill(x + width - 1, y + r, x + width, y + height - r, color);
 	}
 
-	/** Schwebendes Fenster: dunkles Milchglas, heller Rand, lila Schein unten rechts. */
+	/** Schwebendes Fenster: dunkles Milchglas mit feinem Rand. */
 	public static void window(DrawContext context, int x, int y, int width, int height) {
 		outline(context, x - 1, y - 1, width + 2, height + 2, 11, 0x30000000);
 		outline(context, x - 2, y - 2, width + 4, height + 4, 12, 0x1A000000);
 		fill(context, x, y, width, height, 10, Theme.current().window);
 		fill(context, x, y, width, height, 10, 0x12FFFFFF);
-		outline(context, x, y, width, height, 10, 0x58FFFFFF);
-		context.enableScissor(x + width / 2, y + height / 2, x + width + 4, y + height + 4);
-		outline(context, x, y, width, height, 10, accent(0xD0));
-		outline(context, x - 1, y - 1, width + 2, height + 2, 11, accent(0x60));
-		outline(context, x - 2, y - 2, width + 4, height + 4, 12, accent(0x30));
-		context.disableScissor();
+		outline(context, x, y, width, height, 10, 0x38FFFFFF);
 	}
 
 	/** Karte innerhalb eines Fensters; glow 0..1 hellt beim Drüberfahren auf. */
@@ -114,16 +99,10 @@ public final class Glass {
 		fill(context, knob, y + 1, 10, 10, 5, on ? Theme.current().knob : 0xFFD6D3E4);
 	}
 
-	public static void icon(DrawContext context, int x, int y, String[] pixels, int color) {
-		for (int row = 0; row < pixels.length; row++) {
-			String line = pixels[row];
-			// Nebeneinander liegende Punkte als ein Rechteck zeichnen
-			for (int start = line.indexOf('#'); start >= 0; start = line.indexOf('#', start)) {
-				int end = start;
-				while (end < line.length() && line.charAt(end) == '#') end++;
-				context.fill(x + start, y + row, x + end, y + row + 1, color);
-				start = end;
-			}
-		}
+	/** Glattes Linien-Icon, 9x9 Spielpixel. */
+	public static void icon(DrawContext context, int x, int y, String name, int color) {
+		Identifier id = ICONS.computeIfAbsent(name,
+				n -> Identifier.of("invseesummary", "textures/icons/" + n + ".png"));
+		context.drawTexture(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, 9, 9, 36, 36, 36, 36, color);
 	}
 }

@@ -25,8 +25,6 @@ Limbă
 Meniu de calcul
 Mărime
 Poz. și mărime
-Stil meniu
-Culorile întregului meniu.
 Culoare text
 Culoarea numerelor.
 Colțuri
@@ -35,6 +33,8 @@ rotund
 pătrat
 Casetele alunecă la deschidere.
 Opacitate
+Stil meniu
+Culorile întregului meniu.
 Alege fontul modului.
 Alege limba modului.
 Tastă
@@ -44,7 +44,7 @@ Butoane meniu
 Resetează tot
 Obiecte, design, poziție, tastă și funcții implicite.
 §cMai apasă o dată
-Reglează totul cum vrei
+Se aplică imediat.
 Trage butoanele
 Trage = mută, rotiță = mărime
 Mărime: 
@@ -60,6 +60,10 @@ Caută
 Caută...
 Prot. explozii roșie
 Armura cu Blast Protection devine roșie.
+Turtle Master albastru
+Inamicii cu Turtle Master devin albaștri.
+Măr auriu
+Inamicii aurii 10s după un măr fermecat.
 Afișare obiecte
 Pornește sau oprește casetele.
 Inventarul meu

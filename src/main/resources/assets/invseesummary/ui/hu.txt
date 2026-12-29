@@ -25,8 +25,6 @@ Nyelv
 Számoló menü
 Méret
 Hely és méret
-Menüstílus
-Az egész menü színei.
 Szövegszín
 A számok színe.
 Sarkok
@@ -35,6 +33,8 @@ kerek
 szögletes
 A dobozok becsúsznak.
 Átlátszatlanság
+Menüstílus
+Az egész menü színei.
 Válassz betűtípust.
 Válassz nyelvet.
 Billentyű
@@ -44,7 +44,7 @@ Menügombok
 Minden visszaállítása
 Tárgyak, dizájn, hely, billentyű és funkciók alapra.
 §cKattints újra
-Állíts be mindent kedvedre
+Azonnal érvényes.
 Húzd a menügombokat
 Húzás = mozgatás, görgő = méret
 Méret: 
@@ -60,6 +60,10 @@ Keresés
 Keresés...
 Piros robbanásvéd.
 A robbanásvédelmes páncél piros lesz.
+Turtle Master kék
+A Turtle Master hatású ellenfél kék lesz.
+Aranyalma
+Ellenfél 10s arany a bűvölt alma után.
 Tárgykijelző
 Dobozok be vagy ki.
 Saját eszköztár

@@ -5,7 +5,7 @@ public enum Theme {
 	//     Akzent      hell        Fensterfarbe  Knopf im eingeschalteten Schalter
 	LILA(0x8B5CF6, 0xA78BFA, 0xA8262438, 0xFFEDE9FE),
 	WEISS(0xE8ECF2, 0xFFFFFF, 0x80303640, 0xFF4A505C),
-	BLAU(0x3B82F6, 0x7DB0FF, 0xA81B2438, 0xFFEAF2FF),
+	BLAU(0x2F55F4, 0x7C97FF, 0xD4141519, 0xFFFFFFFF),
 	TUERKIS(0x14B8C4, 0x5EE6EE, 0xA8142A30, 0xFFE6FDFF),
 	GRUEN(0x22C55E, 0x6EE7A0, 0xA8172A20, 0xFFECFFF3),
 	GOLD(0xD9A21B, 0xFFD666, 0xA82E2616, 0xFFFFF7E0),
@@ -37,6 +37,6 @@ public enum Theme {
 	}
 
 	public static Theme current() {
-		return values()[Math.floorMod(Settings.getInt("theme", 0), values().length)];
+		return values()[Math.floorMod(Settings.getInt("theme", BLAU.ordinal()), values().length)];
 	}
 }

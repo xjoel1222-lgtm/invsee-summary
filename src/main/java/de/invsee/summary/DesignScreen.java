@@ -39,7 +39,7 @@ public class DesignScreen extends TileScreen {
 
 	@Override
 	protected void init() {
-		columns = Math.max(3, Math.min(6, (width - 24 - 124) / (CARD_WIDTH + GAP)));
+		columns = Math.max(3, Math.min(6, (width - 40) / (CARD_WIDTH + GAP)));
 		rows = Math.max(1, Math.min(3, (height - 72) / ROW));
 		winW = Math.max(288, columns * (CARD_WIDTH + GAP) + 24);
 		winW = Math.min(winW, width - 4);
@@ -98,6 +98,21 @@ public class DesignScreen extends TileScreen {
 	}
 
 	@Override
+	protected int[] previewWindow() {
+		return new int[]{winX, winY, winW, winH};
+	}
+
+	@Override
+	protected boolean previewForced() {
+		return hovered != null && hovered != Design.current();
+	}
+
+	@Override
+	protected Design previewDesign() {
+		return hovered;
+	}
+
+	@Override
 	protected void draw(DrawContext context) {
 		window(context, winX, winY, winW, winH);
 		int travel = trackHeight() - thumbHeight();
@@ -149,11 +164,6 @@ public class DesignScreen extends TileScreen {
 					"Mix your own colors. Right-click a design = favorite."));
 		}
 		button(context, winX + winW - 88, by, 80, 18, Settings.t("Fertig", "Done"), false, this::close);
-
-		// Design unter der Maus sofort im Inventar zeigen
-		Design.preview = hovered;
-		Preview.draw(context, winX + winW + 4, winY, Preview.width(width, winW), winH, height);
-		Design.preview = null;
 	}
 
 	@Override

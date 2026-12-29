@@ -25,8 +25,6 @@ Språk
 Räknemeny
 Storlek
 Pos. och storlek
-Menystil
-Färger för hela menyn.
 Textfärg
 Sifforna får denna färg.
 Hörn
@@ -35,6 +33,8 @@ rund
 fyrkant
 Rutorna glider in.
 Opacitet
+Menystil
+Färger för hela menyn.
 Välj moddens typsnitt.
 Välj moddens språk.
 Tangent
@@ -44,7 +44,7 @@ Menyknappar
 Återställ allt
 Föremål, design, position, tangent och funktioner återställs.
 §cKlicka igen
-Ställ in allt som du vill
+Gäller direkt.
 Dra menyknapparna
 Dra = flytta, hjul = storlek
 Storlek: 
@@ -60,6 +60,10 @@ Sök
 Sök...
 Röd sprängskydd
 Rustning med Blast Protection blir röd.
+Turtle Master blå
+Fiender med Turtle Master blir blå.
+Guldäpple
+Fiender guld i 10s efter förtrollat äpple.
 Föremålsvisning
 Slå på eller av rutorna.
 Eget förråd

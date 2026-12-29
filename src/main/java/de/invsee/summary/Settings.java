@@ -48,6 +48,14 @@ public final class Settings {
 		return VALUES;
 	}
 
+	/** Nur diese Einstellungen verändern etwas im Inventar. */
+	private static final Set<String> VISIBLE = Set.of("textColor", "square", "animate", "opacity", "scale", "font",
+			"bold", "italic", "customTop", "customBottom", "customAccent", "lockedItems");
+
+	private static void touched(String key) {
+		if (VISIBLE.contains(key)) Preview.changed();
+	}
+
 	private static void save() {
 		INTS.clear();
 		try (Writer writer = Files.newBufferedWriter(FILE)) {
@@ -77,6 +85,7 @@ public final class Settings {
 	}
 
 	public static void setInt(String key, int value) {
+		touched(key);
 		values().setProperty(key, Integer.toString(value));
 		save();
 	}
@@ -87,6 +96,7 @@ public final class Settings {
 	}
 
 	public static void setBool(String key, boolean value) {
+		touched(key);
 		values().setProperty(key, Boolean.toString(value));
 		save();
 	}
@@ -101,6 +111,7 @@ public final class Settings {
 
 	/** Fügt den Eintrag hinzu oder entfernt ihn. */
 	public static void toggleInSet(String key, String entry) {
+		touched(key);
 		Set<String> set = new LinkedHashSet<>(getSet(key));
 		if (!set.remove(entry)) set.add(entry);
 		values().setProperty(key, String.join(",", set));
@@ -109,6 +120,7 @@ public final class Settings {
 	}
 
 	public static void clear(String key) {
+		touched(key);
 		values().remove(key);
 		SETS.remove(key);
 		save();
@@ -119,6 +131,7 @@ public final class Settings {
 	}
 
 	public static void setString(String key, String value) {
+		touched(key);
 		values().setProperty(key, value);
 		save();
 	}

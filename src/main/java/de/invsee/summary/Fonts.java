@@ -2,6 +2,7 @@ package de.invsee.summary;
 
 import net.minecraft.text.Style;
 import net.minecraft.text.StyleSpriteSource;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 /** Wählbare Schriftarten. */
@@ -18,7 +19,9 @@ public enum Fonts {
 	BANGERS("Bangers", "invseesummary", "bangers"),
 	ORBITRON("Orbitron", "invseesummary", "orbitron"),
 	MARKER("Marker", "invseesummary", "marker"),
-	CREEPSTER("Creepy", "invseesummary", "creepster");
+	CREEPSTER("Creepy", "invseesummary", "creepster"),
+	// neu hinten angehängt, damit gespeicherte Auswahlen gleich bleiben
+	MODERN("Modern", "invseesummary", "inter");
 
 	public final String label;
 	private final String namespace, path;
@@ -37,8 +40,15 @@ public enum Fonts {
 				.withItalic(Settings.getBool("italic", false));
 	}
 
+	/** Überschrift: bei der modernen Schrift ein echter halbfetter Schnitt. */
+	public static Text heading(String text) {
+		if (current() != MODERN) return Settings.lit("§l" + text);
+		return Text.literal(text).setStyle(Style.EMPTY
+				.withFont(new StyleSpriteSource.Font(Identifier.of("invseesummary", "inter_bold"))));
+	}
+
 	public static Fonts current() {
-		int i = Settings.getInt("font", 0);
-		return i >= 0 && i < values().length ? values()[i] : MINECRAFT;
+		int i = Settings.getInt("font", MODERN.ordinal());
+		return i >= 0 && i < values().length ? values()[i] : MODERN;
 	}
 }

@@ -15,6 +15,16 @@ public class DesignerScreen extends TileScreen {
 	}
 
 	@Override
+	protected int[] previewWindow() {
+		return new int[]{Preview.windowX(width, 3 * COLUMN + 32), Math.max(2, (height - 190) / 2), 3 * COLUMN + 32, 190};
+	}
+
+	@Override
+	protected Design previewDesign() {
+		return Design.EIGENES;
+	}
+
+	@Override
 	protected void draw(DrawContext context) {
 		int w = 3 * COLUMN + 32;
 		int h = 190;
@@ -43,9 +53,6 @@ public class DesignerScreen extends TileScreen {
 		context.getMatrices().scale(2f, 2f);
 		Design.EIGENES.draw(context, textRenderer, Items.TOTEM_OF_UNDYING.getDefaultStack(), "64x", false, 0, 0, 76);
 		context.getMatrices().popMatrix();
-		Design.preview = Design.EIGENES;
-		Preview.draw(context, x + w + 4, y, Preview.width(width, w), h, height);
-		Design.preview = null;
 		button(context, x + w / 2 - 104, y + h - 23, 100, 18, Settings.t("Verwenden", "Use"), false, () -> {
 			Design.select(Design.EIGENES);
 			close();
