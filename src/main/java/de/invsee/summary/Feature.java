@@ -30,7 +30,7 @@ public enum Feature {
 	STACKS("In Stacks", "In stacks", false,
 			"Zeigt z. B. 2s+10 statt 138x.", "Shows e.g. 2s+10 instead of 138x."),
 	QUICK_INVSEE("Quick InvSee", "Quick InvSee", true,
-			"Taste öffnet /invsee beim nächsten Gegner.", "A key opens /invsee on the nearest opponent.");
+			"Taste öffnet /invsee beim gewählten Ziel.", "A key opens /invsee on the chosen target.");
 
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("invseesummary_features.txt");
 	private static boolean loaded = false;

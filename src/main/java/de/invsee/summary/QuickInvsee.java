@@ -2,8 +2,13 @@ package de.invsee.summary;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
 
-/** Öffnet per Taste mit /invsee das Inventar des nächsten Gegners. */
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Öffnet per Taste mit /invsee das Inventar eines Spielers. */
 public final class QuickInvsee {
 	private static final long COOLDOWN_MILLIS = 500; // gegen versehentliches Spammen des Befehls
 	private static long last = 0;
@@ -15,31 +20,69 @@ public final class QuickInvsee {
 		long now = System.currentTimeMillis();
 		if (now - last < COOLDOWN_MILLIS) return;
 
-		PlayerEntity target = nearestEnemy(client);
+		PlayerEntity target = target(client);
 		if (target == null) {
-			client.player.sendMessage(Settings.t("Kein Gegner in der Nähe.", "No opponent nearby."), true);
+			client.player.sendMessage(Settings.t("Kein passender Spieler.", "No matching player."), true);
 			return;
 		}
 		last = now;
 		client.player.networkHandler.sendChatCommand("invsee " + target.getNameForScoreboard());
 	}
 
-	/** Der nächste geladene Spieler, der nicht in deinem Team ist. */
-	private static PlayerEntity nearestEnemy(MinecraftClient client) {
-		PlayerEntity nearest = null;
-		double best = Double.MAX_VALUE;
+	/** Reichweiten in Blöcken; 0 = alles, was geladen ist. */
+	public static final int[] RANGES = {0, 16, 32, 64};
+	private static final double LOOK_ANGLE = Math.cos(Math.toRadians(8)); // so genau muss man hinschauen
+
+	/** Wer geöffnet wird, je nach Einstellung "quickMode". */
+	private static PlayerEntity target(MinecraftClient client) {
+		List<PlayerEntity> players = candidates(client);
+		return switch (Settings.getInt("quickMode", 0)) {
+			case 1 -> lookedAt(client, players);
+			case 2 -> {
+				PlayerEntity seen = lookedAt(client, players);
+				yield seen != null ? seen : nearest(client, players);
+			}
+			case 3 -> players.stream()
+					.min(Comparator.comparingDouble(p -> p.getHealth() + p.getAbsorptionAmount())).orElse(null);
+			default -> nearest(client, players);
+		};
+	}
+
+	/** Alle echten Spieler, die zu Team- und Reichweiten-Einstellung passen. */
+	private static List<PlayerEntity> candidates(MinecraftClient client) {
+		boolean everyone = Settings.getInt("quickTeam", 0) == 1;
+		int range = RANGES[Math.floorMod(Settings.getInt("quickRange", 0), RANGES.length)];
+		List<PlayerEntity> found = new ArrayList<>();
 		for (PlayerEntity player : client.world.getPlayers()) {
 			if (player == client.player || !player.isAlive() || player.isSpectator()
-					|| client.player.isTeammate(player)) continue;
+					|| (!everyone && client.player.isTeammate(player))) continue;
+			if (range > 0 && client.player.squaredDistanceTo(player) > range * range) continue;
 			// NPCs haben oft keinen gültigen Namen oder stehen nicht in der Spielerliste
 			if (!player.getNameForScoreboard().matches("[A-Za-z0-9_.]{1,20}")
 					|| client.player.networkHandler.getPlayerListEntry(player.getUuid()) == null) continue;
-			double distance = client.player.squaredDistanceTo(player);
-			if (distance < best) {
-				best = distance;
-				nearest = player;
+			found.add(player);
+		}
+		return found;
+	}
+
+	private static PlayerEntity nearest(MinecraftClient client, List<PlayerEntity> players) {
+		return players.stream().min(Comparator.comparingDouble(p -> client.player.squaredDistanceTo(p))).orElse(null);
+	}
+
+	/** Der sichtbare Spieler, der dem Fadenkreuz am nächsten ist (nicht durch Wände). */
+	private static PlayerEntity lookedAt(MinecraftClient client, List<PlayerEntity> players) {
+		Vec3d eye = client.player.getEyePos();
+		Vec3d look = client.player.getRotationVec(1.0f);
+		PlayerEntity best = null;
+		double bestDot = LOOK_ANGLE;
+		for (PlayerEntity player : players) {
+			Vec3d direction = player.getBoundingBox().getCenter().subtract(eye).normalize();
+			double dot = look.dotProduct(direction);
+			if (dot > bestDot && client.player.canSee(player)) {
+				bestDot = dot;
+				best = player;
 			}
 		}
-		return nearest;
+		return best;
 	}
 }

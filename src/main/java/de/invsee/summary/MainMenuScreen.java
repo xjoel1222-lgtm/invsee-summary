@@ -1,5 +1,6 @@
 package de.invsee.summary;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -42,7 +43,8 @@ public class MainMenuScreen extends TileScreen {
 			Map.entry("BLAST_RED", "blast"), Map.entry("TURTLE_BLUE", "turtle"),
 			Map.entry("GAPPLE_GOLD", "gapple"), Map.entry("SHOW_ENEMY_HEALTH", "player"),
 			Map.entry("colors", "color"), Map.entry("menuDim", "opacity"), Map.entry("menuCorners", "corners"),
-			Map.entry("menuOpacity", "opacity"), Map.entry("menuAnimate", "animate"), Map.entry("QUICK_INVSEE", "inventory"), Map.entry("quickkey", "key"), Map.entry("menuBlur", "visuals"));
+			Map.entry("menuOpacity", "opacity"), Map.entry("menuAnimate", "animate"), Map.entry("QUICK_INVSEE", "inventory"), Map.entry("quickkey", "key"),
+			Map.entry("quickMode", "position"), Map.entry("quickTeam", "player"), Map.entry("quickRange", "scale"), Map.entry("menuBlur", "visuals"));
 
 	private static int category = 0;
 	private static int tab = 0;
@@ -60,6 +62,9 @@ public class MainMenuScreen extends TileScreen {
 	private float markX = -1, markY = -1;
 	private String page = "";
 	private long pageSince;
+	// Lage der Scrollleiste, für das Ziehen mit der Maus; Höhe 0 = keine
+	private int barX, barTop, barHeight, barThumb, barGrab;
+	private boolean barDragging;
 	private static int styleFilter = 0;
 
 	public MainMenuScreen(Screen parent) {
@@ -131,7 +136,7 @@ public class MainMenuScreen extends TileScreen {
 		List<Section> list = new ArrayList<>();
 		switch (which) {
 			case 0 -> {
-				list.add(new Section("Invsee Summary", List.of(
+				list.add(new Section("Items", List.of(
 						List.of(open("items", Settings.s("Items wählen", "Choose items"), () -> client.setScreen(new ItemSelectScreen(this, false)))),
 						List.of(feature(Feature.SHOW_PANEL), feature(Feature.OWN_INVENTORY)))));
 				list.add(new Section("HUD", List.of(
@@ -172,9 +177,27 @@ public class MainMenuScreen extends TileScreen {
 			case 3 -> list.add(new Section("Player", List.of(
 					List.of(open("lock", "Drop-Tweaks", () -> client.setScreen(new ItemSelectScreen(this, true)))),
 					List.of(feature(Feature.QUICK_INVSEE),
+							choice(Kind.DROPDOWN, "quickMode", Settings.s("Ziel", "Target"),
+									Settings.t("Nah = nächster, Blick = angeschaut, Blick/Nah = angeschaut, sonst nächster, HP = wenigste Leben.",
+											"Near = nearest, Look = looked at, Look/Near = looked at, else nearest, HP = lowest health."),
+									List.of(Settings.s("Nah", "Near"), Settings.s("Blick", "Look"),
+											Settings.s("Blick/Nah", "Look/Near"), "HP"),
+									Math.floorMod(Settings.getInt("quickMode", 0), 4), 0,
+									i -> Settings.setInt("quickMode", i)),
+							choice(Kind.SEGMENT, "quickTeam", Settings.s("Wer", "Who"),
+									Settings.t("Nur Gegner oder auch dein Team.", "Opponents only or your team too."),
+									List.of(Settings.s("Gegner", "Enemy"), Settings.s("Alle", "All")),
+									Settings.getInt("quickTeam", 0) == 1 ? 1 : 0, 0,
+									i -> Settings.setInt("quickTeam", i)),
+							choice(Kind.DROPDOWN, "quickRange", Settings.s("Reichweite", "Range"),
+									Settings.t("Wie weit entfernt der Spieler sein darf (Blöcke).",
+											"How far away the player may be (blocks)."),
+									List.of(Settings.s("Alles", "Any"), "16", "32", "64"),
+									Math.floorMod(Settings.getInt("quickRange", 0), QuickInvsee.RANGES.length), 0,
+									i -> Settings.setInt("quickRange", i)),
 							key("quickkey", Settings.s("Quick InvSee Taste", "Quick InvSee key"),
-									Settings.t("Taste für das InvSee beim nächsten Gegner.",
-											"Key for InvSee on the nearest opponent."),
+									Settings.t("Taste, die das InvSee öffnet.",
+											"Key that opens InvSee."),
 									InvseeSummaryClient.quickKey)))));
 			case ButtonLayout.THEME -> {
 				// Der erste Reiter zeigt Vorschaukacheln statt Karten (siehe designs)
@@ -292,10 +315,10 @@ public class MainMenuScreen extends TileScreen {
 
 	/** Kopfzeile: Logo, Name, Reiter als Knöpfe, Suche und Schließen. */
 	private void header(DrawContext context, int left, int right) {
-		Design.roundedRect(context, winX + 8, winY + 7, 20, 20, Glass.ACCENT_LIGHT, Glass.ACCENT);
-		Glass.icon(context, winX + 13, winY + 12, "items", Glass.KNOB);
-		text(context, Settings.lit("invsee-summary"), winX + 32, winY + 9, left - winX - 36, Glass.TEXT);
-		text(context, Settings.t("Dein Überblick", "Your overview"), winX + 32, winY + 19, left - winX - 36, Glass.MUTED);
+		// Feste Schrift, ohne Fett; text() verkleinert, falls der Platz nicht reicht
+		Text name = Text.literal("Rechnungen-Mod")
+				.setStyle(Fonts.ORBITRON.style().withBold(false).withItalic(false));
+		text(context, name, winX + 8, winY + 13, left - winX - 12, Glass.ACCENT_LIGHT);
 
 		int searchX = right - 105;
 		Glass.pane(context, searchX, winY + 8, 88, 18, 0, false);
@@ -312,12 +335,12 @@ public class MainMenuScreen extends TileScreen {
 		int x = left;
 		for (int i = 0; i < own.size(); i++) {
 			int index = i;
-			Text name = Settings.lit(own.get(i).name());
-			int textWidth = Math.round(textRenderer.getWidth(name) * fit);
+			Text label = Settings.lit(own.get(i).name());
+			int textWidth = Math.round(textRenderer.getWidth(label) * fit);
 			int w = textWidth + 10;
 			if (i == tab) highlight(context, x, winY + 8, w, 18);
 			else Glass.pane(context, x, winY + 8, w, 18, over(x, winY + 8, w, 18) ? 1 : 0, false);
-			text(context, name, x + 5, winY + 13, textWidth, i == tab ? Glass.ON_SELECT : Glass.TEXT);
+			text(context, label, x + 5, winY + 13, textWidth, i == tab ? Glass.ON_SELECT : Glass.TEXT);
 			area(x, winY + 8, w, 18, () -> {
 				tab = index;
 				scroll = 0;
@@ -334,6 +357,7 @@ public class MainMenuScreen extends TileScreen {
 
 	@Override
 	protected void draw(DrawContext context) {
+		if (barDragging) dragBar(mouseY);
 		Glass.window(context, winX, winY, winW, winH);
 		dropdown = null;
 		int left = winX + ButtonLayout.WIDTH + 16;
@@ -348,6 +372,7 @@ public class MainMenuScreen extends TileScreen {
 			page = now;
 			pageSince = System.currentTimeMillis();
 		}
+		barHeight = 0;
 		context.getMatrices().pushMatrix();
 		context.getMatrices().translate((1 - ease(pageSince)) * 12, 0f);
 		content(context, left, right);
@@ -398,11 +423,7 @@ public class MainMenuScreen extends TileScreen {
 		}
 		context.disableScissor();
 
-		if (contentHeight > viewHeight) {
-			int thumb = Math.max(16, viewHeight * viewHeight / contentHeight);
-			int thumbY = top + (viewHeight - thumb) * scroll / (contentHeight - viewHeight);
-			scrollbar(context, right + 3, top, viewHeight, thumbY, thumb, false);
-		}
+		contentBar(context, right + 3, top);
 		if (dropdown != null) popup(context);
 	}
 
@@ -468,11 +489,44 @@ public class MainMenuScreen extends TileScreen {
 		}
 		context.disableScissor();
 
-		if (contentHeight > viewHeight) {
-			int thumb = Math.max(16, viewHeight * viewHeight / contentHeight);
-			int thumbY = top + (viewHeight - thumb) * scroll / (contentHeight - viewHeight);
-			scrollbar(context, right + 3, top, viewHeight, thumbY, thumb, false);
+		contentBar(context, right + 3, top);
+	}
+
+	private void contentBar(DrawContext context, int x, int top) {
+		if (contentHeight <= viewHeight) return;
+		barX = x;
+		barTop = top;
+		barHeight = viewHeight;
+		barThumb = Math.max(16, viewHeight * viewHeight / contentHeight);
+		int thumbY = top + (viewHeight - barThumb) * scroll / (contentHeight - viewHeight);
+		scrollbar(context, x, top, viewHeight, thumbY, barThumb, barDragging);
+	}
+
+	/** Verschiebt den Inhalt passend zur Maus an der Scrollleiste. */
+	private void dragBar(double y) {
+		int travel = barHeight - barThumb;
+		if (travel <= 0) return;
+		int max = contentHeight - viewHeight;
+		scroll = Math.max(0, Math.min(max, (int) Math.round((y - barTop - barGrab) * max / travel)));
+	}
+
+	@Override
+	public boolean mouseClicked(Click click, boolean doubled) {
+		if (click.button() == 0 && openDropdown == null && barHeight > 0 && over(barX - 3, barTop, 10, barHeight)) {
+			int thumbY = barTop + (barHeight - barThumb) * scroll / Math.max(1, contentHeight - viewHeight);
+			// Auf dem Griff: Abstand merken; daneben: Griff unter die Maus holen
+			barGrab = mouseY >= thumbY && mouseY < thumbY + barThumb ? mouseY - thumbY : barThumb / 2;
+			barDragging = true;
+			dragBar(mouseY);
+			return true;
 		}
+		return super.mouseClicked(click, doubled);
+	}
+
+	@Override
+	public boolean mouseReleased(Click click) {
+		barDragging = false;
+		return super.mouseReleased(click);
 	}
 
 	private static int cardHeight(List<Entry> card) {
