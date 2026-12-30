@@ -79,25 +79,13 @@ Neon
 Dark
 Special
 Settings
-Overview
 CATEGORIES
 OPTIONS
 Your overview
-Everything at a glance.
-All items
-Blocks
-Tools
-Armor
-Your count
-No items selected yet.
-more
 Choose items
-Open inventory
-Ready
-Off
 Violet
-Counts your items next to the inventory.
 Customize
 Menu designs
 Accent color
 Blur background
+Menu animations

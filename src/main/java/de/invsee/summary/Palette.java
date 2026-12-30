@@ -41,6 +41,8 @@ public final class Palette {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("invseesummary_themes.properties");
 	private static final Map<String, int[]> SAVED = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 	private static boolean loaded = false;
+	/** Welcher Menü-Style zu einem eigenen Theme gehört. */
+	private static final Map<String, String> STYLES = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 	/** Geänderte, noch nicht gespeicherte Farben (sonst null). */
 	private static int[] draft;
 
@@ -66,7 +68,14 @@ public final class Palette {
 	private static int[] colors() {
 		if (draft != null) return draft;
 		int[] own = saved(active());
-		return own != null ? own : preset(Theme.current());
+		if (own != null) return own;
+		Design style = MenuStyle.current();
+		return style != null ? MenuStyle.colors(style) : preset(Theme.current());
+	}
+
+	/** Alle sichtbaren Farben auf einmal, in der Reihenfolge von Role. */
+	public static int[] current() {
+		return colors().clone();
 	}
 
 	public static int get(Role role) {
@@ -75,7 +84,7 @@ public final class Palette {
 
 	/** Deckkraft des Fensters: vorgefertigte Designs bringen ihre eigene mit. */
 	public static int windowAlpha() {
-		return draft != null || saved(active()) != null ? 0xF2 : Theme.current().window >>> 24;
+		return draft != null || saved(active()) != null || MenuStyle.current() != null ? 0xF2 : Theme.current().window >>> 24;
 	}
 
 	/** Ändert eine Farbe sofort, ohne sie schon zu speichern. */
@@ -87,6 +96,7 @@ public final class Palette {
 	/** Zurück zu den Standardfarben (Violett). */
 	public static void reset() {
 		draft = preset(Theme.VIOLETT);
+		Settings.setString("menuStyle", "");
 	}
 
 	public static void discard() {
@@ -118,27 +128,38 @@ public final class Palette {
 		String clean = clean(name);
 		if (clean.isEmpty()) clean = freeName("Theme");
 		SAVED.put(clean, colors().clone());
+		STYLES.put(clean, Settings.getString("menuStyle", ""));
 		write();
 		select(clean);
 		return clean;
 	}
 
 	public static void select(String name) {
+		load();
 		draft = null;
+		Settings.setString("menuStyle", STYLES.getOrDefault(name, ""));
 		Settings.setString("customTheme", name);
 	}
 
 	public static void select(Theme theme) {
 		draft = null;
 		Settings.setString("customTheme", "");
+		Settings.setString("menuStyle", "");
 		Settings.setInt("theme", theme.ordinal());
+	}
+
+	public static void select(Design style) {
+		draft = null;
+		Settings.setString("customTheme", "");
+		Settings.setString("menuStyle", style.name());
 	}
 
 	public static void delete(String name) {
 		load();
 		SAVED.remove(name);
+		STYLES.remove(name);
 		write();
-		if (name.equals(active())) Settings.setString("customTheme", "");
+		if (name.equalsIgnoreCase(active())) Settings.setString("customTheme", "");
 	}
 
 	/** Text zum Weitergeben, z. B. über die Zwischenablage. */
@@ -222,8 +243,12 @@ public final class Palette {
 			return;
 		}
 		for (String name : file.stringPropertyNames()) {
-			int[] c = parse(file.getProperty(name));
-			if (c != null) SAVED.put(name, c);
+			// Farben, danach optional |STYLE
+			String[] parts = file.getProperty(name).split("[|]", 2);
+			int[] c = parse(parts[0]);
+			if (c == null) continue;
+			SAVED.put(name, c);
+			if (parts.length == 2) STYLES.put(name, parts[1]);
 		}
 	}
 
@@ -232,7 +257,8 @@ public final class Palette {
 		SAVED.forEach((name, c) -> {
 			List<String> values = new ArrayList<>();
 			for (int rgb : c) values.add(hex(rgb));
-			file.setProperty(name, String.join(",", values));
+			String style = STYLES.getOrDefault(name, "");
+			file.setProperty(name, String.join(",", values) + (style.isEmpty() ? "" : "|" + style));
 		});
 		try (Writer writer = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
 			file.store(writer, "Invsee Summary Themes");

@@ -79,25 +79,13 @@ Néon
 Sombre
 Spécial
 Paramètres
-Aperçu
 CATÉGORIES
 OPTIONS
 Ton aperçu
-Tout en un coup d'œil.
-Tous les objets
-Blocs
-Outils
-Armures
-Ton décompte
-Aucun objet choisi.
-de plus
 Choisir objets
-Ouvrir inventaire
-Prêt
-Désactivé
 Violet
-Compte tes objets à côté de l'inventaire.
 Personnaliser
 Designs du menu
 Couleur d'accent
 Flouter le fond
+Animations du menu

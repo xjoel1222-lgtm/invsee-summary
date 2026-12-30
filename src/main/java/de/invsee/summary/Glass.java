@@ -23,21 +23,22 @@ public final class Glass {
 
 	/** Übernimmt die aktuellen Farben; wird vor jedem Zeichnen aufgerufen. */
 	public static void applyTheme() {
-		int text = Palette.get(Palette.Role.TEXT);
-		int menu = Palette.get(Palette.Role.MENU);
-		int accent = Palette.get(Palette.Role.ACCENT);
-		int select = Palette.get(Palette.Role.SELECT);
+		int[] colors = Palette.current();
+		int text = colors[Palette.Role.TEXT.ordinal()];
+		int menu = colors[Palette.Role.MENU.ordinal()];
+		int accent = colors[Palette.Role.ACCENT.ordinal()];
+		int select = colors[Palette.Role.SELECT.ordinal()];
 		TEXT = 0xFF000000 | text;
 		SILVER = 0xFF000000 | Palette.mix(text, menu, 0.10f);
 		MUTED = 0xFF000000 | Palette.mix(text, menu, 0.35f);
 		ACCENT = 0xFF000000 | accent;
 		ACCENT_LIGHT = 0xFF000000 | Palette.mix(accent, 0xFFFFFF, 0.30f);
-		BACKGROUND = 0xFF000000 | Palette.get(Palette.Role.BACKGROUND);
+		BACKGROUND = 0xFF000000 | colors[Palette.Role.BACKGROUND.ordinal()];
 		MENU = 0xFF000000 | menu;
-		SIDEBAR = 0xFF000000 | Palette.get(Palette.Role.SIDEBAR);
-		BUTTON = 0xFF000000 | Palette.get(Palette.Role.BUTTON);
-		HOVER = 0xFF000000 | Palette.get(Palette.Role.HOVER);
-		BORDER = 0xFF000000 | Palette.get(Palette.Role.BORDER);
+		SIDEBAR = 0xFF000000 | colors[Palette.Role.SIDEBAR.ordinal()];
+		BUTTON = 0xFF000000 | colors[Palette.Role.BUTTON.ordinal()];
+		HOVER = 0xFF000000 | colors[Palette.Role.HOVER.ordinal()];
+		BORDER = 0xFF000000 | colors[Palette.Role.BORDER.ordinal()];
 		LINE = alpha(BORDER, 0xA0);
 		SELECT = 0xFF000000 | select;
 		ON_SELECT = readableOn(select, text);
@@ -63,11 +64,6 @@ public final class Glass {
 
 	public static boolean square() {
 		return Settings.getBool("menuSquare", false);
-	}
-
-	/** Akzentfarbe mit eigener Durchsichtigkeit (0 bis 255). */
-	public static int accent(int alpha) {
-		return (alpha << 24) | (ACCENT & 0xFFFFFF);
 	}
 
 	/** Einzug einer Zeile, damit die Ecke rund wird. */
@@ -112,13 +108,26 @@ public final class Glass {
 		outline(context, x - 1, y - 1, width + 2, height + 2, 11, 0x30000000); // Schatten
 		outline(context, x - 2, y - 2, width + 4, height + 4, 12, 0x1A000000);
 		int opacity = Math.max(30, Math.min(100, Settings.getInt("menuOpacity", 100)));
-		fill(context, x, y, width, height, 10, alpha(MENU, Palette.windowAlpha() * opacity / 100));
+		int a = Palette.windowAlpha() * opacity / 100;
+		Design style = MenuStyle.current();
+		if (style == null) {
+			fill(context, x, y, width, height, 10, alpha(MENU, a));
+		} else {
+			// Verlauf von oben nach unten, darüber das Motiv
+			fill(context, x, y, width, height, 10, alpha(SIDEBAR, a));
+			fill(context, x, y, width, 20, 10, alpha(MENU, a));
+			context.fillGradient(x, y + 10, x + width, y + height - 10, alpha(MENU, a), alpha(SIDEBAR, a));
+			if (width > 120 && height > 60) {
+				long time = Settings.getBool("menuAnimate", true) ? System.currentTimeMillis() : 1200;
+				MenuStyle.motif(context, style, x, y, width, height, ACCENT, time);
+			}
+		}
 		outline(context, x, y, width, height, 10, alpha(BORDER, 0xE0));
 	}
 
 	/** Karte oder Button; glow 0..1 blendet beim Drüberfahren zur Hover-Farbe. */
 	public static void pane(DrawContext context, int x, int y, int width, int height, float glow, boolean selected) {
-		fill(context, x, y, width, height, 6, alpha(Palette.mix(BUTTON, HOVER, glow), 0xD0));
+		fill(context, x, y, width, height, 6, alpha(Palette.mix(BUTTON, HOVER, glow), MenuStyle.current() == null ? 0xD0 : 0xA8));
 		if (selected) fill(context, x, y, width, height, 6, alpha(SELECT, 0x60));
 		outline(context, x, y, width, height, 6, selected ? alpha(SELECT, 0xE0) : alpha(BORDER, 0xC0));
 	}

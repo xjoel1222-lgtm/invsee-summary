@@ -64,7 +64,11 @@ public class ColorEditorScreen extends TileScreen {
 			Palette.Role entry = roles[i];
 			int x = winX + 8;
 			int y = winY + 27 + i * 19;
-			card(context, x, y, 112, 17, entry == role, () -> role = entry);
+			card(context, x, y, 112, 17, entry == role, () -> {
+				role = entry;
+				status = "";
+				confirmDelete = null;
+			});
 			Glass.fill(context, x + 4, y + 3, 11, 11, 3, 0xFF000000 | Palette.get(entry));
 			Glass.outline(context, x + 4, y + 3, 11, 11, 3, Glass.alpha(Glass.TEXT, 0x80));
 			text(context, Settings.lit(entry.label()), x + 20, y + 5, 88, Glass.TEXT);
@@ -152,7 +156,7 @@ public class ColorEditorScreen extends TileScreen {
 		for (int i = listScroll; i < names.size() && i < listScroll + rows; i++) {
 			String entry = names.get(i);
 			int rowY = y + 11 + (i - listScroll) * 15;
-			boolean active = entry.equals(Palette.active()) && !Palette.unsaved();
+			boolean active = entry.equalsIgnoreCase(Palette.active()) && !Palette.unsaved();
 			card(context, x, rowY, w - 15, 14, active, () -> {
 				Palette.select(entry);
 				name = entry;

@@ -79,25 +79,13 @@ Neon
 Tumma
 Erikoinen
 Asetukset
-Yleiskatsaus
 LUOKAT
 VALINNAT
 Yleiskatsauksesi
-Kaikki yhdellä silmäyksellä.
-Kaikki esineet
-Kuutiot
-Työkalut
-Haarniskat
-Laskentasi
-Esineitä ei ole valittu.
-lisää
 Valitse esineet
-Avaa tavaraluettelo
-Valmis
-Pois
 Violetti
-Laskee esineesi tavaraluettelon viereen.
 Mukauta
 Valikon ulkoasut
 Korostusväri
 Sumenna tausta
+Valikon animaatiot

@@ -79,25 +79,13 @@ Neon
 Scuro
 Speciale
 Impostazioni
-Panoramica
 CATEGORIE
 OPZIONI
 La tua panoramica
-Tutto a colpo d'occhio.
-Tutti gli oggetti
-Blocchi
-Attrezzi
-Armature
-Il tuo conteggio
-Nessun oggetto scelto.
-altri
 Scegli oggetti
-Apri inventario
-Pronto
-Spento
 Viola
-Conta i tuoi oggetti accanto all'inventario.
 Personalizza
 Design del menu
 Colore principale
 Sfoca sfondo
+Animazioni del menu

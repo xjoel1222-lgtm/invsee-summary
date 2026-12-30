@@ -79,25 +79,13 @@ Neon
 Mörk
 Speciell
 Inställningar
-Översikt
 KATEGORIER
 ALTERNATIV
 Din översikt
-Allt på en blick.
-Alla föremål
-Block
-Verktyg
-Rustningar
-Din räkning
-Inga föremål valda än.
-till
 Välj föremål
-Öppna förråd
-Redo
-Av
 Violett
-Räknar dina föremål bredvid förrådet.
 Anpassa
 Menydesigner
 Accentfärg
 Oskarp bakgrund
+Menyanimationer

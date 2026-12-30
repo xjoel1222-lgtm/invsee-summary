@@ -19,12 +19,15 @@ import org.lwjgl.glfw.GLFW;
 
 public class InvseeSummaryClient implements ClientModInitializer {
 	static KeyBinding openKey;
+	static KeyBinding quickKey;
 
 	@Override
 	public void onInitializeClient() {
 		KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("invseesummary", "main"));
 		openKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.invseesummary.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
+		quickKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+				"key.invseesummary.quick", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, category));
 
 		// Items erst laden, wenn alle Mods ihre Items registriert haben
 		boolean[] loaded = {false};
@@ -39,6 +42,9 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			if (pending[0] != null) {
 				if (client.currentScreen == pending[0]) client.setScreen(new MainMenuScreen(pending[0]));
 				pending[0] = null;
+			}
+			while (quickKey.wasPressed()) {
+				if (client.currentScreen == null) QuickInvsee.run(client);
 			}
 			while (openKey.wasPressed()) {
 				if (client.currentScreen == null) client.setScreen(new MainMenuScreen(null));

@@ -155,11 +155,6 @@ public final class Settings {
 		return s(COLORS_DE[i], COLORS_EN[i]);
 	}
 
-	public static String textColorName() {
-		int i = Math.floorMod(getInt("textColor", 0), TEXT_COLORS.length);
-		return s(COLORS_DE[i], COLORS_EN[i]);
-	}
-
 	public static int textColor() {
 		return TEXT_COLORS[Math.floorMod(getInt("textColor", 0), TEXT_COLORS.length)];
 	}

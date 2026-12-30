@@ -79,25 +79,13 @@ Neon
 Mørk
 Speciel
 Indstillinger
-Oversigt
 KATEGORIER
 VALG
 Din oversigt
-Alt på ét blik.
-Alle genstande
-Blokke
-Værktøj
-Rustning
-Din optælling
-Ingen genstande valgt.
-flere
 Vælg genstande
-Åbn inventar
-Klar
-Fra
 Violet
-Tæller dine genstande ved siden af inventaret.
 Tilpas
 Menudesigns
 Accentfarve
 Slør baggrund
+Menuanimationer

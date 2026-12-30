@@ -79,25 +79,13 @@ Neon
 Mørk
 Spesiell
 Innstillinger
-Oversikt
 KATEGORIER
 VALG
 Din oversikt
-Alt på ett blikk.
-Alle gjenstander
-Blokker
-Verktøy
-Rustning
-Din telling
-Ingen gjenstander valgt.
-flere
 Velg gjenstander
-Åpne inventar
-Klar
-Av
 Fiolett
-Teller gjenstandene dine ved siden av inventaret.
 Tilpass
 Menydesign
 Aksentfarge
 Uskarp bakgrunn
+Menyanimasjoner

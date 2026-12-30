@@ -79,25 +79,13 @@ Neon
 Koyu
 Özel
 Ayarlar
-Genel bakış
 KATEGORİLER
 SEÇENEKLER
 Genel bakışın
-Her şey tek bakışta.
-Tüm eşyalar
-Bloklar
-Aletler
-Zırhlar
-Senin sayımın
-Henüz eşya seçilmedi.
-daha
 Eşya seç
-Envanteri aç
-Hazır
-Kapalı
 Mor
-Eşyalarını envanterin yanında sayar.
 Özelleştir
 Menü tasarımları
 Vurgu rengi
 Arka planı bulanıklaştır
+Menü animasyonları

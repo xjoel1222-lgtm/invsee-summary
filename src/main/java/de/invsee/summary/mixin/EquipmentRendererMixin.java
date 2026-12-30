@@ -10,6 +10,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,7 +19,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Färbt getragene Rüstung mit Blast Protection rot. */
+/**
+ * Färbt getragene Rüstung mit Blast Protection rot. Bei Turtle- oder Gapple-Farbe
+ * bleiben nur Hose und Schuhe rot; Helm und Brustplatte zeigen den Effekt.
+ */
 @Mixin(EquipmentRenderer.class)
 public class EquipmentRendererMixin {
 	@Unique
@@ -39,7 +43,8 @@ public class EquipmentRendererMixin {
 			Identifier textureId, int outlineColor, int initialOrder, CallbackInfo ci) {
 		invsee$glow = state instanceof GlowState glow ? glow.invsee$getGlow() : 0;
 		invsee$red = Feature.BLAST_RED.on() && stack.getEnchantments().getEnchantments().stream()
-				.anyMatch(entry -> entry.matchesKey(Enchantments.BLAST_PROTECTION));
+				.anyMatch(entry -> entry.matchesKey(Enchantments.BLAST_PROTECTION))
+				&& (invsee$glow == 0 || stack.isIn(ItemTags.LEG_ARMOR) || stack.isIn(ItemTags.FOOT_ARMOR));
 	}
 
 	@Inject(method = RENDER, at = @At("RETURN"))
@@ -54,7 +59,7 @@ public class EquipmentRendererMixin {
 	private static void invsee$color(EquipmentModel.Layer layer, int dyeColor, CallbackInfoReturnable<Integer> cir) {
 		// 0 bedeutet "Ebene nicht zeichnen", das bleibt so
 		if (cir.getReturnValueI() == 0) return;
-		if (invsee$glow != 0) cir.setReturnValue(invsee$glow);
-		else if (invsee$red) cir.setReturnValue(0xFFFF2020);
+		if (invsee$red) cir.setReturnValue(0xFFFF2020);
+		else if (invsee$glow != 0) cir.setReturnValue(invsee$glow);
 	}
 }

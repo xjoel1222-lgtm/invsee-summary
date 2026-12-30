@@ -79,25 +79,13 @@ Neon
 Ciemne
 Specjalne
 Ustawienia
-Przegląd
 KATEGORIE
 OPCJE
 Twój przegląd
-Wszystko w jednym miejscu.
-Wszystkie przedmioty
-Bloki
-Narzędzia
-Zbroje
-Twoje liczenie
-Nie wybrano przedmiotów.
-więcej
 Wybierz przedmioty
-Otwórz ekwipunek
-Gotowe
-Wył.
 Fioletowy
-Liczy przedmioty obok ekwipunku.
 Dostosuj
 Wyglądy menu
 Kolor akcentu
 Rozmyj tło
+Animacje menu

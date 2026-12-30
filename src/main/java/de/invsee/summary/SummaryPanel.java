@@ -143,7 +143,7 @@ public final class SummaryPanel {
 		int badgeY = Math.max(2, y - 16);
 		Glass.applyTheme();
 		Glass.fill(context, x, badgeY, width, 14, 5, Glass.alpha(Glass.MENU, 0xE5));
-		Glass.outline(context, x, badgeY, width, 14, 5, Glass.accent(0xB0));
+		Glass.outline(context, x, badgeY, width, 14, 5, Glass.alpha(Glass.ACCENT, 0xB0));
 		context.drawText(client.textRenderer, Text.literal(label), x + 6, badgeY + 3, Glass.TEXT, false);
 	}
 

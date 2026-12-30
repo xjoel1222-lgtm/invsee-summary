@@ -30,7 +30,7 @@ public class MainMenuScreen extends TileScreen {
 	private record Section(String name, List<List<Entry>> cards) {}
 
 	/** Eine Kachel auf der Theme-Seite. */
-	private record Tile(String name, int[] colors, boolean active, Runnable action) {}
+	private record Tile(String name, int[] colors, Design style, boolean active, Runnable action) {}
 
 	/** Geöffnete Auswahlliste. */
 	private record Dropdown(List<String> options, int selected, IntConsumer choose) {}
@@ -42,7 +42,7 @@ public class MainMenuScreen extends TileScreen {
 			Map.entry("BLAST_RED", "blast"), Map.entry("TURTLE_BLUE", "turtle"),
 			Map.entry("GAPPLE_GOLD", "gapple"), Map.entry("SHOW_ENEMY_HEALTH", "player"),
 			Map.entry("colors", "color"), Map.entry("menuDim", "opacity"), Map.entry("menuCorners", "corners"),
-			Map.entry("menuOpacity", "opacity"), Map.entry("menuBlur", "visuals"));
+			Map.entry("menuOpacity", "opacity"), Map.entry("menuAnimate", "animate"), Map.entry("QUICK_INVSEE", "inventory"), Map.entry("quickkey", "key"), Map.entry("menuBlur", "visuals"));
 
 	private static int category = 0;
 	private static int tab = 0;
@@ -54,7 +54,13 @@ public class MainMenuScreen extends TileScreen {
 	private Dropdown dropdown;
 	private int dropdownX, dropdownY;
 	private boolean confirmReset = false;
-	private boolean waitingForKey = false;
+	/** Taste, für die gerade eine neue Belegung erwartet wird (sonst null). */
+	private KeyBinding waitingForKey;
+	// Gleitende Markierung in der Seitenleiste; -1 = noch nicht gesetzt
+	private float markX = -1, markY = -1;
+	private String page = "";
+	private long pageSince;
+	private static int styleFilter = 0;
 
 	public MainMenuScreen(Screen parent) {
 		super(Settings.t("Rechnungen Mod", "Calculator Mod"), parent);
@@ -98,6 +104,15 @@ public class MainMenuScreen extends TileScreen {
 		return entry(Kind.SELECT, id, label, help, value, false, 0, 0, 0, null, action, null, reset);
 	}
 
+	/** Eine Tastenbelegung: anklicken, dann die neue Taste drücken. */
+	private Entry key(String id, String label, Text help, KeyBinding binding) {
+		return select(id, label, help, waitingForKey == binding ? Settings.s("Taste drücken", "Press a key")
+				: binding.getBoundKeyLocalizedText().getString(), () -> {
+					waitingForKey = binding;
+					setFocused(null);
+				}, null);
+	}
+
 	/** Liste oder Umschalter; 'standard' ist die Voreinstellung. */
 	private Entry choice(Kind kind, String id, String label, Text help, List<String> options, int selected,
 			int standard, IntConsumer choose) {
@@ -117,7 +132,7 @@ public class MainMenuScreen extends TileScreen {
 		switch (which) {
 			case 0 -> {
 				list.add(new Section("Invsee Summary", List.of(
-						List.of(open("items", "Invsee Summary", () -> client.setScreen(new ItemSelectScreen(this, false)))),
+						List.of(open("items", Settings.s("Items wählen", "Choose items"), () -> client.setScreen(new ItemSelectScreen(this, false)))),
 						List.of(feature(Feature.SHOW_PANEL), feature(Feature.OWN_INVENTORY)))));
 				list.add(new Section("HUD", List.of(
 						List.of(feature(Feature.HIDE_ZERO), feature(Feature.STACKS)),
@@ -154,13 +169,20 @@ public class MainMenuScreen extends TileScreen {
 								Fonts.current().label, () -> client.setScreen(new FontScreen(this)),
 								Fonts.current() != Fonts.MODERN ? () -> Settings.setInt("font", Fonts.MODERN.ordinal()) : null)))));
 			}
-			case 3 -> list.add(new Section("Player", List.of(List.of(
-					open("lock", "Drop-Tweaks", () -> client.setScreen(new ItemSelectScreen(this, true)))))));
+			case 3 -> list.add(new Section("Player", List.of(
+					List.of(open("lock", "Drop-Tweaks", () -> client.setScreen(new ItemSelectScreen(this, true)))),
+					List.of(feature(Feature.QUICK_INVSEE),
+							key("quickkey", Settings.s("Quick InvSee Taste", "Quick InvSee key"),
+									Settings.t("Taste für das InvSee beim nächsten Gegner.",
+											"Key for InvSee on the nearest opponent."),
+									InvseeSummaryClient.quickKey)))));
 			case ButtonLayout.THEME -> {
 				// Der erste Reiter zeigt Vorschaukacheln statt Karten (siehe designs)
 				list.add(new Section(Settings.s("Menü-Designs", "Menu designs"), List.of()));
 				boolean blur = Settings.getBool("menuBlur", true);
 				Runnable toggleBlur = () -> Settings.setBool("menuBlur", !Settings.getBool("menuBlur", true));
+				boolean motion = animations();
+				Runnable toggleMotion = () -> Settings.setBool("menuAnimate", !animations());
 				list.add(new Section(Settings.s("Anpassen", "Customize"), List.of(
 						List.of(open("colors", Settings.s("Farben selbst einstellen", "Set your own colors"),
 								() -> client.setScreen(new ColorEditorScreen(this)))),
@@ -172,20 +194,17 @@ public class MainMenuScreen extends TileScreen {
 								slider("menuOpacity", Settings.s("Deckkraft", "Opacity"),
 										Settings.getInt("menuOpacity", 100), 30, 100, 100),
 								entry(Kind.TOGGLE, "menuBlur", Settings.s("Hintergrund unscharf", "Blur background"),
-										null, "", blur, 0, 0, 0, null, toggleBlur, null, blur ? null : toggleBlur)))));
+										null, "", blur, 0, 0, 0, null, toggleBlur, null, blur ? null : toggleBlur),
+								entry(Kind.TOGGLE, "menuAnimate", Settings.s("Menü-Animationen", "Menu animations"),
+										null, "", motion, 0, 0, 0, null, toggleMotion, null, motion ? null : toggleMotion)))));
 			}
 			default -> list.add(new Section("Settings", List.of(
 					List.of(select("language", Settings.s("Sprache", "Language"),
 									Settings.t("Sprache der Mod wählen.", "Choose the language of the mod."),
 									Languages.current().name(), () -> client.setScreen(new LanguageScreen(this)), null),
-							select("key", Settings.s("Taste", "Key"),
+							key("key", Settings.s("Taste", "Key"),
 									Settings.t("Taste zum Öffnen des Menüs.", "Key that opens the menu."),
-									waitingForKey ? Settings.s("Taste drücken", "Press a key")
-											: InvseeSummaryClient.openKey.getBoundKeyLocalizedText().getString(),
-									() -> {
-										waitingForKey = true;
-										setFocused(null);
-									}, null)),
+									InvseeSummaryClient.openKey)),
 					List.of(open("buttons", Settings.s("Menü-Buttons", "Menu buttons"),
 									() -> client.setScreen(new MoveButtonsScreen(this))),
 							select("reset", Settings.s("Alles zurücksetzen", "Reset everything"),
@@ -230,7 +249,7 @@ public class MainMenuScreen extends TileScreen {
 		query = "";
 		scroll = 0;
 		confirmReset = false;
-		waitingForKey = false;
+		waitingForKey = null;
 		openDropdown = null;
 		clearAndInit();
 	}
@@ -247,19 +266,25 @@ public class MainMenuScreen extends TileScreen {
 		context.fill(winX + 10, winY + 123, winX + ButtonLayout.WIDTH + 4, winY + 124, Glass.LINE);
 		text(context, Settings.t("OPTIONEN", "OPTIONS"), winX + 10, winY + 128, 80, Glass.MUTED);
 
+		if (query.isBlank()) {
+			int[] target = ButtonLayout.position(category, width, height);
+			markX = markX < 0 ? target[0] : glide(markX, target[0]);
+			markY = markY < 0 ? target[1] : glide(markY, target[1]);
+			highlight(context, Math.round(markX), Math.round(markY), ButtonLayout.WIDTH, ButtonLayout.HEIGHT);
+		}
+
 		for (int i = 0; i < ButtonLayout.COUNT; i++) {
 			int index = i;
 			int[] pos = ButtonLayout.position(i, width, height);
 			boolean active = category == i && query.isBlank();
 			float glow = animate("cat" + i, over(pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT));
-			if (active) {
-				highlight(context, pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT);
-			} else if (glow > 0) {
+			if (!active && glow > 0) {
 				Glass.fill(context, pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT, 6,
 						Glass.alpha(Glass.HOVER, Math.round(glow * 0xD0)));
 			}
 			Glass.icon(context, pos[0] + 7, pos[1] + 4, ButtonLayout.icon(i), active ? Glass.ON_SELECT : Glass.ACCENT_LIGHT);
-			text(context, Settings.lit(ButtonLayout.label(i)), pos[0] + 22, pos[1] + 5, ButtonLayout.WIDTH - 26,
+			// Beim Drüberfahren rückt die Beschriftung etwas nach rechts
+			text(context, Settings.lit(ButtonLayout.label(i)), pos[0] + 22 + Math.round(active ? 0 : glow * 2), pos[1] + 5, ButtonLayout.WIDTH - 26,
 					active ? Glass.ON_SELECT : Glass.TEXT);
 			area(pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT, () -> select(index));
 		}
@@ -277,6 +302,7 @@ public class MainMenuScreen extends TileScreen {
 		Glass.icon(context, searchX + 76, winY + 12, Glass.LENS, Glass.MUTED);
 		closeButton(context, right - 13, winY + 9);
 		context.fill(winX + 1, winY + 33, winX + winW - 1, winY + 34, Glass.LINE);
+		context.fill(winX + 8, winY + 33, winX + ButtonLayout.WIDTH + 8, winY + 34, Glass.ACCENT);
 
 		if (!query.isBlank()) return;
 		List<Section> own = sections(category);
@@ -316,6 +342,20 @@ public class MainMenuScreen extends TileScreen {
 		box = Math.min(92, (right - left) * 44 / 100);
 		header(context, left, right);
 		sidebar(context);
+
+		String now = category + ":" + tab + ":" + query.isBlank();
+		if (!now.equals(page)) {
+			page = now;
+			pageSince = System.currentTimeMillis();
+		}
+		context.getMatrices().pushMatrix();
+		context.getMatrices().translate((1 - ease(pageSince)) * 12, 0f);
+		content(context, left, right);
+		context.getMatrices().popMatrix();
+	}
+
+	/** Alles rechts neben der Seitenleiste. */
+	private void content(DrawContext context, int left, int right) {
 		List<Section> sections = visibleSections();
 		int top = winY + 39;
 		if (query.isBlank() && !sections.isEmpty()) {
@@ -366,17 +406,33 @@ public class MainMenuScreen extends TileScreen {
 		if (dropdown != null) popup(context);
 	}
 
-	/** Vorgefertigte und eigene Designs als kleine Vorschaubilder. */
+	/** Menü-Styles und eigene Themes als kleine Vorschaubilder, oben der Kategorie-Filter. */
 	private void designs(DrawContext context, int left, int right, int top) {
+		Design.Category[] categories = Design.Category.values();
+		String filter = styleFilter == 0 ? Settings.s("Alle", "All") : categories[styleFilter - 1].label();
+		button(context, left, top, 96, 15, Settings.lit(filter + "  >"), false, () -> {
+			styleFilter = (styleFilter + 1) % (categories.length + 1);
+			scroll = 0;
+		});
+		top += 19;
+		viewHeight -= 19;
+
 		List<Tile> tiles = new ArrayList<>();
 		String own = Palette.active();
 		boolean saved = !Palette.unsaved();
-		for (Theme theme : Theme.values()) {
-			tiles.add(new Tile(theme.label(), Palette.preset(theme),
-					saved && Palette.saved(own) == null && theme == Theme.current(), () -> Palette.select(theme)));
+		Design current = MenuStyle.current();
+		if (styleFilter == 0) {
+			for (String name : Palette.names()) {
+				tiles.add(new Tile(name, Palette.saved(name), null, saved && name.equalsIgnoreCase(own),
+						() -> Palette.select(name)));
+			}
+			tiles.add(new Tile("Standard", Palette.preset(Theme.VIOLETT), null,
+					saved && current == null && Palette.saved(own) == null, () -> Palette.select(Theme.VIOLETT)));
 		}
-		for (String name : Palette.names()) {
-			tiles.add(new Tile(name, Palette.saved(name), saved && name.equals(own), () -> Palette.select(name)));
+		for (Design design : Design.values()) {
+			if (design == Design.EIGENES || styleFilter != 0 && design.category != categories[styleFilter - 1]) continue;
+			tiles.add(new Tile(design.label(), MenuStyle.colors(design), design,
+					saved && design == current && Palette.saved(own) == null, () -> Palette.select(design)));
 		}
 
 		int columns = 4;
@@ -393,12 +449,19 @@ public class MainMenuScreen extends TileScreen {
 			boolean visible = y + h / 2 >= top && y + h / 2 <= top + viewHeight;
 			int[] c = tile.colors();
 			Glass.fill(context, x, y, w, h, 6, 0xFF000000 | c[Palette.Role.MENU.ordinal()]);
-			Glass.fill(context, x + 4, y + 4, 10, 16, 2, 0xFF000000 | c[Palette.Role.SIDEBAR.ordinal()]);
+			boolean hover = visible && over(x, y, w, h);
+			if (tile.style() != null) {
+				// Nur die Kachel unter der Maus bewegt sich (spart Leistung)
+				context.fillGradient(x, y + 6, x + w, y + h - 6, 0xFF000000 | c[Palette.Role.MENU.ordinal()],
+						0xFF000000 | c[Palette.Role.SIDEBAR.ordinal()]);
+				MenuStyle.motif(context, tile.style(), x, y, w, h, c[Palette.Role.ACCENT.ordinal()],
+						hover && animations() ? System.currentTimeMillis() : 1200);
+			}
+			Glass.fill(context, x + 4, y + 4, 10, 16, 2, 0xC0000000 | c[Palette.Role.SIDEBAR.ordinal()]);
 			Glass.fill(context, x + 17, y + 4, w - 21, 6, 2, 0xFF000000 | c[Palette.Role.ACCENT.ordinal()]);
-			Glass.fill(context, x + 17, y + 13, w - 21, 7, 2, 0xFF000000 | c[Palette.Role.BUTTON.ordinal()]);
+			Glass.fill(context, x + 17, y + 13, w - 21, 7, 2, 0xC0000000 | c[Palette.Role.BUTTON.ordinal()]);
 			centered(context, Settings.lit(tile.name()), x + w / 2, y + 25, w - 6,
 					0xFF000000 | c[Palette.Role.TEXT.ordinal()]);
-			boolean hover = visible && over(x, y, w, h);
 			Glass.outline(context, x, y, w, h, 6, tile.active() ? Glass.ACCENT_LIGHT
 					: hover ? Glass.HOVER : 0xFF000000 | c[Palette.Role.BORDER.ordinal()]);
 			if (visible) area(x, y, w, h, tile.action());
@@ -423,7 +486,11 @@ public class MainMenuScreen extends TileScreen {
 		boolean over = visible && openDropdown == null && over(x, y, w, h);
 		if (over && entry.help() != null) tooltip(entry.help());
 		float glow = animate("row" + entry.id(), over);
-		if (glow > 0) Glass.fill(context, x + 2, y, w - 4, h, 4, Glass.alpha(Glass.HOVER, Math.round(glow * 0x90)));
+		if (glow > 0) {
+			Glass.fill(context, x + 2, y, w - 4, h, 4, Glass.alpha(Glass.HOVER, Math.round(glow * 0x90)));
+			int bar = Math.round((h - 8) * glow);
+			context.fill(x + 2, y + (h - bar) / 2, x + 4, y + (h + bar) / 2, Glass.ACCENT);
+		}
 
 		int end = x + w - 18; // rechts bleibt Platz für den Zurücksetzen-Pfeil
 		Glass.icon(context, x + 8, y + (entry.kind() == Kind.SLIDER ? 3 : 6),
@@ -511,13 +578,13 @@ public class MainMenuScreen extends TileScreen {
 
 	@Override
 	public boolean keyPressed(KeyInput input) {
-		if (!waitingForKey) return super.keyPressed(input);
+		if (waitingForKey == null) return super.keyPressed(input);
 		if (!input.isEscape()) { // Esc bricht ab
-			InvseeSummaryClient.openKey.setBoundKey(InputUtil.fromKeyCode(input));
+			waitingForKey.setBoundKey(InputUtil.fromKeyCode(input));
 			KeyBinding.updateKeysByCode();
 			client.options.write();
 		}
-		waitingForKey = false;
+		waitingForKey = null;
 		return true;
 	}
 
@@ -530,6 +597,7 @@ public class MainMenuScreen extends TileScreen {
 		SummaryConfig.SELECTED.clear();
 		SummaryConfig.save();
 		InvseeSummaryClient.openKey.setBoundKey(InvseeSummaryClient.openKey.getDefaultKey());
+		InvseeSummaryClient.quickKey.setBoundKey(InvseeSummaryClient.quickKey.getDefaultKey());
 		KeyBinding.updateKeysByCode();
 		client.options.write();
 	}

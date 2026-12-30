@@ -129,6 +129,23 @@ public enum Design {
 		return Settings.s(de, en);
 	}
 
+	public int top() {
+		return top & 0xFFFFFF;
+	}
+
+	public int bottom() {
+		return bottom & 0xFFFFFF;
+	}
+
+	public int accent() {
+		return accent & 0xFFFFFF;
+	}
+
+	/** Name des Motivs, z. B. "SNOW". */
+	public String effect() {
+		return effect.name();
+	}
+
 	public boolean favorite() {
 		return Settings.getSet("favoriteDesigns").contains(name());
 	}

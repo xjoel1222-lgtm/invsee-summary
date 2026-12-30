@@ -79,25 +79,13 @@ Neon
 Întunecat
 Special
 Setări
-Prezentare
 CATEGORII
 OPȚIUNI
 Prezentarea ta
-Totul dintr-o privire.
-Toate obiectele
-Blocuri
-Unelte
-Armuri
-Numărătoarea ta
-Niciun obiect ales.
-în plus
 Alege obiecte
-Deschide inventarul
-Gata
-Oprit
 Violet
-Numără obiectele lângă inventar.
 Personalizează
 Designuri de meniu
 Culoare de accent
 Estompează fundalul
+Animații meniu

@@ -79,25 +79,13 @@ Neón
 Oscuro
 Especial
 Ajustes
-Resumen
 CATEGORÍAS
 OPCIONES
 Tu resumen
-Todo de un vistazo.
-Todos los objetos
-Bloques
-Herramientas
-Armaduras
-Tu recuento
-Aún no hay objetos.
-más
 Elegir objetos
-Abrir inventario
-Listo
-Apagado
 Violeta
-Cuenta tus objetos junto al inventario.
 Personalizar
 Diseños del menú
 Color de acento
 Desenfocar fondo
+Animaciones del menú

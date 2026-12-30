@@ -23,6 +23,7 @@ public abstract class TileScreen extends Screen {
 	protected int mouseX, mouseY;
 	private String activeSlider;
 	private long lastFrame;
+	private long openedAt;
 	private float step;
 	private Text tooltip;
 	private final List<TextFieldWidget> fields = new ArrayList<>();
@@ -50,9 +51,14 @@ public abstract class TileScreen extends Screen {
 		Glass.applyTheme();
 		areas.clear(); // wird beim Zeichnen neu gefüllt
 		tooltip = null;
+		// Beim Öffnen gleitet das Menü von unten an seinen Platz
+		if (openedAt == 0) openedAt = now;
+		context.getMatrices().pushMatrix();
+		context.getMatrices().translate(0f, (1 - ease(openedAt)) * 10);
 		draw(context);
 		for (TextFieldWidget field : fields) field.setEditableColor(Glass.TEXT);
 		super.render(context, mouseX, mouseY, delta); // Suchleisten liegen über dem Glas
+		context.getMatrices().popMatrix();
 		int[] window = previewWindow();
 		if (window != null && (previewForced() || Preview.recent())) {
 			Design.preview = previewDesign();
@@ -63,6 +69,23 @@ public abstract class TileScreen extends Screen {
 	}
 
 	protected abstract void draw(DrawContext context);
+
+	protected static boolean animations() {
+		return Settings.getBool("menuAnimate", true);
+	}
+
+	/** Fortschritt von 0 bis 1 seit 'start', am Ende abgebremst; ohne Animationen sofort 1. */
+	protected static float ease(long start) {
+		if (!animations()) return 1;
+		float t = Math.min(1f, (System.currentTimeMillis() - start) / 180f);
+		return 1 - (1 - t) * (1 - t);
+	}
+
+	/** Bewegt 'value' weich auf 'target' zu (einmal pro Bild aufrufen). */
+	protected float glide(float value, float target) {
+		if (!animations() || Math.abs(target - value) < 0.5f) return target;
+		return value + (target - value) * Math.min(1f, step * 0.6f);
+	}
 
 	/** Fenster {x, y, Breite, Höhe}, neben dem die Vorschau erscheint; null = keine Vorschau. */
 	protected int[] previewWindow() {
