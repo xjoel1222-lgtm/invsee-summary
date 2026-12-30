@@ -51,7 +51,8 @@ public class ItemSelectScreen extends TileScreen {
 	/** Nur abdunkeln: Weichzeichnen kostet bei großen Listen Leistung. */
 	@Override
 	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-		context.fill(0, 0, width, height, 0x60000000);
+		Glass.applyTheme();
+		Glass.backdrop(context, width, height);
 	}
 
 	@Override
@@ -128,8 +129,8 @@ public class ItemSelectScreen extends TileScreen {
 			boolean over = mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL;
 
 			context.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1,
-					selected ? Glass.accent(0x90) : over ? 0x40FFFFFF : 0x14FFFFFF);
-			if (selected) context.drawStrokedRectangle(x, y, CELL, CELL, Glass.ACCENT_LIGHT);
+					selected ? Glass.alpha(Glass.SELECT, 0x90) : over ? Glass.HOVER : Glass.BUTTON);
+			if (selected) context.drawStrokedRectangle(x, y, CELL, CELL, Glass.SELECT);
 			context.drawItem(cell.stack(), x + 2, y + 2);
 			if (favorites.contains(cell.id())) {
 				context.fill(x + 1, y + 1, x + 5, y + 5, 0xFFFFC020); // Favoriten-Markierung

@@ -9,12 +9,9 @@ import java.util.Map;
 
 /** Zeichnet Glasflächen, Schalter und Icons der Menüs. */
 public final class Glass {
-	public static final int TEXT = 0xFFFFFFFF;
-	public static final int SILVER = 0xFFE4E2F0;
-	public static final int MUTED = 0xFFA9A5C0;
-	public static final int LINE = 0x24FFFFFF;
-	public static int ACCENT = 0xFF8B5CF6;
-	public static int ACCENT_LIGHT = 0xFFA78BFA;
+	// Alle Menüfarben. applyTheme füllt sie aus der Palette.
+	public static int TEXT, SILVER, MUTED, LINE, ACCENT, ACCENT_LIGHT;
+	public static int BACKGROUND, MENU, SIDEBAR, BUTTON, HOVER, BORDER, SELECT, ON_SELECT, KNOB;
 
 	/** Namen der Icon-Bilder in textures/icons. */
 	public static final String HOME = "home", SWORD = "combat", EYE = "visuals", PERSON = "player", GEAR = "config",
@@ -24,11 +21,48 @@ public final class Glass {
 
 	private Glass() {}
 
-	/** Übernimmt die Farben des gewählten Menü-Designs. */
+	/** Übernimmt die aktuellen Farben; wird vor jedem Zeichnen aufgerufen. */
 	public static void applyTheme() {
-		Theme theme = Theme.current();
-		ACCENT = 0xFF000000 | theme.accent;
-		ACCENT_LIGHT = 0xFF000000 | theme.light;
+		int text = Palette.get(Palette.Role.TEXT);
+		int menu = Palette.get(Palette.Role.MENU);
+		int accent = Palette.get(Palette.Role.ACCENT);
+		int select = Palette.get(Palette.Role.SELECT);
+		TEXT = 0xFF000000 | text;
+		SILVER = 0xFF000000 | Palette.mix(text, menu, 0.10f);
+		MUTED = 0xFF000000 | Palette.mix(text, menu, 0.35f);
+		ACCENT = 0xFF000000 | accent;
+		ACCENT_LIGHT = 0xFF000000 | Palette.mix(accent, 0xFFFFFF, 0.30f);
+		BACKGROUND = 0xFF000000 | Palette.get(Palette.Role.BACKGROUND);
+		MENU = 0xFF000000 | menu;
+		SIDEBAR = 0xFF000000 | Palette.get(Palette.Role.SIDEBAR);
+		BUTTON = 0xFF000000 | Palette.get(Palette.Role.BUTTON);
+		HOVER = 0xFF000000 | Palette.get(Palette.Role.HOVER);
+		BORDER = 0xFF000000 | Palette.get(Palette.Role.BORDER);
+		LINE = alpha(BORDER, 0xA0);
+		SELECT = 0xFF000000 | select;
+		ON_SELECT = readableOn(select, text);
+		KNOB = readableOn(accent, 0xF5F0FF);
+	}
+
+	/** Auf sehr hellen Flächen dunkel schreiben. */
+	private static int readableOn(int background, int light) {
+		int luma = ((background >> 16 & 0xFF) * 3 + (background >> 8 & 0xFF) * 6 + (background & 0xFF)) / 10;
+		return 0xFF000000 | (luma > 190 ? 0x20242C : light);
+	}
+
+	/** Farbe mit eigener Durchsichtigkeit (0 bis 255). */
+	public static int alpha(int color, int alpha) {
+		return (alpha << 24) | (color & 0xFFFFFF);
+	}
+
+	/** Abdunkeln hinter dem Menü in der Hintergrundfarbe. */
+	public static void backdrop(DrawContext context, int width, int height) {
+		int strength = Math.max(0, Math.min(100, Settings.getInt("menuDim", 35)));
+		context.fill(0, 0, width, height, alpha(BACKGROUND, strength * 255 / 100));
+	}
+
+	public static boolean square() {
+		return Settings.getBool("menuSquare", false);
 	}
 
 	/** Akzentfarbe mit eigener Durchsichtigkeit (0 bis 255). */
@@ -46,7 +80,7 @@ public final class Glass {
 
 	/** Gefüllte, abgerundete Fläche. Nur die Ecken werden zeilenweise gezeichnet (spart Leistung). */
 	public static void fill(DrawContext context, int x, int y, int width, int height, int radius, int color) {
-		int r = Math.min(radius, Math.min(width, height) / 2);
+		int r = square() ? 0 : Math.min(radius, Math.min(width, height) / 2);
 		for (int row = 0; row < r; row++) {
 			int in = inset(row, height, r);
 			context.fill(x + in, y + row, x + width - in, y + row + 1, color);
@@ -57,7 +91,7 @@ public final class Glass {
 
 	/** Dünner, abgerundeter Rahmen (nur der Rand, damit sich nichts überlagert). */
 	public static void outline(DrawContext context, int x, int y, int width, int height, int radius, int color) {
-		int r = Math.max(1, Math.min(radius, Math.min(width, height) / 2));
+		int r = square() ? 1 : Math.max(1, Math.min(radius, Math.min(width, height) / 2));
 		int first = inset(0, height, r);
 		context.fill(x + first, y, x + width - first, y + 1, color);
 		context.fill(x + first, y + height - 1, x + width - first, y + height, color);
@@ -73,30 +107,28 @@ public final class Glass {
 		context.fill(x + width - 1, y + r, x + width, y + height - r, color);
 	}
 
-	/** Schwebendes Fenster: dunkles Milchglas mit feinem Rand. */
+	/** Schwebendes Fenster mit feinem Rand. */
 	public static void window(DrawContext context, int x, int y, int width, int height) {
-		outline(context, x - 1, y - 1, width + 2, height + 2, 11, 0x30000000);
+		outline(context, x - 1, y - 1, width + 2, height + 2, 11, 0x30000000); // Schatten
 		outline(context, x - 2, y - 2, width + 4, height + 4, 12, 0x1A000000);
-		fill(context, x, y, width, height, 10, Theme.current().window);
-		fill(context, x, y, width, height, 10, 0x12FFFFFF);
-		outline(context, x, y, width, height, 10, 0x38FFFFFF);
+		int opacity = Math.max(30, Math.min(100, Settings.getInt("menuOpacity", 100)));
+		fill(context, x, y, width, height, 10, alpha(MENU, Palette.windowAlpha() * opacity / 100));
+		outline(context, x, y, width, height, 10, alpha(BORDER, 0xE0));
 	}
 
-	/** Karte innerhalb eines Fensters; glow 0..1 hellt beim Drüberfahren auf. */
+	/** Karte oder Button; glow 0..1 blendet beim Drüberfahren zur Hover-Farbe. */
 	public static void pane(DrawContext context, int x, int y, int width, int height, float glow, boolean selected) {
-		int alpha = 0x12 + Math.round(glow * 0x14);
-		fill(context, x, y, width, height, 6, (alpha << 24) | 0xFFFFFF);
-		if (selected) fill(context, x, y, width, height, 6, accent(0x50));
-		int border = 0x2A + Math.round(glow * 0x30);
-		outline(context, x, y, width, height, 6, selected ? (0xC0 << 24) | (ACCENT_LIGHT & 0xFFFFFF) : (border << 24) | 0xFFFFFF);
+		fill(context, x, y, width, height, 6, alpha(Palette.mix(BUTTON, HOVER, glow), 0xD0));
+		if (selected) fill(context, x, y, width, height, 6, alpha(SELECT, 0x60));
+		outline(context, x, y, width, height, 6, selected ? alpha(SELECT, 0xE0) : alpha(BORDER, 0xC0));
 	}
 
-	/** Runder Schalter: lila = an, grau = aus. position läuft von 0 bis 1. */
+	/** Schalter: Akzentfarbe = an. position läuft von 0 bis 1. */
 	public static void toggle(DrawContext context, int x, int y, float position) {
 		boolean on = position > 0.5f;
-		fill(context, x, y, 24, 12, 6, on ? ACCENT : 0x50FFFFFF);
+		fill(context, x, y, 24, 12, 6, on ? ACCENT : BORDER);
 		int knob = x + 1 + Math.round(position * 12);
-		fill(context, knob, y + 1, 10, 10, 5, on ? Theme.current().knob : 0xFFD6D3E4);
+		fill(context, knob, y + 1, 10, 10, 5, on ? KNOB : SILVER);
 	}
 
 	/** Glattes Linien-Icon, 9x9 Spielpixel. */

@@ -11,7 +11,14 @@ public enum Theme {
 	GOLD(0xD9A21B, 0xFFD666, 0xA82E2616, 0xFFFFF7E0),
 	ROT(0xE5484D, 0xFF8A8E, 0xA8301A1E, 0xFFFFECEC),
 	PINK(0xEC4899, 0xFF8CC6, 0xA8301A2A, 0xFFFFEAF5),
-	SCHWARZ(0x6B7280, 0xC4C9D4, 0xE00C0D11, 0xFFFFFFFF);
+	SCHWARZ(0x6B7280, 0xC4C9D4, 0xE00C0D11, 0xFFFFFFFF),
+	VIOLETT(0xA855F7, 0xC89BFF, 0xF217162A, 0xFFF5EDFF),
+	MITTERNACHT(0x4F7DF3, 0x9BB8FF, 0xF20B1024, 0xFFEAF0FF),
+	AMOLED(0x8A8F98, 0xD5D9E0, 0xFF000000, 0xFFFFFFFF),
+	SAKURA(0xF472B6, 0xFFC1DF, 0xF2332030, 0xFFFFF0F7),
+	OZEAN(0x0EA5E9, 0x7DD3FC, 0xF2071E2E, 0xFFEAF8FF),
+	SUNSET(0xF97316, 0xFFB36B, 0xF22A1620, 0xFFFFF1E6),
+	MATRIX(0x16A34A, 0x4ADE80, 0xF2041006, 0xFFEFFFF2);
 
 	public final int accent, light, window, knob;
 
@@ -33,10 +40,22 @@ public enum Theme {
 			case ROT -> Settings.s("Rot", "Red");
 			case PINK -> Settings.s("Pink", "Pink");
 			case SCHWARZ -> Settings.s("Schwarz", "Black");
+			case VIOLETT -> Settings.s("Violett", "Violet");
+			case MITTERNACHT -> Settings.s("Mitternacht", "Midnight");
+			case AMOLED -> "Amoled";
+			case SAKURA -> Settings.s("Sakura", "Sakura");
+			case OZEAN -> Settings.s("Ozean", "Ocean");
+			case SUNSET -> Settings.s("Sunset", "Sunset");
+			case MATRIX -> Settings.s("Matrix", "Matrix");
 		};
 	}
 
 	public static Theme current() {
-		return values()[Math.floorMod(Settings.getInt("theme", BLAU.ordinal()), values().length)];
+		// Einmalig auf das neue Design umstellen, danach gilt wieder die eigene Wahl
+		if (!Settings.getBool("gui2", false)) {
+			Settings.setInt("theme", VIOLETT.ordinal());
+			Settings.setBool("gui2", true);
+		}
+		return values()[Math.floorMod(Settings.getInt("theme", VIOLETT.ordinal()), values().length)];
 	}
 }

@@ -78,3 +78,26 @@ Natureza
 Neon
 Escuro
 Especial
+Definições
+Visão geral
+CATEGORIAS
+OPÇÕES
+Sua visão geral
+Tudo num só olhar.
+Todos os itens
+Blocos
+Ferramentas
+Armaduras
+Sua contagem
+Nenhum item escolhido.
+mais
+Escolher itens
+Abrir inventário
+Pronto
+Desligado
+Violeta
+Conta seus itens ao lado do inventário.
+Personalizar
+Designs do menu
+Cor de destaque
+Desfocar fundo

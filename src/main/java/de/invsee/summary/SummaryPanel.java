@@ -141,9 +141,10 @@ public final class SummaryPanel {
 		String label = String.format(Locale.ROOT, "♥ %.1f   + %.1f", health, absorption);
 		int width = client.textRenderer.getWidth(label) + 12;
 		int badgeY = Math.max(2, y - 16);
-		Glass.fill(context, x, badgeY, width, 14, 5, 0xE51A1C24);
+		Glass.applyTheme();
+		Glass.fill(context, x, badgeY, width, 14, 5, Glass.alpha(Glass.MENU, 0xE5));
 		Glass.outline(context, x, badgeY, width, 14, 5, Glass.accent(0xB0));
-		context.drawText(client.textRenderer, Text.literal(label), x + 6, badgeY + 3, 0xFFFFFFFF, false);
+		context.drawText(client.textRenderer, Text.literal(label), x + 6, badgeY + 3, Glass.TEXT, false);
 	}
 
 	private static String format(Item item, long n) {

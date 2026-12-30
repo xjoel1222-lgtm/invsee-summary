@@ -78,3 +78,26 @@ Természet
 Neon
 Sötét
 Különleges
+Beállítások
+Áttekintés
+KATEGÓRIÁK
+OPCIÓK
+Az áttekintésed
+Minden egy pillantásra.
+Összes tárgy
+Blokkok
+Eszközök
+Páncélok
+A számlálásod
+Még nincs tárgy kiválasztva.
+további
+Tárgyak választása
+Leltár megnyitása
+Kész
+Ki
+Lila
+Megszámolja a tárgyaidat a leltár mellett.
+Testreszabás
+Menüdizájnok
+Kiemelőszín
+Háttér elmosása

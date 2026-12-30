@@ -28,8 +28,8 @@ public class MoveButtonsScreen extends TileScreen {
 				pos = new int[]{dragX, dragY};
 			}
 			Glass.pane(context, pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT, i == dragged ? 1 : 0, true);
-			Glass.icon(context, pos[0] + 8, pos[1] + 6, ButtonLayout.icon(i), Glass.TEXT);
-			text(context, Settings.lit(ButtonLayout.label(i)), pos[0] + 24, pos[1] + 7, ButtonLayout.WIDTH - 28,
+			Glass.icon(context, pos[0] + 8, pos[1] + 4, ButtonLayout.icon(i), Glass.TEXT);
+			text(context, Settings.lit(ButtonLayout.label(i)), pos[0] + 24, pos[1] + 5, ButtonLayout.WIDTH - 28,
 					Glass.TEXT);
 		}
 		button(context, x + w - 158, y + h - 24, 72, 18, Settings.lit("Reset"), false, ButtonLayout::reset);

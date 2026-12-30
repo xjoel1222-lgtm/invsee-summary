@@ -25,6 +25,7 @@ public abstract class TileScreen extends Screen {
 	private long lastFrame;
 	private float step;
 	private Text tooltip;
+	private final List<TextFieldWidget> fields = new ArrayList<>();
 
 	protected TileScreen(Text title, Screen parent) {
 		super(title);
@@ -34,7 +35,9 @@ public abstract class TileScreen extends Screen {
 	/** Hintergrund weichzeichnen (Stärke wie in den Minecraft-Optionen eingestellt). */
 	@Override
 	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-		applyBlur(context);
+		if (Settings.getBool("menuBlur", true)) applyBlur(context);
+		Glass.applyTheme();
+		Glass.backdrop(context, width, height);
 	}
 
 	@Override
@@ -48,6 +51,7 @@ public abstract class TileScreen extends Screen {
 		areas.clear(); // wird beim Zeichnen neu gefüllt
 		tooltip = null;
 		draw(context);
+		for (TextFieldWidget field : fields) field.setEditableColor(Glass.TEXT);
 		super.render(context, mouseX, mouseY, delta); // Suchleisten liegen über dem Glas
 		int[] window = previewWindow();
 		if (window != null && (previewForced() || Preview.recent())) {
@@ -160,16 +164,16 @@ public abstract class TileScreen extends Screen {
 			}
 		}
 		int knob = x + Math.round((value - min) / (float) (max - min) * (w - 9));
-		Glass.fill(context, x, y + 3, w, 4, 2, 0x28FFFFFF);
+		Glass.fill(context, x, y + 3, w, 4, 2, Glass.BORDER);
 		Glass.fill(context, x, y + 3, knob - x + 5, 4, 2, Glass.ACCENT);
-		Glass.fill(context, knob, y, 10, 10, 5, 0xFFFFFFFF);
+		Glass.fill(context, knob, y, 10, 10, 5, Glass.TEXT);
 		area(x - 3, y - 2, w + 6, 14, () -> activeSlider = id);
 	}
 
 	/** Schmale Scrollleiste. */
 	protected void scrollbar(DrawContext context, int x, int y, int height, int thumbY, int thumbHeight,
 			boolean active) {
-		context.fill(x + 1, y, x + 3, y + height, 0x24FFFFFF);
+		context.fill(x + 1, y, x + 3, y + height, Glass.LINE);
 		Glass.fill(context, x, thumbY, 4, thumbHeight, 2, active ? Glass.ACCENT_LIGHT : Glass.ACCENT);
 	}
 
@@ -182,8 +186,26 @@ public abstract class TileScreen extends Screen {
 		field.setPlaceholder(Settings.t("Suchen...", "Search..."));
 		field.setChangedListener(changed);
 		addDrawableChild(field);
+		fields.add(field);
 		if (focusSearch()) setInitialFocus(field);
 		return field;
+	}
+
+	/** Textfeld ohne eigenen Hintergrund, in der Textfarbe des Themes. */
+	protected TextFieldWidget field(int x, int y, int w, int maxLength, String value) {
+		TextFieldWidget field = new TextFieldWidget(textRenderer, x, y, w, 10, Settings.lit(""));
+		field.setDrawsBackground(false);
+		field.setMaxLength(maxLength);
+		field.setText(value);
+		addDrawableChild(field);
+		fields.add(field);
+		return field;
+	}
+
+	@Override
+	protected void clearChildren() {
+		fields.clear();
+		super.clearChildren();
 	}
 
 	protected boolean focusSearch() {

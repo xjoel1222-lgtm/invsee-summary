@@ -34,7 +34,8 @@ public class DesignScreen extends TileScreen {
 	/** Nur abdunkeln: Weichzeichnen kostet bei großen Listen Leistung. */
 	@Override
 	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-		context.fill(0, 0, width, height, 0x60000000);
+		Glass.applyTheme();
+		Glass.backdrop(context, width, height);
 	}
 
 	@Override
@@ -139,7 +140,7 @@ public class DesignScreen extends TileScreen {
 					CARD_WIDTH + 4, selected ? Glass.TEXT : Glass.SILVER);
 			if (selected || design == hovered) {
 				Glass.outline(context, x - 3, cardY - 3, CARD_WIDTH + 6, CARD_HEIGHT + 6, 6,
-						selected ? Glass.ACCENT_LIGHT : 0x80FFFFFF);
+						selected ? Glass.ACCENT_LIGHT : Glass.alpha(Glass.TEXT, 0x80));
 			}
 			context.getMatrices().pushMatrix();
 			context.getMatrices().translate(x, cardY);

@@ -48,7 +48,7 @@ public final class Preview {
 			w = Math.min(130, Math.max(112, window[0] + 108));
 			// Liegt die Maus dort, bleibt der Platz frei zum Anklicken
 			if (mouseX < x + w && mouseY >= y && mouseY < y + h) return;
-			Glass.fill(context, x, y, w, h, 10, 0xF4101116);
+			Glass.fill(context, x, y, w, h, 10, Glass.alpha(Glass.MENU, 0xF4));
 		}
 		draw(context, x, y, w, h, screenHeight);
 	}

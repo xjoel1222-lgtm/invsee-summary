@@ -78,3 +78,26 @@ Příroda
 Neon
 Tmavé
 Speciální
+Nastavení
+Přehled
+KATEGORIE
+VOLBY
+Tvůj přehled
+Vše na první pohled.
+Všechny předměty
+Bloky
+Nástroje
+Brnění
+Tvůj součet
+Zatím žádné předměty.
+dalších
+Vybrat předměty
+Otevřít inventář
+Připraveno
+Vyp.
+Fialová
+Počítá předměty vedle inventáře.
+Přizpůsobit
+Vzhledy menu
+Barva zvýraznění
+Rozmazat pozadí
