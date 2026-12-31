@@ -20,6 +20,8 @@ import org.lwjgl.glfw.GLFW;
 public class InvseeSummaryClient implements ClientModInitializer {
 	static KeyBinding openKey;
 	static KeyBinding quickKey;
+	static KeyBinding mateKey;
+	static KeyBinding toggleKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -28,6 +30,10 @@ public class InvseeSummaryClient implements ClientModInitializer {
 				"key.invseesummary.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
 		quickKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.invseesummary.quick", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, category));
+		mateKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+				"key.invseesummary.mate", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+				"key.invseesummary.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
 		// Items erst laden, wenn alle Mods ihre Items registriert haben
 		boolean[] loaded = {false};
@@ -39,12 +45,22 @@ public class InvseeSummaryClient implements ClientModInitializer {
 				loaded[0] = true;
 			}
 			EnemyGlow.tick(client);
+			HitColor.tick(client);
 			if (pending[0] != null) {
 				if (client.currentScreen == pending[0]) client.setScreen(new MainMenuScreen(pending[0]));
 				pending[0] = null;
 			}
 			while (quickKey.wasPressed()) {
 				if (client.currentScreen == null) QuickInvsee.run(client);
+			}
+			while (mateKey.wasPressed()) {
+				if (client.currentScreen == null) QuickInvsee.markMate(client);
+			}
+			while (toggleKey.wasPressed()) {
+				if (client.currentScreen != null || client.player == null) continue;
+				Settings.setBool("modEnabled", !Settings.active());
+				client.player.sendMessage(Settings.t(Settings.active() ? "§aMod AN" : "§cMod AUS",
+						Settings.active() ? "§aMod ON" : "§cMod OFF"), true);
 			}
 			while (openKey.wasPressed()) {
 				if (client.currentScreen == null) client.setScreen(new MainMenuScreen(null));
@@ -53,6 +69,12 @@ public class InvseeSummaryClient implements ClientModInitializer {
 
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("invseesummary", "locks"),
 				(context, tickCounter) -> DropLock.drawHotbarLocks(context));
+
+		// Eigenes Fadenkreuz ersetzt das von Minecraft, solange es eingeschaltet ist
+		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (context, tickCounter) -> {
+			if (Settings.active() && Crosshair.on()) Crosshair.hud(context);
+			else original.render(context, tickCounter);
+		});
 
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			// Schloss-Symbole in allen Inventar-Fenstern (nicht im Kreativmenü)

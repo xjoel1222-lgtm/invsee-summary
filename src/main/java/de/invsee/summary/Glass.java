@@ -63,7 +63,7 @@ public final class Glass {
 	}
 
 	public static boolean square() {
-		return Settings.getBool("menuSquare", false);
+		return Settings.getBool("menuSquare", true);
 	}
 
 	/** Einzug einer Zeile, damit die Ecke rund wird. */
@@ -119,10 +119,18 @@ public final class Glass {
 			context.fillGradient(x, y + 10, x + width, y + height - 10, alpha(MENU, a), alpha(SIDEBAR, a));
 			if (width > 120 && height > 60) {
 				long time = Settings.getBool("menuAnimate", true) ? System.currentTimeMillis() : 1200;
+				MenuStyle.strength = Settings.getInt("motifStrength", 100);
 				MenuStyle.motif(context, style, x, y, width, height, ACCENT, time);
+				MenuStyle.strength = 100;
 			}
 		}
 		outline(context, x, y, width, height, 10, alpha(BORDER, 0xE0));
+		if (Settings.getBool("accentFrame", true)) {
+			// Farbige Leiste oben und weiches Leuchten rund ums Fenster
+			context.fillGradient(x + 1, y + 1, x + width - 1, y + 3, ACCENT_LIGHT, ACCENT);
+			outline(context, x - 1, y - 1, width + 2, height + 2, 11, alpha(ACCENT, 0x70));
+			outline(context, x - 2, y - 2, width + 4, height + 4, 12, alpha(ACCENT, 0x30));
+		}
 	}
 
 	/** Karte oder Button; glow 0..1 blendet beim Drüberfahren zur Hover-Farbe. */

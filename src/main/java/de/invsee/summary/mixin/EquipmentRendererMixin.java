@@ -2,6 +2,7 @@ package de.invsee.summary.mixin;
 
 import de.invsee.summary.Feature;
 import de.invsee.summary.GlowState;
+import de.invsee.summary.Settings;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
@@ -37,14 +38,33 @@ public class EquipmentRendererMixin {
 	@Unique
 	private static int invsee$glow = 0;
 
-	@Inject(method = RENDER, at = @At("HEAD"))
+	@Inject(method = RENDER, at = @At("HEAD"), cancellable = true)
 	private void invsee$start(EquipmentModel.LayerType layerType, RegistryKey<?> assetKey, Model<?> model,
 			Object state, ItemStack stack, MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
 			Identifier textureId, int outlineColor, int initialOrder, CallbackInfo ci) {
+		if (!Settings.active()) {
+			invsee$glow = 0;
+			invsee$red = false;
+			return;
+		}
+		// Eigene Rüstung ausblenden: wird nur bei dir nicht gezeichnet, getragen bleibt sie
+		if (state instanceof GlowState self && self.invsee$isSelf() && invsee$hidden(stack)) {
+			ci.cancel();
+			return;
+		}
 		invsee$glow = state instanceof GlowState glow ? glow.invsee$getGlow() : 0;
 		invsee$red = Feature.BLAST_RED.on() && stack.getEnchantments().getEnchantments().stream()
 				.anyMatch(entry -> entry.matchesKey(Enchantments.BLAST_PROTECTION))
 				&& (invsee$glow == 0 || stack.isIn(ItemTags.LEG_ARMOR) || stack.isIn(ItemTags.FOOT_ARMOR));
+	}
+
+	/** Elytra gehört zu keinem Rüstungs-Tag und bleibt deshalb sichtbar. */
+	@Unique
+	private static boolean invsee$hidden(ItemStack stack) {
+		return Settings.getBool("hideHelmet", false) && stack.isIn(ItemTags.HEAD_ARMOR)
+				|| Settings.getBool("hideChest", false) && stack.isIn(ItemTags.CHEST_ARMOR)
+				|| Settings.getBool("hideLegs", false) && stack.isIn(ItemTags.LEG_ARMOR)
+				|| Settings.getBool("hideBoots", false) && stack.isIn(ItemTags.FOOT_ARMOR);
 	}
 
 	@Inject(method = RENDER, at = @At("RETURN"))

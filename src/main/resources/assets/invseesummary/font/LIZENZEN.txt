@@ -3,3 +3,4 @@ Press Start 2P, Pacifico, Bangers, Comic Neue, Orbitron, Creepster, Lobster, VT3
 https://openfontlicense.org  https://www.apache.org/licenses/LICENSE-2.0
 Inter: SIL Open Font License 1.1
 Icons (textures/icons): Lucide, ISC License
+Titel: Poppins, Righteous, Russo One, Rajdhani (SIL OFL 1.1, über Fontsource)

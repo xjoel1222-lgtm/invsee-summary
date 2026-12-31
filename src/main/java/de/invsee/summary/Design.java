@@ -438,7 +438,7 @@ public enum Design {
 
 	/** Kästchen mit der gewählten Eckenform. */
 	private static void box(DrawContext context, int x, int y, int width, int height, int top, int bottom) {
-		fillShape(context, x, y, width, height, top, bottom, Settings.getBool("square", false) ? SQUARE : ROUND);
+		fillShape(context, x, y, width, height, top, bottom, Settings.getBool("square", true) ? SQUARE : ROUND);
 	}
 
 	/** Rechteck mit runden Ecken und Farbverlauf (für die Menüs). */

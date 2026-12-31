@@ -65,6 +65,11 @@ public final class Settings {
 		}
 	}
 
+	/** Hauptschalter: ist er aus, verändert die Mod nichts am Spiel (nur das Menü geht noch auf). */
+	public static boolean active() {
+		return getBool("modEnabled", true);
+	}
+
 	public static void reset() {
 		values().clear();
 		SETS.clear();

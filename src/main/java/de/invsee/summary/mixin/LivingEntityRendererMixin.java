@@ -2,6 +2,7 @@ package de.invsee.summary.mixin;
 
 import de.invsee.summary.EnemyGlow;
 import de.invsee.summary.GlowState;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.entity.LivingEntity;
@@ -21,6 +22,7 @@ public class LivingEntityRendererMixin {
 	private void invsee$state(LivingEntity entity, LivingEntityRenderState state, float tickDelta, CallbackInfo ci) {
 		int color = EnemyGlow.colorOf(entity);
 		((GlowState) state).invsee$setGlow(color);
+		((GlowState) state).invsee$setSelf(entity == MinecraftClient.getInstance().player);
 		if (color != 0) state.light = FULL_BRIGHT;
 	}
 

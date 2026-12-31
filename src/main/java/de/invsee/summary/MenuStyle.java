@@ -54,11 +54,15 @@ public final class MenuStyle {
 
 	// Zeichenfläche, damit nichts über den Rand ragt
 	private static int minX, minY, maxX, maxY;
+	/** Deckkraft des Motivs in Prozent. */
+	static int strength = 100;
 
 	private static void dot(DrawContext context, int x, int y, int w, int h, int color) {
 		int x1 = Math.max(x, minX), y1 = Math.max(y, minY);
 		int x2 = Math.min(x + w, maxX), y2 = Math.min(y + h, maxY);
-		if (x1 < x2 && y1 < y2) context.fill(x1, y1, x2, y2, color);
+		if (x1 >= x2 || y1 >= y2) return;
+		int a = Math.min(255, (color >>> 24) * strength / 100);
+		if (a > 0) context.fill(x1, y1, x2, y2, (a << 24) | (color & 0xFFFFFF));
 	}
 
 	private static int wave(double v, int size) {

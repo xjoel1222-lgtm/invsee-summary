@@ -41,12 +41,25 @@ public abstract class TileScreen extends Screen {
 		Glass.backdrop(context, width, height);
 	}
 
+	/** Vergrößerung des Menüs, 1 = normal. */
+	protected float uiScale() {
+		return 1;
+	}
+
+	private float scale = 1;
+
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+		// Während der Größen-Regler gezogen wird, bleibt die Größe stehen, sonst wackelt er
+		if (!"menuSize".equals(activeSlider)) scale = uiScale();
+		int rawX = mouseX, rawY = mouseY;
+		float middleX = width / 2f, middleY = height / 2f;
+		mouseX = Math.round(middleX + (mouseX - middleX) / scale);
+		mouseY = Math.round(middleY + (mouseY - middleY) / scale);
 		this.mouseX = mouseX;
 		this.mouseY = mouseY;
 		long now = System.currentTimeMillis();
-		step = Math.min(1f, (now - lastFrame) / 110f);
+		step = Math.min(1f, (now - lastFrame) / duration(110f));
 		lastFrame = now;
 		Glass.applyTheme();
 		areas.clear(); // wird beim Zeichnen neu gefüllt
@@ -54,6 +67,9 @@ public abstract class TileScreen extends Screen {
 		// Beim Öffnen gleitet das Menü von unten an seinen Platz
 		if (openedAt == 0) openedAt = now;
 		context.getMatrices().pushMatrix();
+		context.getMatrices().translate(middleX, middleY);
+		context.getMatrices().scale(scale, scale);
+		context.getMatrices().translate(-middleX, -middleY);
 		context.getMatrices().translate(0f, (1 - ease(openedAt)) * 10);
 		draw(context);
 		for (TextFieldWidget field : fields) field.setEditableColor(Glass.TEXT);
@@ -62,10 +78,13 @@ public abstract class TileScreen extends Screen {
 		int[] window = previewWindow();
 		if (window != null && (previewForced() || Preview.recent())) {
 			Design.preview = previewDesign();
-			Preview.show(context, window, width, height, mouseX, mouseY);
+			int[] shown = {Math.round(middleX + (window[0] - middleX) * scale),
+					Math.round(middleY + (window[1] - middleY) * scale),
+					Math.round(window[2] * scale), Math.round(window[3] * scale)};
+			Preview.show(context, shown, width, height, rawX, rawY);
 			Design.preview = null;
 		}
-		if (tooltip != null) context.drawTooltip(textRenderer, tooltip, mouseX, mouseY);
+		if (tooltip != null && Settings.getBool("tooltips", true)) context.drawTooltip(textRenderer, tooltip, rawX, rawY);
 	}
 
 	protected abstract void draw(DrawContext context);
@@ -74,10 +93,19 @@ public abstract class TileScreen extends Screen {
 		return Settings.getBool("menuAnimate", true);
 	}
 
+	/** Dauer je nach Einstellung "Tempo": langsam, normal, schnell. */
+	private static float duration(float normal) {
+		return switch (Settings.getInt("animSpeed", 1)) {
+			case 0 -> normal * 2f;
+			case 2 -> normal * 0.5f;
+			default -> normal;
+		};
+	}
+
 	/** Fortschritt von 0 bis 1 seit 'start', am Ende abgebremst; ohne Animationen sofort 1. */
 	protected static float ease(long start) {
 		if (!animations()) return 1;
-		float t = Math.min(1f, (System.currentTimeMillis() - start) / 180f);
+		float t = Math.min(1f, (System.currentTimeMillis() - start) / duration(180f));
 		return 1 - (1 - t) * (1 - t);
 	}
 
@@ -193,6 +221,15 @@ public abstract class TileScreen extends Screen {
 		area(x - 3, y - 2, w + 6, 14, () -> activeSlider = id);
 	}
 
+	/** Zeile mit Name, Regler und Zahl; speichert unter 'key' und gibt die nächste Zeilenhöhe zurück. */
+	protected int valueSlider(DrawContext context, int x, int y, int w, String label, String key, int min, int max,
+			int now) {
+		text(context, Settings.lit(label), x, y + 1, 52, Glass.TEXT);
+		slider(context, key, x + 56, y, w - 82, min, max, now, v -> Settings.setInt(key, v));
+		text(context, Settings.lit(Integer.toString(now)), x + w - 20, y + 1, 20, Glass.MUTED);
+		return y + 14;
+	}
+
 	/** Schmale Scrollleiste. */
 	protected void scrollbar(DrawContext context, int x, int y, int height, int thumbY, int thumbHeight,
 			boolean active) {
@@ -247,7 +284,16 @@ public abstract class TileScreen extends Screen {
 				}
 			}
 		}
-		return super.mouseClicked(click, doubled);
+		if (scale == 1) return super.mouseClicked(click, doubled);
+		// Vergrößert stimmen die Klick-Koordinaten nicht: Textfelder selbst treffen
+		for (TextFieldWidget field : fields) {
+			if (over(field.getX() - 6, field.getY() - 5, field.getWidth() + 12, 18)) {
+				setFocused(field);
+				return true;
+			}
+		}
+		setFocused(null);
+		return false;
 	}
 
 	@Override

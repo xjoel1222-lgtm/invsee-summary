@@ -37,7 +37,7 @@ public final class DropLock {
 	public static void drawLocks(DrawContext context, HandledScreen<?> screen, int guiX, int guiY) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		Set<String> locked = ids();
-		if (client.player == null || locked.isEmpty()) return;
+		if (!Settings.active() || client.player == null || locked.isEmpty()) return;
 		for (Slot slot : screen.getScreenHandler().slots) {
 			if (slot.inventory != client.player.getInventory() || !slot.hasStack()) continue;
 			if (!locked.contains(Registries.ITEM.getId(slot.getStack().getItem()).toString())) continue;
@@ -49,7 +49,7 @@ public final class DropLock {
 	public static void drawHotbarLocks(DrawContext context) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		Set<String> locked = ids();
-		if (client.player == null || locked.isEmpty()) return;
+		if (!Settings.active() || client.player == null || locked.isEmpty()) return;
 		int middle = context.getScaledWindowWidth() / 2;
 		int y = context.getScaledWindowHeight() - 19;
 		for (int i = 0; i < 9; i++) {

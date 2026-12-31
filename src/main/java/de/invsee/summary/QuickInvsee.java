@@ -16,7 +16,7 @@ public final class QuickInvsee {
 	private QuickInvsee() {}
 
 	public static void run(MinecraftClient client) {
-		if (!Feature.QUICK_INVSEE.on() || client.player == null || client.world == null) return;
+		if (!Settings.active() || !Feature.QUICK_INVSEE.on() || client.player == null || client.world == null) return;
 		long now = System.currentTimeMillis();
 		if (now - last < COOLDOWN_MILLIS) return;
 
@@ -26,6 +26,9 @@ public final class QuickInvsee {
 			return;
 		}
 		last = now;
+		if (Settings.getBool("quickMessage", true)) {
+			client.player.sendMessage(Settings.lit("InvSee: " + target.getNameForScoreboard()), true);
+		}
 		client.player.networkHandler.sendChatCommand("invsee " + target.getNameForScoreboard());
 	}
 
@@ -48,14 +51,35 @@ public final class QuickInvsee {
 		};
 	}
 
+	/** Den angeschauten Spieler in die Mate-Liste aufnehmen oder wieder entfernen. */
+	public static void markMate(MinecraftClient client) {
+		if (!Settings.active() || client.player == null || client.world == null) return;
+		PlayerEntity player = lookedAt(client, players(client, 0));
+		if (player == null) {
+			client.player.sendMessage(Settings.t("Schau einen Spieler an.", "Look at a player."), true);
+			return;
+		}
+		boolean added = !Settings.getSet("mates").contains(Teams.key(player));
+		Settings.toggleInSet("mates", Teams.key(player));
+		client.player.sendMessage(Settings.lit(player.getNameForScoreboard() + (added
+				? Settings.s(" ist jetzt dein Mate.", " is now your mate.")
+				: Settings.s(" ist kein Mate mehr.", " is no longer your mate."))), true);
+	}
+
 	/** Alle echten Spieler, die zu Team- und Reichweiten-Einstellung passen. */
 	private static List<PlayerEntity> candidates(MinecraftClient client) {
 		boolean everyone = Settings.getInt("quickTeam", 0) == 1;
 		int range = RANGES[Math.floorMod(Settings.getInt("quickRange", 0), RANGES.length)];
+		List<PlayerEntity> found = players(client, range);
+		if (!everyone) found.removeIf(player -> Teams.isMate(client, player));
+		return found;
+	}
+
+	/** Alle echten Spieler außer dir, höchstens 'range' Blöcke entfernt (0 = egal). */
+	private static List<PlayerEntity> players(MinecraftClient client, int range) {
 		List<PlayerEntity> found = new ArrayList<>();
 		for (PlayerEntity player : client.world.getPlayers()) {
-			if (player == client.player || !player.isAlive() || player.isSpectator()
-					|| (!everyone && client.player.isTeammate(player))) continue;
+			if (player == client.player || !player.isAlive() || player.isSpectator()) continue;
 			if (range > 0 && client.player.squaredDistanceTo(player) > range * range) continue;
 			// NPCs haben oft keinen gültigen Namen oder stehen nicht in der Spielerliste
 			if (!player.getNameForScoreboard().matches("[A-Za-z0-9_.]{1,20}")

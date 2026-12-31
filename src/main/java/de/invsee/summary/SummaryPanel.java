@@ -31,7 +31,7 @@ public final class SummaryPanel {
 
 	public static void render(DrawContext context, HandledScreen<?> screen) {
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.player == null || SummaryConfig.SELECTED.isEmpty() || !Feature.SHOW_PANEL.on()) return;
+		if (!Settings.active() || client.player == null || SummaryConfig.SELECTED.isEmpty() || !Feature.SHOW_PANEL.on()) return;
 
 		// Im eigenen Inventar (E): deine Items. In Kisten/invsee: nur die oberen Slots.
 		boolean own = screen instanceof InventoryScreen;

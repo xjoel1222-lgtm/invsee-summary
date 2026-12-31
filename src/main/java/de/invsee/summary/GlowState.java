@@ -5,4 +5,9 @@ public interface GlowState {
 	int invsee$getGlow();
 
 	void invsee$setGlow(int color);
+
+	/** true, wenn die Figur du selbst bist. */
+	boolean invsee$isSelf();
+
+	void invsee$setSelf(boolean self);
 }

@@ -64,7 +64,7 @@ public final class EnemyGlow {
 	/** Farbe für diese Figur, 0 = normal. */
 	public static int colorOf(LivingEntity entity) {
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.player == null || entity == client.player || !(entity instanceof PlayerEntity)
+		if (!Settings.active() || client.player == null || entity == client.player || !(entity instanceof PlayerEntity)
 				|| client.player.isTeammate(entity)) {
 			return 0;
 		}

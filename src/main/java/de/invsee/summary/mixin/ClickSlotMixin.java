@@ -1,6 +1,7 @@
 package de.invsee.summary.mixin;
 
 import de.invsee.summary.DropLock;
+import de.invsee.summary.Settings;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -24,6 +25,6 @@ public class ClickSlotMixin {
 			if (slot.inventory == player.getInventory()) stack = slot.getStack();
 		}
 		// Mit der Maus aus dem Fenster ziehen bleibt absichtlich erlaubt.
-		if (!stack.isEmpty() && DropLock.isLocked(stack.getItem())) ci.cancel();
+		if (Settings.active() && !stack.isEmpty() && DropLock.isLocked(stack.getItem())) ci.cancel();
 	}
 }

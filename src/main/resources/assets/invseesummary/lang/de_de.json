@@ -1,5 +1,7 @@
 {
   "key.invseesummary.open": "Item-Auswahl öffnen",
   "key.category.invseesummary.main": "Invsee Summary",
-  "key.invseesummary.quick": "Quick InvSee (nächster Gegner)"
+  "key.invseesummary.quick": "Quick InvSee (nächster Gegner)",
+  "key.invseesummary.mate": "Invsee: Mate markieren",
+  "key.invseesummary.toggle": "Invsee: Mod an/aus"
 }

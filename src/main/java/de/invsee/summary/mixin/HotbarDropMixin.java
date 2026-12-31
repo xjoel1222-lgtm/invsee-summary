@@ -1,6 +1,7 @@
 package de.invsee.summary.mixin;
 
 import de.invsee.summary.DropLock;
+import de.invsee.summary.Settings;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +16,7 @@ public class HotbarDropMixin {
 	private void invsee$lock(boolean entireStack, CallbackInfoReturnable<Boolean> cir) {
 		ClientPlayerEntity player = (ClientPlayerEntity) (Object) this;
 		ItemStack stack = player.getInventory().getSelectedStack();
-		if (!stack.isEmpty() && DropLock.isLocked(stack.getItem())) {
+		if (Settings.active() && !stack.isEmpty() && DropLock.isLocked(stack.getItem())) {
 			cir.setReturnValue(false);
 		}
 	}
