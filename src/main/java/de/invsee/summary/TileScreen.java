@@ -230,6 +230,25 @@ public abstract class TileScreen extends Screen {
 		return y + 14;
 	}
 
+	/**
+	 * Zeichnet Absätze mit "-" davor und Zeilenumbruch in eine Fläche, verschoben um 'scroll'.
+	 * Gibt die Höhe des ganzen Textes zurück.
+	 */
+	protected int paragraphs(DrawContext context, java.util.List<String> items, int x, int y, int w, int h, int scroll) {
+		context.enableScissor(x, y, x + w, y + h);
+		int row = y - scroll;
+		for (String item : items) {
+			context.drawText(textRenderer, Settings.lit("-"), x, row, Glass.ACCENT_LIGHT, false);
+			for (net.minecraft.text.OrderedText line : textRenderer.wrapLines(Settings.lit(item), w - 12)) {
+				context.drawText(textRenderer, line, x + 10, row, Glass.TEXT, false);
+				row += 11;
+			}
+			row += 6;
+		}
+		context.disableScissor();
+		return row + scroll - y - 6;
+	}
+
 	/** Schmale Scrollleiste. */
 	protected void scrollbar(DrawContext context, int x, int y, int height, int thumbY, int thumbHeight,
 			boolean active) {

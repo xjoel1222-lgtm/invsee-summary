@@ -8,21 +8,30 @@ import java.util.List;
 
 /** Fenster für ein neues Update: Neuigkeiten lesen und herunterladen. */
 public class UpdateScreen extends TileScreen {
+	private int scroll = 0;
+	private int max = 0;
+
 	public UpdateScreen(Screen parent) {
 		super(Settings.t("Update verfügbar", "Update available"), parent);
 	}
 
 	@Override
 	protected void draw(DrawContext context) {
+		// Jede Zeile der Release-Notizen ist ein Absatz; ein vorhandenes "-" wird nicht doppelt gezeichnet
 		List<String> lines = Arrays.stream(Updater.notes().split("\\R"))
-				.map(line -> line.replaceFirst("^\\s*[-*#]+\\s*", "").trim()).filter(line -> !line.isEmpty()).limit(10).toList();
-		int w = 300, h = 90 + lines.size() * 12;
-		int x = (width - w) / 2, y = Math.max(2, (height - h) / 2);
+				.map(line -> line.replaceFirst("^\\s*[-*#]+\\s*", "").trim()).filter(line -> !line.isEmpty()).toList();
+		int w = Math.min(420, width - 12), h = Math.min(260, height - 8);
+		int x = (width - w) / 2, y = (height - h) / 2;
 		window(context, x, y, w, h);
-		text(context, Settings.lit(Updater.current() + "  ->  " + Updater.version()), x + 12, y + 30, w - 24,
+		text(context, Settings.lit(Updater.current() + "  ->  " + Updater.version()), x + 14, y + 30, w - 28,
 				Glass.ACCENT_LIGHT);
-		for (int i = 0; i < lines.size(); i++) {
-			text(context, Settings.lit(lines.get(i)), x + 12, y + 46 + i * 12, w - 24, Glass.TEXT);
+		int room = h - 90;
+		int total = paragraphs(context, lines, x + 14, y + 46, w - 30, room, scroll);
+		max = Math.max(0, total - room);
+		scroll = Math.min(scroll, max);
+		if (max > 0) {
+			int thumb = Math.max(16, room * room / total);
+			scrollbar(context, x + w - 10, y + 46, room, y + 46 + (room - thumb) * scroll / max, thumb, false);
 		}
 
 		Updater.State state = Updater.state();
@@ -41,5 +50,11 @@ public class UpdateScreen extends TileScreen {
 		}
 		button(context, x + w - 88, y + h - 24, 80, 17,
 				Settings.lit(state == Updater.State.READY ? "OK" : Settings.s("Später", "Later")), false, this::close);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+		scroll = Math.max(0, Math.min(max, scroll - (int) (vertical * 16)));
+		return true;
 	}
 }
