@@ -65,7 +65,8 @@ public final class EnemyGlow {
 	public static int colorOf(LivingEntity entity) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		if (!Settings.active() || client.player == null || entity == client.player || !(entity instanceof PlayerEntity)
-				|| client.player.isTeammate(entity)) {
+				|| client.player.isTeammate(entity)
+				|| Settings.getSet("mates").contains(Teams.key((PlayerEntity) entity))) {
 			return 0;
 		}
 		if (Feature.GAPPLE_GOLD.on() && GAPPLE_TRACKED.contains(entity.getUuid())

@@ -81,6 +81,25 @@ public class CrosshairScreen extends TileScreen {
 						? Settings.s("Code geladen.", "Code loaded.")
 						: Settings.s("Kein gültiger Code kopiert.", "No valid code in clipboard."));
 
+		button(context, px, py + 180, pw, 16, Settings.lit(Settings.s("Farbwähler öffnen", "Open color picker")), false,
+				() -> client.setScreen(new ColorPickerScreen(this, Settings.getInt("chR", 255) << 16
+						| Settings.getInt("chG", 255) << 8 | Settings.getInt("chB", 255), color -> {
+							Settings.setInt("chR", color >> 16 & 0xFF);
+							Settings.setInt("chG", color >> 8 & 0xFF);
+							Settings.setInt("chB", color & 0xFF);
+						})));
+		String[] help = {Settings.s("Länge der Striche bzw. Radius.", "Length of the lines or radius."),
+				Settings.s("Lücke in der Mitte.", "Gap in the middle."), Settings.s("Dicke der Striche.", "Line thickness."),
+				Settings.s("Wie durchsichtig.", "How transparent."), Settings.s("Rot-Anteil.", "Red channel."),
+				Settings.s("Grün-Anteil.", "Green channel."), Settings.s("Blau-Anteil.", "Blue channel.")};
+		for (int i = 0; i < help.length; i++) {
+			if (over(cx, y + 49 + i * 14, cw, 12)) tooltip(Settings.lit(help[i]));
+		}
+		if (over(cx, y + 29, cw, 16)) tooltip(Settings.t("Klicken wechselt die Form.", "Click to change the shape."));
+		if (over(cx, share, cw, 16)) {
+			tooltip(Settings.t("Fadenkreuz als Text weitergeben oder übernehmen.", "Share or load a crosshair as text."));
+		}
+
 		int bottom = y + H - 24;
 		option(context, x + 8, bottom, 96, Settings.s("Aktiv", "Enabled"), "crosshair", false);
 		text(context, Settings.lit(status), x + 110, bottom + 4, W - 270, Glass.MUTED);
@@ -96,6 +115,15 @@ public class CrosshairScreen extends TileScreen {
 	private void option(DrawContext context, int x, int y, int w, String label, String key, boolean standard) {
 		boolean on = Settings.getBool(key, standard);
 		card(context, x, y, w, 16, false, () -> Settings.setBool(key, !on));
+		if (over(x, y, w, 16)) {
+			tooltip(switch (key) {
+				case "chDot" -> Settings.t("Zusätzlicher Punkt in der Mitte.", "Extra dot in the middle.");
+				case "chOutline" -> Settings.t("Dunkler Rand, gut auf hellem Grund.", "Dark outline for bright backgrounds.");
+				case "chTarget" -> Settings.t("Rot, wenn du einen Spieler anschaust.", "Red when you look at a player.");
+				case "chCooldown" -> Settings.t("Balken, bis der Angriff geladen ist.", "Bar until your attack is charged.");
+				default -> Settings.t("Eigenes Fadenkreuz im Spiel benutzen.", "Use your crosshair in game.");
+			});
+		}
 		text(context, Settings.lit(label), x + 5, y + 4, w - 34, Glass.SILVER);
 		Glass.toggle(context, x + w - 27, y + 2, animate(key, on));
 	}

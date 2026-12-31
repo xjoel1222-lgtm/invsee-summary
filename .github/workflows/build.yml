@@ -1,16 +1,28 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      MOD_VERSION: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - run: chmod +x ./gradlew && ./gradlew build
+      - run: chmod +x ./gradlew && ./gradlew build -Pversion="$MOD_VERSION"
       - uses: actions/upload-artifact@v7
         with:
           name: invsee-summary
           path: build/libs/
+      # Veröffentlicht die Jar als Release; dort schaut die Mod nach Updates
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jar=$(ls build/libs/*.jar | grep -v -- '-sources.jar' | head -n 1)
+          gh release create "v$MOD_VERSION" "$jar" --title "Version $MOD_VERSION" --notes-file NEUIGKEITEN.md --latest

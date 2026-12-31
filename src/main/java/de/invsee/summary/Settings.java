@@ -28,9 +28,9 @@ public final class Settings {
 	private static final Map<String, Integer> INTS = new HashMap<>();
 
 	/** Textfarben; 0 = Farbe des Designs. */
-	public static final int[] TEXT_COLORS = {0, 0xFFFFFFFF, 0xFF202020, 0xFFFFD040, 0xFF60E8FF, 0xFF80FF70, 0xFFFF6060, 0xFFFF80D0};
-	private static final String[] COLORS_DE = {"Design", "Weiß", "Schwarz", "Gold", "Türkis", "Grün", "Rot", "Pink"};
-	private static final String[] COLORS_EN = {"Design", "White", "Black", "Gold", "Aqua", "Green", "Red", "Pink"};
+	public static final int[] TEXT_COLORS = {0, 0xFFFFFFFF, 0xFF202020, 0xFFFFD040, 0xFF60E8FF, 0xFF80FF70, 0xFFFF6060, 0xFFFF80D0, 1};
+	private static final String[] COLORS_DE = {"Design", "Weiß", "Schwarz", "Gold", "Türkis", "Grün", "Rot", "Pink", "Eigene"};
+	private static final String[] COLORS_EN = {"Design", "White", "Black", "Gold", "Aqua", "Green", "Red", "Pink", "Custom"};
 
 	private Settings() {}
 
@@ -49,7 +49,7 @@ public final class Settings {
 	}
 
 	/** Nur diese Einstellungen verändern etwas im Inventar. */
-	private static final Set<String> VISIBLE = Set.of("textColor", "square", "animate", "opacity", "scale", "font",
+	private static final Set<String> VISIBLE = Set.of("textColor", "textRgb", "square", "animate", "opacity", "scale", "font",
 			"bold", "italic", "customTop", "customBottom", "customAccent", "lockedItems");
 
 	private static void touched(String key) {
@@ -161,7 +161,9 @@ public final class Settings {
 	}
 
 	public static int textColor() {
-		return TEXT_COLORS[Math.floorMod(getInt("textColor", 0), TEXT_COLORS.length)];
+		int i = Math.floorMod(getInt("textColor", 0), TEXT_COLORS.length);
+		// Der letzte Eintrag ist die selbst gewählte Farbe
+		return i == TEXT_COLORS.length - 1 ? 0xFF000000 | getInt("textRgb", 0xA070FF) : TEXT_COLORS[i];
 	}
 
 	/** Größe der Anzeige in Prozent (50 bis 200). */

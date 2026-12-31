@@ -1,0 +1,6 @@
+- Updates kommen jetzt direkt in der Mod
+- Farbwähler überall, wo du Farben einstellst
+- Trefferfarbe auch auf der Rüstung (an/aus)
+- Auto Sprint
+- Tutorial und Erklärungen beim Drüberfahren
+- Neue Menü-Designs

@@ -2,11 +2,14 @@ package de.invsee.summary.mixin;
 
 import de.invsee.summary.Feature;
 import de.invsee.summary.GlowState;
+import de.invsee.summary.HitColor;
+import de.invsee.summary.Palette;
 import de.invsee.summary.Settings;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ItemStack;
@@ -38,10 +41,15 @@ public class EquipmentRendererMixin {
 	@Unique
 	private static int invsee$glow = 0;
 
+	@Unique
+	private static boolean invsee$hurt = false;
+
 	@Inject(method = RENDER, at = @At("HEAD"), cancellable = true)
 	private void invsee$start(EquipmentModel.LayerType layerType, RegistryKey<?> assetKey, Model<?> model,
 			Object state, ItemStack stack, MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
 			Identifier textureId, int outlineColor, int initialOrder, CallbackInfo ci) {
+		invsee$hurt = Settings.active() && HitColor.on() && Settings.getBool("hitArmor", false)
+				&& state instanceof LivingEntityRenderState living && living.hurt;
 		if (!Settings.active()) {
 			invsee$glow = 0;
 			invsee$red = false;
@@ -73,13 +81,19 @@ public class EquipmentRendererMixin {
 			Identifier textureId, int outlineColor, int initialOrder, CallbackInfo ci) {
 		invsee$red = false;
 		invsee$glow = 0;
+		invsee$hurt = false;
 	}
 
 	@Inject(method = "getDyeColor", at = @At("RETURN"), cancellable = true)
 	private static void invsee$color(EquipmentModel.Layer layer, int dyeColor, CallbackInfoReturnable<Integer> cir) {
 		// 0 bedeutet "Ebene nicht zeichnen", das bleibt so
 		if (cir.getReturnValueI() == 0) return;
-		if (invsee$red) cir.setReturnValue(0xFFFF2020);
+		if (invsee$hurt) {
+			// Getroffen: die Rüstung bekommt kurz die Trefferfarbe
+			int color = HitColor.red() << 16 | HitColor.green() << 8 | HitColor.blue();
+			cir.setReturnValue(0xFF000000 | Palette.mix(cir.getReturnValueI() & 0xFFFFFF, color,
+					Math.min(1f, HitColor.strength() / 60f)));
+		} else if (invsee$red) cir.setReturnValue(0xFFFF2020);
 		else if (invsee$glow != 0) cir.setReturnValue(invsee$glow);
 	}
 }

@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 
 /** Trefferfarbe einstellen: Regler für Rot, Grün, Blau und Stärke mit Vorschau. */
 public class HitColorScreen extends TileScreen {
-	private static final int W = 320, H = 168;
+	private static final int W = 320, H = 206;
 	private static final int[] PRESETS = {0xFF0000, 0x40FF40, 0x30F0FF, 0xFFE030, 0xFF50D0, 0xA050FF, 0xFFFFFF, 0x000000};
 
 	public HitColorScreen(Screen parent) {
@@ -49,6 +49,28 @@ public class HitColorScreen extends TileScreen {
 				Settings.setInt("hitG", color >> 8 & 0xFF);
 				Settings.setInt("hitB", color & 0xFF);
 			});
+		}
+
+		for (int i = 0; i < 4; i++) {
+			if (over(cx, y + 31 + i * 14, cw, 12)) {
+				tooltip(i < 3 ? Settings.t("Farbanteil der Trefferfarbe.", "Color channel of the hit color.")
+						: Settings.t("Wie kräftig die Farbe über der Figur liegt.", "How strongly the color covers the figure."));
+			}
+		}
+		if (over(cx, row, cw, 11)) tooltip(Settings.t("Fertige Farbe übernehmen.", "Use a preset color."));
+		button(context, cx, row + 17, cw, 16, Settings.lit(Settings.s("Farbwähler öffnen", "Open color picker")), false,
+				() -> client.setScreen(new ColorPickerScreen(this, HitColor.red() << 16 | HitColor.green() << 8 | HitColor.blue(),
+						color -> {
+							Settings.setInt("hitR", color >> 16 & 0xFF);
+							Settings.setInt("hitG", color >> 8 & 0xFF);
+							Settings.setInt("hitB", color & 0xFF);
+						})));
+		boolean armor = Settings.getBool("hitArmor", false);
+		card(context, cx, row + 37, cw, 16, false, () -> Settings.setBool("hitArmor", !armor));
+		text(context, Settings.lit(Settings.s("Rüstung mit einfärben", "Tint armor too")), cx + 5, row + 41, cw - 40, Glass.SILVER);
+		Glass.toggle(context, cx + cw - 27, row + 39, animate("hitArmor", armor));
+		if (over(cx, row + 37, cw, 16)) {
+			tooltip(Settings.t("An: auch die Rüstung blinkt beim Treffer.", "On: armor flashes too when hit."));
 		}
 
 		boolean on = HitColor.on();

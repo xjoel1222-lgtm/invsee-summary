@@ -39,6 +39,11 @@ public class DesignerScreen extends TileScreen {
 			centered(context, Settings.lit(heads[column]), left + COLUMN / 2, y + 33, COLUMN - 8, Glass.TEXT);
 			String key = KEYS[column];
 			int fallback = DEFAULTS[column];
+			context.fill(left + COLUMN - 17, y + 31, left + COLUMN - 5, y + 41, 0xFF000000 | Settings.getInt(key, fallback));
+			Glass.outline(context, left + COLUMN - 17, y + 31, 12, 10, 0, Glass.TEXT);
+			area(left, y + 28, COLUMN, 15, () -> client.setScreen(new ColorPickerScreen(this,
+					Settings.getInt(key, fallback), color -> Settings.setInt(key, color))));
+			if (over(left, y + 28, COLUMN, 15)) tooltip(Settings.t("Klicken: Farbwähler.", "Click: color picker."));
 			for (int channel = 0; channel < 3; channel++) {
 				int shift = 16 - channel * 8;
 				int value = (Settings.getInt(key, fallback) >> shift) & 0xFF;

@@ -35,6 +35,8 @@ public class InvseeSummaryClient implements ClientModInitializer {
 		toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.invseesummary.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
+		Updater.check();
+
 		// Items erst laden, wenn alle Mods ihre Items registriert haben
 		boolean[] loaded = {false};
 		// Erst im nächsten Tick öffnen, sonst landet der Buchstabe in der Suchleiste
@@ -46,6 +48,7 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			}
 			EnemyGlow.tick(client);
 			HitColor.tick(client);
+			AutoSprint.tick(client);
 			if (pending[0] != null) {
 				if (client.currentScreen == pending[0]) client.setScreen(new MainMenuScreen(pending[0]));
 				pending[0] = null;
