@@ -77,7 +77,6 @@ public class MainMenuScreen extends TileScreen {
 	private int barX, barTop, barHeight, barThumb, barGrab;
 	private boolean barDragging;
 	private static int styleFilter = 0;
-	private static boolean updateShown = false;
 	/** Design unter der Maus, für den Rechtsklick (Favorit). */
 	private Design hoveredStyle;
 
@@ -255,8 +254,8 @@ public class MainMenuScreen extends TileScreen {
 									Math.floorMod(Settings.getInt("quickRange", 0), QuickInvsee.RANGES.length), 0,
 									i -> Settings.setInt("quickRange", i)),
 							key("quickkey", Settings.s("Quick InvSee Taste", "Quick InvSee key"),
-									Settings.t("Taste, die das InvSee öffnet.",
-											"Key that opens InvSee."),
+									Settings.t("Öffnet das InvSee. Im offenen InvSee erneut drücken: nächster Spieler.",
+											"Opens InvSee. Press again inside it for the next player."),
 									InvseeSummaryClient.quickKey),
 							flag("quickMessage", Settings.s("Name anzeigen", "Show name"),
 									Settings.t("Zeigt, wessen InvSee geöffnet wird.", "Shows whose InvSee opens."))),
@@ -521,10 +520,6 @@ public class MainMenuScreen extends TileScreen {
 		super.tick();
 		if (!Settings.getBool("tutorialDone", false)) client.setScreen(new TutorialScreen(this));
 		else if (!News.seen()) client.setScreen(new NewsScreen(this));
-		else if (Updater.state() == Updater.State.AVAILABLE && !updateShown) {
-			updateShown = true; // nur einmal pro Spielstart von allein zeigen
-			client.setScreen(new UpdateScreen(this));
-		}
 	}
 
 	/** Alles rechts neben der Seitenleiste. */

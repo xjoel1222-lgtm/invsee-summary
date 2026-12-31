@@ -1,12 +1,16 @@
 package de.invsee.summary;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /** Öffnet per Taste mit /invsee das Inventar eines Spielers. */
 public final class QuickInvsee {
@@ -15,17 +19,56 @@ public final class QuickInvsee {
 
 	private QuickInvsee() {}
 
-	public static void run(MinecraftClient client) {
-		if (!Settings.active() || !Feature.QUICK_INVSEE.on() || client.player == null || client.world == null) return;
-		long now = System.currentTimeMillis();
-		if (now - last < COOLDOWN_MILLIS) return;
+	private static final long OPEN_WAIT_MILLIS = 3000; // so lange darf der Server zum Öffnen brauchen
+	private static final Set<UUID> SEEN = new HashSet<>(); // beim Durchschalten schon gezeigt
+	private static long waiting = 0;
+	private static Screen window = null;
 
-		PlayerEntity target = target(client);
+	/** Taste im Spiel: Spieler nach dem eingestellten Modus öffnen. */
+	public static void run(MinecraftClient client) {
+		if (!ready(client)) return;
+		SEEN.clear();
+		open(client, target(client));
+	}
+
+	/** Taste im offenen InvSee: der nächste Spieler, der noch nicht dran war. */
+	public static void next(MinecraftClient client) {
+		if (!ready(client)) return;
+		List<PlayerEntity> players = candidates(client);
+		if (players.stream().allMatch(p -> SEEN.contains(p.getUuid()))) SEEN.clear(); // von vorne
+		players.removeIf(p -> SEEN.contains(p.getUuid()));
+		open(client, Settings.getInt("quickMode", 0) == 3 ? weakest(players) : nearest(client, players));
+	}
+
+	/** Merkt sich das Fenster, das nach unserem Befehl aufgeht. */
+	public static void claim(Screen screen) {
+		if (System.currentTimeMillis() - waiting > OPEN_WAIT_MILLIS) return;
+		window = screen;
+		waiting = 0;
+	}
+
+	/** Wurde dieses Fenster per Quick InvSee geöffnet? */
+	public static boolean opened(Screen screen) {
+		return screen == window;
+	}
+
+	private static boolean ready(MinecraftClient client) {
+		return Settings.active() && Feature.QUICK_INVSEE.on() && client.player != null && client.world != null
+				&& System.currentTimeMillis() - last >= COOLDOWN_MILLIS;
+	}
+
+	private static void open(MinecraftClient client, PlayerEntity target) {
 		if (target == null) {
-			client.player.sendMessage(Settings.t("Kein passender Spieler.", "No matching player."), true);
+			// Sagen, woran es liegt: niemand da, oder alle gelten als Mates
+			boolean onlyMates = Settings.getInt("quickTeam", 0) != 1 && candidates(client).isEmpty()
+					&& !players(client, range()).isEmpty();
+			client.player.sendMessage(onlyMates
+					? Settings.t("Alle Spieler in Reichweite gelten als Mates.", "All players in range count as mates.")
+					: Settings.t("Kein passender Spieler.", "No matching player."), true);
 			return;
 		}
-		last = now;
+		last = waiting = System.currentTimeMillis();
+		SEEN.add(target.getUuid());
 		if (Settings.getBool("quickMessage", true)) {
 			client.player.sendMessage(Settings.lit("InvSee: " + target.getNameForScoreboard()), true);
 		}
@@ -45,8 +88,7 @@ public final class QuickInvsee {
 				PlayerEntity seen = lookedAt(client, players);
 				yield seen != null ? seen : nearest(client, players);
 			}
-			case 3 -> players.stream()
-					.min(Comparator.comparingDouble(p -> p.getHealth() + p.getAbsorptionAmount())).orElse(null);
+			case 3 -> weakest(players);
 			default -> nearest(client, players);
 		};
 	}
@@ -66,11 +108,19 @@ public final class QuickInvsee {
 				: Settings.s(" ist kein Mate mehr.", " is no longer your mate."))), true);
 	}
 
+	private static int range() {
+		return RANGES[Math.floorMod(Settings.getInt("quickRange", 0), RANGES.length)];
+	}
+
+	private static PlayerEntity weakest(List<PlayerEntity> players) {
+		return players.stream()
+				.min(Comparator.comparingDouble(p -> p.getHealth() + p.getAbsorptionAmount())).orElse(null);
+	}
+
 	/** Alle echten Spieler, die zu Team- und Reichweiten-Einstellung passen. */
 	private static List<PlayerEntity> candidates(MinecraftClient client) {
 		boolean everyone = Settings.getInt("quickTeam", 0) == 1;
-		int range = RANGES[Math.floorMod(Settings.getInt("quickRange", 0), RANGES.length)];
-		List<PlayerEntity> found = players(client, range);
+		List<PlayerEntity> found = players(client, range());
 		if (!everyone) found.removeIf(player -> Teams.isMate(client, player));
 		return found;
 	}
@@ -97,6 +147,13 @@ public final class QuickInvsee {
 	private static PlayerEntity lookedAt(MinecraftClient client, List<PlayerEntity> players) {
 		Vec3d eye = client.player.getEyePos();
 		Vec3d look = client.player.getRotationVec(1.0f);
+		Vec3d end = eye.add(look.multiply(256));
+		// Zuerst: Fadenkreuz liegt wirklich auf einer Figur (wichtig im Nahkampf), die vorderste zählt
+		PlayerEntity hit = nearest(client, players.stream()
+				.filter(p -> p.getBoundingBox().expand(0.3).raycast(eye, end).isPresent() && client.player.canSee(p))
+				.toList());
+		if (hit != null) return hit;
+		// Sonst: knapp daneben auf Entfernung
 		PlayerEntity best = null;
 		double bestDot = LOOK_ANGLE;
 		for (PlayerEntity player : players) {

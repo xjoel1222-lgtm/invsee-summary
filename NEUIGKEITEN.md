@@ -1,15 +1,9 @@
-- Updates direkt in der Mod: Sobald es eine neue Version gibt, siehst du sie im Menü. Mit einem Klick lädst du sie herunter, und nach einem Neustart ist sie aktiv.
+- Kein ungewolltes Öffnen mehr: Wenn du im Rezeptbuch etwas suchst und die Menü-Taste tippst, bleibt das Mod-Menü zu. Auch das Update-Fenster erscheint nicht mehr von selbst, stattdessen siehst du den gelben Update-Knopf.
 
-- Größeres Neuigkeiten-Fenster: Hier steht jetzt genauer, was jede neue Funktion macht. Mit dem Mausrad kannst du scrollen.
+- Quick InvSee durchschalten: Drückst du die Taste im geöffneten InvSee noch einmal, siehst du den nächsten Spieler.
 
-- Farbwähler: Überall, wo du Farben einstellst, kannst du sie im Farbfeld anklicken oder als RGB- oder HEX-Wert eingeben.
+- Bessere Blick-Erkennung: Spieler, die direkt vor dir stehen, werden jetzt zuverlässiger erkannt.
 
-- Trefferfarbe: Du kannst jetzt wählen, ob auch die Rüstung in deiner Farbe aufblinkt, wenn jemand getroffen wird.
+- Klare Meldung: Gelten alle Spieler in Reichweite als Mates, sagt dir die Mod das jetzt.
 
-- Auto Sprint: Wenn du ihn unter Player einschaltest, sprintest du automatisch, sobald du vorwärts läufst.
-
-- Tutorial: Es erklärt dir die wichtigsten Bereiche der Mod, und du kannst es jederzeit über den ?-Knopf öffnen.
-
-- Erklärungen: Fährst du mit der Maus über eine Option, siehst du, was sie bewirkt.
-
-- Menü-Designs: Es gibt neue Designs, dafür wurden einige alte entfernt.
+- Mates leuchten nicht mehr: Die Turtle- und Gapple-Färbung erkennt Mates jetzt genauso wie Quick InvSee, also auch an Namens- und Rüstungsfarbe.

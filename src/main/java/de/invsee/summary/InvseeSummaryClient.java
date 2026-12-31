@@ -1,6 +1,8 @@
 package de.invsee.summary;
 
 import de.invsee.summary.mixin.HandledScreenAccessor;
+import de.invsee.summary.mixin.RecipeBookScreenAccessor;
+import de.invsee.summary.mixin.RecipeBookWidgetAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -12,6 +14,7 @@ import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.screen.ingame.RecipeBookScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
@@ -91,13 +94,26 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			if (!(screen instanceof GenericContainerScreen || screen instanceof InventoryScreen)) return;
 			HandledScreen<?> container = (HandledScreen<?>) screen;
 			SummaryPanel.openedAt = System.currentTimeMillis();
+			if (container instanceof GenericContainerScreen) QuickInvsee.claim(container);
 
 			ScreenKeyboardEvents.afterKeyPress(screen).register((s, input) -> {
-				if (openKey.matchesKey(input)) pending[0] = container;
+				if (openKey.matchesKey(input) && !typing(container)) pending[0] = container;
+				// Im per Taste geöffneten InvSee: nochmal drücken = nächster Spieler
+				if (quickKey.matchesKey(input) && QuickInvsee.opened(container)) QuickInvsee.next(client);
 			});
 
 			ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, delta) ->
 					SummaryPanel.render(context, container));
 		});
+	}
+
+	/** Wird gerade in der Rezeptbuch-Suche geschrieben? Dann ist die Taste nur ein Buchstabe. */
+	private static boolean typing(HandledScreen<?> screen) {
+		if (!(screen instanceof RecipeBookScreen<?>)) return false;
+		var book = ((RecipeBookScreenAccessor) screen).invsee$getRecipeBook();
+		RecipeBookWidgetAccessor widget = (RecipeBookWidgetAccessor) book;
+		if (!widget.invsee$isOpen()) return false;
+		var field = widget.invsee$getSearchField();
+		return field != null && field.isFocused();
 	}
 }

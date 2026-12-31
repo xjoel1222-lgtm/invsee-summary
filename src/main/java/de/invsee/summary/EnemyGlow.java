@@ -26,13 +26,13 @@ public final class EnemyGlow {
 
 	private static final Map<UUID, Integer> EATING = new HashMap<>();
 	private static final Set<UUID> GAPPLE_TRACKED = new HashSet<>();
-	private static long time = 0;
+	private static final Map<UUID, Boolean> MATES = new HashMap<>(); // nur für einen Tick gemerkt
 
 	private EnemyGlow() {}
 
 	/** Jeden Tick: beobachten, wer gerade einen verzauberten Apfel fertig isst. */
 	public static void tick(MinecraftClient client) {
-		time++;
+		MATES.clear();
 		if (client.world == null || client.player == null) {
 			EATING.clear();
 			GAPPLE_TRACKED.clear();
@@ -65,8 +65,7 @@ public final class EnemyGlow {
 	public static int colorOf(LivingEntity entity) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		if (!Settings.active() || client.player == null || entity == client.player || !(entity instanceof PlayerEntity)
-				|| client.player.isTeammate(entity)
-				|| Settings.getSet("mates").contains(Teams.key((PlayerEntity) entity))) {
+				|| MATES.computeIfAbsent(entity.getUuid(), id -> Teams.isMate(client, (PlayerEntity) entity))) {
 			return 0;
 		}
 		if (Feature.GAPPLE_GOLD.on() && GAPPLE_TRACKED.contains(entity.getUuid())
