@@ -1,13 +1,11 @@
 package de.invsee.summary;
 
-import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.text.Text;
 
-/** Vorspann beim ersten Öffnen nach dem Spielstart: Funkenwirbel, Lichtblitz, Schriftzug. */
+/** Vorspann beim ersten Öffnen nach dem Spielstart: Funkenwirbel, Lichtblitz, Explosion; danach geht das Menü auf. */
 public final class Intro {
-	private static final long LENGTH = 2600;
-	private static final long FLASH = 800; // hier treffen sich die Funken
+	private static final long LENGTH = 2500;
+	private static final long FLASH = 900; // hier treffen sich die Funken
 
 	private static boolean played = false;
 	private static long start = 0;
@@ -42,7 +40,8 @@ public final class Intro {
 		return Math.max(0f, Math.min(1f, value));
 	}
 
-	public static void draw(DrawContext context, TextRenderer renderer, int width, int height) {
+	/** window = {x, y, Breite, Höhe} des Menüs, dessen Rahmen am Ende gezeichnet wird. */
+	public static void draw(DrawContext context, int width, int height, int[] window) {
 		long time = System.currentTimeMillis() - start;
 		float out = 1 - clamp((time - (LENGTH - 400)) / 400f); // am Ende ausblenden
 		int cx = width / 2, cy = height / 2;
@@ -52,6 +51,23 @@ public final class Intro {
 		// Funken wirbeln von außen in die Mitte
 		if (time < FLASH) {
 			float t = time / (float) FLASH;
+			// Ein pulsierender Kern lädt sich auf
+			int core = (int) (t * t * 14 + Math.sin(time / 45.0) * 2 * t);
+			for (int r = core; r > 0; r -= 3) {
+				context.fill(cx - r, cy - r / 2, cx + r, cy + r / 2, color(accent, 45 * t));
+				context.fill(cx - r / 2, cy - r, cx + r / 2, cy + r, color(accent, 45 * t));
+			}
+			// Streifen schießen auf die Mitte zu
+			for (int i = 0; i < 18; i++) {
+				float at = (t * 2.2f + i * 0.137f) % 1;
+				double angle = i * 2.39996;
+				for (int k = 0; k < 10; k++) {
+					double radius = width * 0.6 * (1 - at) + k * 4;
+					int px = cx + (int) (Math.cos(angle) * radius);
+					int py = cy + (int) (Math.sin(angle) * radius);
+					context.fill(px, py, px + 1, py + 1, color(0xFFFFFF, 150 * t * at * (1 - k / 10f)));
+				}
+			}
 			double reach = Math.max(width, height) * 0.6;
 			for (int i = 0; i < 140; i++) {
 				for (int tail = 0; tail < 4; tail++) {
@@ -68,7 +84,26 @@ public final class Intro {
 		}
 
 		float since = time - FLASH;
-		// Drehende Lichtstrahlen hinter dem Schriftzug
+		// Beim Einschlag wackelt das ganze Bild
+		float shake = 5 * (1 - clamp(since / 350f));
+		context.getMatrices().pushMatrix();
+		context.getMatrices().translate((float) Math.sin(since / 17.0) * shake, (float) Math.cos(since / 23.0) * shake);
+		// Blitze zucken aus der Mitte
+		if (since < 420 && (int) (since / 70) % 2 == 0) {
+			for (int bolt = 0; bolt < 7; bolt++) {
+				double angle = bolt * Math.PI * 2 / 7 + (int) (since / 140) * 0.7;
+				int lastX = cx, lastY = cy;
+				for (int step = 1; step <= 7; step++) {
+					double bend = angle + Math.sin(step * 7.3 + bolt * 3 + (int) (since / 70)) * 0.35;
+					int nx = cx + (int) (Math.cos(bend) * step * width * 0.05);
+					int ny = cy + (int) (Math.sin(bend) * step * width * 0.035);
+					line(context, lastX, lastY, nx, ny, color(0xFFFFFF, 230 * (1 - since / 420f)));
+					lastX = nx;
+					lastY = ny;
+				}
+			}
+		}
+		// Drehende Lichtstrahlen aus der Mitte
 		float rays = clamp(since / 300f) * out;
 		for (int ray = 0; ray < 12; ray++) {
 			double angle = ray * Math.PI / 6 + since / 1400.0;
@@ -101,47 +136,35 @@ public final class Intro {
 				context.fill(px, py, px + 2, py + 2, color(i % 3 == 0 ? 0xFFFFFF : accent, 255 * (1 - burst)));
 			}
 		}
+		// Zum Schluss zeichnen zwei Lichtpunkte den Rahmen des Menüs
+		float frame = clamp((since - 650) / 750f);
+		if (frame > 0) {
+			float eased = 1 - (1 - frame) * (1 - frame);
+			int x = window[0], y = window[1], w = window[2], h = window[3];
+			int length = (int) (eased * (w + h));
+			for (int i = 0; i < length; i += 2) {
+				float glow = 90 + 165 * clamp(1 - (length - i) / 90f);
+				// von oben links nach rechts und runter, und von unten rechts zurück
+				if (i < w) {
+					context.fill(x + i, y, x + i + 2, y + 2, color(accent, glow));
+					context.fill(x + w - i - 2, y + h - 2, x + w - i, y + h, color(accent, glow));
+				} else {
+					context.fill(x + w - 2, y + i - w, x + w, y + i - w + 2, color(accent, glow));
+					context.fill(x, y + h - (i - w) - 2, x + 2, y + h - (i - w), color(accent, glow));
+				}
+			}
+			context.fill(x, y, x + w, y + h, color(accent, 45 * clamp((frame - 0.7f) / 0.3f)));
+		}
+		context.getMatrices().popMatrix();
 		// Kurzer heller Blitz
 		if (since < 220) context.fill(0, 0, width, height, color(0xFFFFFF, 150 * (1 - since / 220f)));
-
-		title(context, renderer, cx, cy, width, since, out);
-
-		// Strich wächst aus der Mitte, darunter die Version
-		int half = (int) (clamp((since - 500) / 400f) * Math.min(120, width / 2 - 10));
-		if (half > 0) context.fill(cx - half, cy + 18, cx + half, cy + 19, color(accent, 255 * out));
-		float fade = 255 * clamp((since - 700) / 400f) * out;
-		if (fade >= 8) {
-			Text version = Settings.lit("Version " + Updater.current());
-			context.drawText(renderer, version, cx - renderer.getWidth(version) / 2, cy + 26, color(0xFFFFFF, fade), true);
-			Text hint = Settings.lit(Settings.s("Klicken zum Überspringen", "Click to skip"));
-			context.drawText(renderer, hint, cx - renderer.getWidth(hint) / 2, height - 20, color(0xFFFFFF, fade * 0.5f), false);
-		}
 	}
 
-	/** Die Buchstaben fallen nacheinander von oben herein und federn nach. */
-	private static void title(DrawContext context, TextRenderer renderer, int cx, int cy, int width, float since,
-			float out) {
-		String name = TitleStyle.NAME;
-		int total = 0;
-		for (int i = 0; i < name.length(); i++) total += renderer.getWidth(TitleStyle.letter(i));
-		float scale = Math.min(3f, (width - 20) / (float) Math.max(1, total));
-		float zoom = scale * (1 + (1 - out) * 0.6f);
-		float cursor = -total / 2f;
-		for (int i = 0; i < name.length(); i++) {
-			Text letter = TitleStyle.letter(i);
-			float t = clamp((since - i * 45) / 420f) - 1;
-			float drop = 1 + 2.70158f * t * t * t + 1.70158f * t * t; // leicht über das Ziel hinaus
-			float alpha = 255 * clamp((since - i * 45) / 200f) * out;
-			if (alpha >= 8) {
-				float wave = (float) (0.5 + 0.5 * Math.sin(since / 180.0 - i * 0.55));
-				int rgb = Palette.mix(Glass.ACCENT & 0xFFFFFF, 0xFFFFFF, 0.1f + 0.8f * wave);
-				context.getMatrices().pushMatrix();
-				context.getMatrices().translate(cx + cursor * zoom, cy - 4 * zoom - (1 - drop) * 60);
-				context.getMatrices().scale(zoom, zoom);
-				context.drawText(renderer, letter, 0, 0, color(rgb, alpha), true);
-				context.getMatrices().popMatrix();
-			}
-			cursor += renderer.getWidth(letter);
+	private static void line(DrawContext context, int x1, int y1, int x2, int y2, int color) {
+		int steps = Math.max(1, Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) / 2);
+		for (int i = 0; i <= steps; i++) {
+			int px = x1 + (x2 - x1) * i / steps, py = y1 + (y2 - y1) * i / steps;
+			context.fill(px, py, px + 2, py + 2, color);
 		}
 	}
 }

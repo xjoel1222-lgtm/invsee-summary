@@ -4,6 +4,7 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -63,6 +64,8 @@ public class MainMenuScreen extends TileScreen {
 	private static int tab = 0;
 	private int scroll = 0;
 	private int contentHeight, viewHeight;
+	private String unfolding; // welche Liste gerade aufklappt
+	private long unfoldSince;
 	private float shownScroll = 0; // läuft weich zur eigentlichen Scroll-Position
 	private int winX, winY, winW, winH, box;
 	private String query = "";
@@ -98,7 +101,10 @@ public class MainMenuScreen extends TileScreen {
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
 		if (Intro.running()) {
 			Glass.applyTheme();
-			Intro.draw(context, textRenderer, width, height);
+			// Der Rahmen muss zur eingestellten Menü-Größe passen
+			float size = uiScale();
+			Intro.draw(context, width, height, new int[]{Math.round(width / 2f + (winX - width / 2f) * size),
+					Math.round(height / 2f + (winY - height / 2f) * size), Math.round(winW * size), Math.round(winH * size)});
 			return;
 		}
 		super.render(context, mouseX, mouseY, delta);
@@ -611,7 +617,10 @@ public class MainMenuScreen extends TileScreen {
 				Glass.fill(context, pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT, 6,
 						Glass.alpha(Glass.HOVER, Math.round(glow * 0xD0)));
 			}
-			Glass.icon(context, pos[0] + 7, pos[1] + 4, ButtonLayout.icon(i), active ? Glass.ON_SELECT : Glass.ACCENT_LIGHT);
+			// Unter der Maus und beim gewählten Reiter wippt das Symbol
+			int hop = active ? (int) Math.round(Math.sin(System.currentTimeMillis() / 300.0))
+					: -Math.round(glow * 2);
+			Glass.icon(context, pos[0] + 7, pos[1] + 4 + (animations() ? hop : 0), ButtonLayout.icon(i), active ? Glass.ON_SELECT : Glass.ACCENT_LIGHT);
 			// Beim Drüberfahren rückt die Beschriftung etwas nach rechts
 			text(context, Settings.lit(ButtonLayout.label(i)), pos[0] + 22 + Math.round(active ? 0 : glow * 2), pos[1] + 5, ButtonLayout.WIDTH - 26,
 					active ? Glass.ON_SELECT : Glass.TEXT);
@@ -708,6 +717,7 @@ public class MainMenuScreen extends TileScreen {
 		Glass.window(context, winX, winY, winW, winH);
 		MenuFx.window(context, winX, winY, winW, winH);
 		dropdown = null;
+		if (openDropdown == null) unfolding = null;
 		int left = winX + ButtonLayout.WIDTH + 16;
 		int right = winX + winW - 9;
 		context.fill(left - 8, winY + 34, left - 7, winY + winH - 6, Glass.LINE);
@@ -1014,6 +1024,7 @@ public class MainMenuScreen extends TileScreen {
 		Text help = entry.help() != null ? entry.help() : helpFor(entry.id());
 		if (over && help != null) tooltip(help);
 		float glow = animate("row" + entry.id(), over);
+		hoverShine(context, "row" + entry.id(), x + 2, y, w - 4, h, over);
 		if (glow > 0) {
 			Glass.fill(context, x + 2, y, w - 4, h, 4, Glass.alpha(Glass.HOVER, Math.round(glow * 0x90)));
 			int bar = Math.round((h - 8) * glow);
@@ -1155,11 +1166,17 @@ public class MainMenuScreen extends TileScreen {
 		// Klick daneben schließt die Liste
 		area(0, 0, width, height, () -> openDropdown = null);
 		int count = dropdown.options().size();
-		int h = count * 13 + 4;
+		if (!openDropdown.equals(unfolding)) {
+			unfolding = openDropdown;
+			unfoldSince = System.currentTimeMillis();
+		}
+		// Die Liste klappt nach unten auf
+		int h = Math.max(4, Math.round((count * 13 + 4) * ease(unfoldSince)));
 		int y = Math.max(2, Math.min(dropdownY, height - h - 2));
 		Glass.fill(context, dropdownX, y, box, h, 6, Glass.alpha(Glass.MENU, 0xFA));
 		Glass.outline(context, dropdownX, y, box, h, 6, Glass.BORDER);
 		IntConsumer choose = dropdown.choose();
+		context.enableScissor(dropdownX, y, dropdownX + box, y + h);
 		for (int i = 0; i < count; i++) {
 			int index = i;
 			int rowY = y + 2 + i * 13;
@@ -1173,6 +1190,7 @@ public class MainMenuScreen extends TileScreen {
 				openDropdown = null;
 			});
 		}
+		context.disableScissor();
 	}
 
 	@Override
@@ -1186,6 +1204,13 @@ public class MainMenuScreen extends TileScreen {
 	public boolean keyPressed(KeyInput input) {
 		if (Intro.running() && !input.isEscape()) {
 			Intro.skip();
+			return true;
+		}
+		// Die Menü-Taste schließt das Menü auch wieder (außer beim Tippen in der Suche)
+		if (waitingForKey == null && InvseeSummaryClient.openKey.matchesKey(input)
+				&& !(getFocused() instanceof TextFieldWidget)
+				&& shownAt > 0 && System.currentTimeMillis() - shownAt > 500) {
+			close();
 			return true;
 		}
 		if (waitingForKey == null) return super.keyPressed(input);

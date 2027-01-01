@@ -100,6 +100,7 @@ public final class SummaryPanel {
 		MinecraftClient client = MinecraftClient.getInstance();
 		// In Kisten und im Inventar gibt es schon die Kästchen daneben
 		if (place <= 0 || !Settings.active() || client.player == null || client.currentScreen instanceof HandledScreen<?>
+				|| client.inGameHud.getDebugHud().shouldShowDebugHud() // F3 nicht überdecken
 				|| SummaryConfig.SELECTED.isEmpty()) return;
 		Map<Item, Long> counts = new HashMap<>();
 		PlayerInventory inventory = client.player.getInventory();
@@ -169,7 +170,11 @@ public final class SummaryPanel {
 			Design.fade = in;
 			design.draw(context, font, items.get(i).getDefaultStack(), format(items.get(i), n), n == 0, 0, 0,
 					layout.boxWidth());
-			if (n < lowLimit) context.fill(0, BOX_HEIGHT - 2, layout.boxWidth(), BOX_HEIGHT, 0xFFFF4040);
+			if (n < lowLimit) {
+				// Der rote Strich blinkt weich
+				int red = 0x40 + (int) (0x80 * Math.abs(Math.sin(System.currentTimeMillis() / 240.0)));
+				context.fill(0, BOX_HEIGHT - 2, layout.boxWidth(), BOX_HEIGHT, 0xFFFF0000 | red << 8 | red);
+			}
 			Design.fade = 1f;
 			context.getMatrices().popMatrix();
 		}

@@ -59,6 +59,16 @@ public final class MenuFx {
 			context.fill(px, py, px + size, py + size, color(accent, alpha));
 		}
 
+		// Ein zweiter, schwächerer Lichtpunkt läuft in die andere Richtung
+		int loop = 2 * w + 2 * h;
+		int back = loop - 1 - (int) (time / 9 % loop);
+		for (int i = 0; i < 60; i += 2) {
+			int p = Math.floorMod(back + i, loop);
+			int alpha = (150 - i * 5 / 2) * Math.min(100, strength) / 100;
+			if (p < w) context.fill(x + p, y + h - 1, x + p + 2, y + h, color(0xFFFFFF, alpha));
+			else if (p < w + h) context.fill(x, y + p - w, x + 1, y + p - w + 2, color(0xFFFFFF, alpha));
+		}
+
 		// Ein Lichtpunkt mit Schweif läuft um den Rand
 		int round = 2 * w + 2 * h;
 		int head = (int) (time / 6 % round);
@@ -100,6 +110,16 @@ public final class MenuFx {
 		}
 	}
 
+	private static int lastX, lastY;
+
+	/** Die Maus zieht eine Funkenspur hinter sich her. */
+	public static void trail(int x, int y) {
+		int moved = Math.abs(x - lastX) + Math.abs(y - lastY);
+		lastX = x;
+		lastY = y;
+		if (strength() > 0 && moved > 2 && SPARKS.size() < 160) burst(x, y, moved > 14 ? 3 : 1, 9);
+	}
+
 	/** Sterne, die hinter dem Menü langsam treiben. */
 	public static void sky(DrawContext context, int width, int height) {
 		int strength = strength();
@@ -111,6 +131,20 @@ public final class MenuFx {
 			int alpha = (int) (45 + 70 * (0.5 + 0.5 * Math.sin(time / 500.0 + i * 2.3)));
 			int size = i % 9 == 0 ? 2 : 1;
 			context.fill(px, py, px + size, py + size, color(Glass.ACCENT_LIGHT, alpha));
+		}
+		// Ab und zu zieht eine Sternschnuppe vorbei
+		for (int star = 0; star < 2; star++) {
+			long cycle = time + star * 1900L;
+			float age = (cycle % 3800) / 700f;
+			if (age >= 1) continue;
+			long number = cycle / 3800;
+			int fromX = (int) Math.floorMod(number * 211 + star * 97, (long) width);
+			int fromY = (int) Math.floorMod(number * 67 + star * 41, (long) Math.max(1, height / 2));
+			for (int i = 0; i < 18; i++) {
+				int px = fromX + (int) (age * 160) - i * 3;
+				int py = fromY + (int) (age * 80) - i * 3 / 2;
+				context.fill(px, py, px + 2, py + 1, color(0xFFFFFF, (int) ((200 - i * 11) * (1 - age))));
+			}
 		}
 	}
 

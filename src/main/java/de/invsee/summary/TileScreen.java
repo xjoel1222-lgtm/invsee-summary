@@ -88,6 +88,7 @@ public abstract class TileScreen extends Screen {
 		context.getMatrices().translate(-middleX, -middleY);
 		context.getMatrices().translate(0f, (1 - ease(openedAt)) * 10);
 		draw(context);
+		MenuFx.trail(this.mouseX, this.mouseY);
 		MenuFx.ripples(context);
 		for (TextFieldWidget field : fields) field.setEditableColor(Glass.TEXT);
 		super.render(context, mouseX, mouseY, delta); // Suchleisten liegen über dem Glas
@@ -188,6 +189,13 @@ public abstract class TileScreen extends Screen {
 		text(context, text, middle - w / 2, y, maxWidth, color);
 	}
 
+	/** Beim Drüberfahren läuft einmal ein Glanz über die Fläche. */
+	protected void hoverShine(DrawContext context, String id, int x, int y, int w, int h, boolean over) {
+		if (!over) hovered.remove(id);
+		else MenuFx.shine(context, x, y, w, h,
+				(System.currentTimeMillis() - hovered.computeIfAbsent(id, k -> System.currentTimeMillis())) / 450f);
+	}
+
 	/** Glas-Button mit zentrierter Beschriftung; gibt zurück, ob die Maus darauf ist. */
 	protected boolean button(DrawContext context, int x, int y, int w, int h, Text label, boolean selected,
 			Runnable action) {
@@ -195,10 +203,7 @@ public abstract class TileScreen extends Screen {
 		float glow = animate("b" + x + "," + y, over);
 		MenuFx.glow(context, x, y, w, h, glow);
 		Glass.pane(context, x, y, w, h, glow, selected);
-		String id = "s" + x + "," + y;
-		if (!over) hovered.remove(id);
-		else MenuFx.shine(context, x, y, w, h,
-				(System.currentTimeMillis() - hovered.computeIfAbsent(id, k -> System.currentTimeMillis())) / 450f);
+		hoverShine(context, "s" + x + "," + y, x, y, w, h, over);
 		centered(context, label, x + w / 2, y + (h - 8) / 2, w - 6, Glass.TEXT);
 		area(x, y, w, h, action);
 		return over;

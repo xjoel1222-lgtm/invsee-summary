@@ -35,7 +35,7 @@ public class ExplainScreen extends TileScreen {
 				new Topic("Menü", List.of(
 						"# Öffnen und Schließen",
 						"Deine Menü-Taste: " + open + ". Sie funktioniert im Spiel, in Kisten und im Inventar.",
-						"Das Menü geht nur auf, wenn du selbst die Taste drückst. Mit Esc oder dem X schließt du es.",
+						"Das Menü geht nur auf, wenn du selbst die Taste drückst. Mit Esc, dem X oder nochmal der Menü-Taste schließt du es.",
 						"# Aufbau",
 						"Links stehen die Kategorien. Oben stehen die Reiter der gewählten Kategorie. Alle Tasten findest du unter Einstellungen, Reiter Tasten.",
 						"Mit der Suche oben rechts findest du Optionen aus allen Kategorien.",
