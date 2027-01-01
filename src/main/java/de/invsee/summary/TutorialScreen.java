@@ -41,15 +41,15 @@ public class TutorialScreen extends TileScreen {
 						Settings.s("Der Pfeil rechts neben einer Option setzt sie zurück.",
 								"The arrow next to an option resets it."))),
 				new Page(Settings.s("Item-Anzeige", "Item display"), 0, 0, List.of(
-						Settings.s("Unter Main wählst du bei \"Items wählen\", was gezählt werden soll.",
-								"In Main, use \"Choose items\" to pick what gets counted."),
+						Settings.s("Unter Items wählst du bei \"Items wählen\", was gezählt werden soll.",
+								"In Items, use \"Choose items\" to pick what gets counted."),
 						Settings.s("Die Anzahl steht dann neben dem InvSee, neben Kisten und neben deinem Inventar.",
 								"The counts appear next to InvSee, chests and your inventory."),
 						Settings.s("Mit \"Anzeige-Größe\" und \"Verschieben\" passt du die Kästchen an.",
 								"Use \"Display size\" and \"Move\" to adjust the boxes."),
 						Settings.s("Die Wenig-Warnung zeigt dir mit einem roten Strich, was dir ausgeht.",
 								"The low warning marks items you are running out of."))),
-				new Page("Combat", 1, 0, List.of(
+				new Page(Settings.s("Kampf", "Combat"), 1, 0, List.of(
 						Settings.s("Trefferfarbe: Getroffene blinken in deiner Farbe statt in Rot.",
 								"Hit color: hit entities flash in your color instead of red."),
 						Settings.s("Turtle-Gegner werden blau, Gapple-Gegner gold. Mates werden nicht gefärbt.",
@@ -58,11 +58,11 @@ public class TutorialScreen extends TileScreen {
 								"Hearts in InvSee: see the health of the player you are viewing."),
 						Settings.s("Die Rüstungs-Warnung meldet sich, bevor ein Teil kaputtgeht.",
 								"The armor warning tells you before a piece breaks."))),
-				new Page("Visuals", 2, 0, List.of(
+				new Page(Settings.s("Anzeige", "Visuals"), 2, 0, List.of(
 						Settings.s("Im Fadenkreuz-Editor baust du dein eigenes Fadenkreuz und teilst es als Code.",
 								"Build your own crosshair in the editor and share it as a code."),
-						Settings.s("Hier änderst du auch die Designs, die Schrift und die Farbe der Zahlen.",
-								"Box designs, font and number color are here too."),
+						Settings.s("Designs, Schrift und Zahlenfarbe findest du unter Items, Reiter Kästchen.",
+								"Box designs, font and number color are under Items, Boxes."),
 						Settings.s("Deine eigene Rüstung kannst du ausblenden, um deinen Skin zu sehen.",
 								"Hide your own armor to see your skin."))),
 				new Page("Quick InvSee", 3, 0, List.of(
@@ -80,12 +80,12 @@ public class TutorialScreen extends TileScreen {
 						Settings.s("Drop-Tweaks: Gesperrte Items kannst du nicht aus Versehen wegwerfen.",
 								"Drop tweaks: locked items cannot be dropped by accident."))),
 				new Page("Freecam", 3, 2, List.of(
-						Settings.s("Lege unter Player eine Freecam-Taste fest. Deine Figur bleibt stehen, nur die Kamera fliegt.",
+						Settings.s("Lege unter Spieler eine Freecam-Taste fest. Deine Figur bleibt stehen, nur die Kamera fliegt.",
 								"Set a freecam key under Player. Your player stays put, only the camera flies."),
 						Settings.s("Auf Servern musst du \"Hier erlaubt\" einschalten. Mach das nur, wenn die Regeln es erlauben.",
 								"On servers, turn on \"Allowed here\". Only do this if the rules allow it."),
 						Settings.s("Bei Schaden springt die Kamera sofort zurück.", "Taking damage brings the camera back at once."))),
-				new Page("Theme", ButtonLayout.THEME, 0, List.of(
+				new Page(Settings.s("Menü-Look", "Theme"), ButtonLayout.THEME, 0, List.of(
 						Settings.s("Hier änderst du das Aussehen dieses Menüs: Designs, Farben und Größe.",
 								"Change the look of this menu: designs, colors and size."),
 						Settings.s("Mit einem Rechtsklick merkst du dir ein Design als Favorit.",

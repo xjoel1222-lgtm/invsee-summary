@@ -27,7 +27,9 @@ public final class ArmorWarning {
 			if (left > limit()) continue;
 			String line = stack.getName().getString() + ": " + left + "%"; // richtiger Name, auch bei Elytra
 			int x = (context.getScaledWindowWidth() - client.textRenderer.getWidth(Settings.lit(line))) / 2;
-			context.drawText(client.textRenderer, Settings.lit(line), x, y, 0xFFFF5555, true);
+			// Die Warnung pulsiert, damit man sie im Kampf nicht übersieht
+			int glow = (int) (110 * Math.abs(Math.sin(System.currentTimeMillis() / 260.0)));
+			context.drawText(client.textRenderer, Settings.lit(line), x, y, 0xFFFF0000 | (0x45 + glow) * 0x0101, true);
 			y += 11;
 		}
 	}

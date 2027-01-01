@@ -19,6 +19,7 @@ public abstract class TileScreen extends Screen {
 
 	private final List<Area> areas = new ArrayList<>();
 	private final Map<String, Float> animations = new HashMap<>();
+	private final Map<String, Long> hovered = new HashMap<>(); // seit wann die Maus auf einem Knopf ist
 	protected final Screen parent;
 	protected int mouseX, mouseY;
 	private String activeSlider;
@@ -39,6 +40,20 @@ public abstract class TileScreen extends Screen {
 		if (Settings.getBool("menuBlur", true)) applyBlur(context);
 		Glass.applyTheme();
 		Glass.backdrop(context, width, height);
+	}
+
+	/** Beim nächsten Anzeigen wieder mit Animation hereinkommen. */
+	@Override
+	public void removed() {
+		openedAt = 0;
+		super.removed();
+	}
+
+	/** Das Fenster springt beim Öffnen leicht über seine Größe hinaus und federt zurück. */
+	private float pop() {
+		if (!animations()) return 1;
+		float t = Math.max(0f, Math.min(1f, (System.currentTimeMillis() - openedAt) / duration(280f))) - 1;
+		return 0.88f + 0.12f * (1 + 2.70158f * t * t * t + 1.70158f * t * t);
 	}
 
 	/** Vergrößerung des Menüs, 1 = normal. */
@@ -68,7 +83,8 @@ public abstract class TileScreen extends Screen {
 		if (openedAt == 0) openedAt = now;
 		context.getMatrices().pushMatrix();
 		context.getMatrices().translate(middleX, middleY);
-		context.getMatrices().scale(scale, scale);
+		float pop = pop();
+		context.getMatrices().scale(scale * pop, scale * pop);
 		context.getMatrices().translate(-middleX, -middleY);
 		context.getMatrices().translate(0f, (1 - ease(openedAt)) * 10);
 		draw(context);
@@ -179,6 +195,10 @@ public abstract class TileScreen extends Screen {
 		float glow = animate("b" + x + "," + y, over);
 		MenuFx.glow(context, x, y, w, h, glow);
 		Glass.pane(context, x, y, w, h, glow, selected);
+		String id = "s" + x + "," + y;
+		if (!over) hovered.remove(id);
+		else MenuFx.shine(context, x, y, w, h,
+				(System.currentTimeMillis() - hovered.computeIfAbsent(id, k -> System.currentTimeMillis())) / 450f);
 		centered(context, label, x + w / 2, y + (h - 8) / 2, w - 6, Glass.TEXT);
 		area(x, y, w, h, action);
 		return over;

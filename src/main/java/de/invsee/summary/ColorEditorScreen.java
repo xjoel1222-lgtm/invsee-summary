@@ -129,8 +129,8 @@ public class ColorEditorScreen extends TileScreen {
 		Glass.fill(context, x + 4, y + 4, w - 8, h - 8, 6, 0xFF000000 | Palette.get(Palette.Role.MENU));
 		Glass.fill(context, x + 7, y + 7, 40, h - 14, 4, 0xFF000000 | Palette.get(Palette.Role.SIDEBAR));
 		Glass.fill(context, x + 10, y + 11, 34, 11, 3, Glass.SELECT);
-		text(context, Settings.lit("Main"), x + 14, y + 13, 28, Glass.ON_SELECT);
-		text(context, Settings.lit("Visuals"), x + 14, y + 28, 28, Glass.TEXT);
+		text(context, Settings.lit("Items"), x + 14, y + 13, 28, Glass.ON_SELECT);
+		text(context, Settings.lit(Settings.s("Kampf", "Combat")), x + 14, y + 28, 28, Glass.TEXT);
 		int left = x + 52;
 		int room = w - 60;
 		text(context, Settings.t("Vorschau", "Preview"), left, y + 9, room, Glass.TEXT);

@@ -60,6 +60,7 @@ public final class Glass {
 	public static void backdrop(DrawContext context, int width, int height) {
 		int strength = Math.max(0, Math.min(100, Settings.getInt("menuDim", 35)));
 		context.fill(0, 0, width, height, alpha(BACKGROUND, strength * 255 / 100));
+		MenuFx.sky(context, width, height);
 	}
 
 	public static boolean square() {
@@ -143,9 +144,13 @@ public final class Glass {
 	/** Schalter: Akzentfarbe = an. position läuft von 0 bis 1. */
 	public static void toggle(DrawContext context, int x, int y, float position) {
 		boolean on = position > 0.5f;
-		fill(context, x, y, 24, 12, 6, on ? ACCENT : BORDER);
-		int knob = x + 1 + Math.round(position * 12);
-		fill(context, knob, y + 1, 10, 10, 5, on ? KNOB : SILVER);
+		// Farbe blendet über, der Knopf zieht sich beim Gleiten in die Länge
+		int track = 0xFF000000 | Palette.mix(BORDER & 0xFFFFFF, ACCENT & 0xFFFFFF, position);
+		if (on && MenuFx.strength() > 0) outline(context, x - 1, y - 1, 26, 14, 7, alpha(ACCENT_LIGHT, Math.round(position * 80)));
+		fill(context, x, y, 24, 12, 6, track);
+		int stretch = Math.round((1 - Math.abs(2 * position - 1)) * 5);
+		int knob = x + 1 + Math.round(position * (12 - stretch));
+		fill(context, knob, y + 1, 10 + stretch, 10, 5, on ? KNOB : SILVER);
 	}
 
 	/** Glattes Linien-Icon, 9x9 Spielpixel. */

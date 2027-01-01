@@ -1,21 +1,17 @@
-- Erklärungen: Unten links im Menü gibt es einen neuen Knopf. Dort findest du zu jedem Thema, zum Beispiel Freecam oder Quick InvSee, ausführliche Infos.
+- Intro: Öffnest du das Menü nach dem Spielstart zum ersten Mal, wirbeln Funken zusammen, ein Blitz zündet und der Schriftzug fliegt herein. Ein Klick überspringt es. Auch Kategorien und Reiter fliegen jetzt herein.
 
-- Doppelte Tasten: Ist eine Taste schon anders belegt, steht im Menü ein rotes Ausrufezeichen davor.
+- Item-Zähler im Spiel: Deine gezählten Items, zum Beispiel Totems, siehst du jetzt dauerhaft am Bildschirmrand. Einschalten unter Items, Zählen, "Im Spiel anzeigen".
 
-- Taste löschen: Drück beim Einstellen Entf oder die Rücktaste, dann ist die Taste nicht mehr belegt.
+- Viel mehr Animationen: Fenster federn beim Öffnen, Sterne ziehen im Hintergrund, Glanz läuft über Knöpfe, Klicks sprühen Funken, und die Item-Kästchen fliegen nacheinander herein und hüpfen, wenn sich die Anzahl ändert.
 
-- Freecam-Schutz: Die Kamera springt jetzt auch zurück, wenn ein Treffer nur Absorptionsherzen kostet, und du bekommst eine Meldung.
+- Aufgeräumtes Menü: Die Kategorien heißen jetzt Items, Kampf, Anzeige, Spieler, Einstellungen und Menü-Look, und jede Karte hat eine Überschrift.
 
-- Rüstungs-Warnung: Sie nennt jetzt den richtigen Namen, zum Beispiel Elytra statt Brustplatte.
+- Alles zu den Item-Kästchen an einem Ort: Design, Größe, Platz, Farbe und Schrift findest du unter Items im Reiter Kästchen.
 
-- Übersichtlicher Player-Bereich: Oben gibt es jetzt die Reiter Quick InvSee, Mates, Freecam und Extras.
+- Alle Tasten auf einer Seite: Unter Einstellungen im Reiter Tasten siehst und änderst du jede Belegung.
 
-- Verständliches Quick InvSee: Unter der Überschrift steht in einem Satz, was deine Taste gerade tut, und die Optionen haben klarere Namen.
+- Bessere Suche: Sie findet jetzt auch Wörter aus den Erklärungen und zeigt, wo die Option liegt.
 
-- Design pro Item: Unter Main gibst du jedem gezählten Item sein eigenes Kästchen-Design. Dort änderst du auch das Design für alle.
+- Neue Design-Menüs: Links wählst du eine Gruppe, rechts siehst du eine große Vorschau, und die Karten fliegen beim Öffnen herein.
 
-- Nur noch bewegte Designs: Designs, die fast stillstanden, wurden entfernt, und die Vorschaubilder bewegen sich jetzt alle.
-
-- Mehr Effekte im Menü: Funken, ein Lichtlauf um das Fenster, Leuchten an Knöpfen, Wellen beim Klicken und hereingleitende Karten. Unter Theme stellst du die Stärke ein.
-
-- Durchsicht im Block: Pearlst du in einen Block, siehst du durch die Wände. Auf Servern nur mit "Hier erlaubt" und nur, wenn die Regeln es zulassen.
+- Design pro Item und Theme-Seite: Auch dort fliegen die Karten jetzt herein und heben sich unter der Maus an.

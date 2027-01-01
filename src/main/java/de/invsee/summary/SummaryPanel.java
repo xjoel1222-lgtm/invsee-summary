@@ -30,6 +30,10 @@ public final class SummaryPanel {
 	static long openedAt = 0;
 	/** Unter dieser Anzahl bekommt ein Kästchen einen roten Strich; 0 = aus. */
 	private static int lowLimit = 0;
+	/** true, während im Spiel gezeichnet wird (nicht in der Vorschau). */
+	private static boolean live = false;
+	private static final Map<Item, Long> LAST = new HashMap<>();
+	private static final Map<Item, Long> CHANGED = new HashMap<>(); // wann sich die Anzahl geändert hat
 
 	public static void render(DrawContext context, HandledScreen<?> screen) {
 		MinecraftClient client = MinecraftClient.getInstance();
@@ -78,19 +82,43 @@ public final class SummaryPanel {
 			y = Math.max(0, Math.min(guiY + Position.dy, screen.height - layout.height()));
 		}
 
-		float progress = Settings.getBool("animate", true)
-				? Math.min(1f, (System.currentTimeMillis() - openedAt) / 220f) : 1f;
-		float eased = 1 - (1 - progress) * (1 - progress);
-		x -= Math.round((1 - eased) * 14);
-		Design.fade = eased;
 		lowLimit = own ? Settings.getInt("lowWarn", 0) : 0;
+		live = true;
 		draw(context, items, counts, layout, x, y);
+		live = false;
 		lowLimit = 0;
 		if (!own && Feature.SHOW_ENEMY_HEALTH.on()) {
 			PlayerEntity target = findViewedPlayer(screen, client);
 			if (target != null) drawEnemyHealth(context, client, target, x, y);
 		}
 		Design.fade = 1f;
+	}
+
+	/** Item-Zähler im Spiel, ohne ein Fenster zu öffnen: 0 = aus, 1 = links, 2 = rechts, 3 = oben links. */
+	public static void hud(DrawContext context) {
+		int place = Settings.getInt("hudCounter", 0);
+		MinecraftClient client = MinecraftClient.getInstance();
+		// In Kisten und im Inventar gibt es schon die Kästchen daneben
+		if (place <= 0 || !Settings.active() || client.player == null || client.currentScreen instanceof HandledScreen<?>
+				|| SummaryConfig.SELECTED.isEmpty()) return;
+		Map<Item, Long> counts = new HashMap<>();
+		PlayerInventory inventory = client.player.getInventory();
+		for (int i = 0; i < inventory.size(); i++) {
+			ItemStack stack = inventory.getStack(i);
+			if (!stack.isEmpty()) counts.merge(stack.getItem(), (long) stack.getCount(), Long::sum);
+		}
+		List<Item> items = new ArrayList<>(SummaryConfig.SELECTED);
+		if (Feature.HIDE_ZERO.on()) items.removeIf(item -> counts.getOrDefault(item, 0L) == 0);
+		if (items.isEmpty()) return;
+
+		int width = context.getScaledWindowWidth(), height = context.getScaledWindowHeight();
+		// Höchstens 60 % der Höhe, damit Chat und Hotbar frei bleiben
+		Layout layout = layout(items, counts, height * 3 / 5);
+		int x = place == 2 ? width - layout.width() - 4 : 4;
+		int y = place == 3 ? 4 : Math.max(4, (height - layout.height()) / 2);
+		lowLimit = Settings.getInt("lowWarn", 0);
+		draw(context, items, counts, layout, x, y);
+		lowLimit = 0;
 	}
 
 	/** Maße der Anzeige; width und height sind bereits mit der Größe verrechnet. */
@@ -120,14 +148,30 @@ public final class SummaryPanel {
 		for (int i = 0; i < items.size(); i++) {
 			long n = counts.getOrDefault(items.get(i), 0L);
 			Design design = Design.preview != null ? Design.preview : Design.forItem(items.get(i));
-			design.draw(context, font, items.get(i).getDefaultStack(), format(items.get(i), n), n == 0,
-					(i / layout.perColumn()) * (layout.boxWidth() + GAP),
-					(i % layout.perColumn()) * (BOX_HEIGHT + GAP), layout.boxWidth());
-			if (n < lowLimit) {
-				int bx = (i / layout.perColumn()) * (layout.boxWidth() + GAP);
-				int by = (i % layout.perColumn()) * (BOX_HEIGHT + GAP) + BOX_HEIGHT;
-				context.fill(bx, by - 2, bx + layout.boxWidth(), by, 0xFFFF4040);
+			int bx = (i / layout.perColumn()) * (layout.boxWidth() + GAP);
+			int by = (i % layout.perColumn()) * (BOX_HEIGHT + GAP);
+			float in = 1, bump = 0;
+			if (live && Settings.getBool("animate", true)) {
+				long now = System.currentTimeMillis();
+				// Die Kästchen kommen nacheinander herein
+				float t = Math.max(0f, Math.min(1f, (now - openedAt - i * 45L) / 240f));
+				in = 1 - (1 - t) * (1 - t);
+				// Ändert sich die Anzahl, hüpft das Kästchen kurz
+				Long before = LAST.put(items.get(i), n);
+				if (before != null && before != n && now - openedAt > 400) CHANGED.put(items.get(i), now);
+				float age = (now - CHANGED.getOrDefault(items.get(i), 0L)) / 280f;
+				if (age < 1) bump = (float) Math.sin(age * Math.PI) * 0.14f;
 			}
+			context.getMatrices().pushMatrix();
+			context.getMatrices().translate(bx + layout.boxWidth() / 2f - (1 - in) * 22, by + BOX_HEIGHT / 2f);
+			context.getMatrices().scale(1 + bump, 1 + bump);
+			context.getMatrices().translate(-layout.boxWidth() / 2f, -BOX_HEIGHT / 2f);
+			Design.fade = in;
+			design.draw(context, font, items.get(i).getDefaultStack(), format(items.get(i), n), n == 0, 0, 0,
+					layout.boxWidth());
+			if (n < lowLimit) context.fill(0, BOX_HEIGHT - 2, layout.boxWidth(), BOX_HEIGHT, 0xFFFF4040);
+			Design.fade = 1f;
+			context.getMatrices().popMatrix();
 		}
 		context.getMatrices().popMatrix();
 	}

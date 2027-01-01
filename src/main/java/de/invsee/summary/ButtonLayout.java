@@ -16,11 +16,11 @@ public final class ButtonLayout {
 
 	public static String label(int i) {
 		return switch (i) {
-			case 0 -> "Main";
-			case 1 -> "Combat";
-			case 2 -> "Visuals";
-			case 3 -> "Player";
-			case THEME -> "Theme";
+			case 0 -> "Items";
+			case 1 -> Settings.s("Kampf", "Combat");
+			case 2 -> Settings.s("Anzeige", "Visuals");
+			case 3 -> Settings.s("Spieler", "Player");
+			case THEME -> Settings.s("Menü-Look", "Theme");
 			default -> Settings.s("Einstellungen", "Settings");
 		};
 	}

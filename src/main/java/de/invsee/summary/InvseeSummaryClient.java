@@ -88,6 +88,9 @@ public class InvseeSummaryClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("invseesummary", "armor"),
 				(context, tickCounter) -> ArmorWarning.hud(context));
 
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.of("invseesummary", "counter"),
+				(context, tickCounter) -> SummaryPanel.hud(context));
+
 		// Eigenes Fadenkreuz ersetzt das von Minecraft, solange es eingeschaltet ist
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (context, tickCounter) -> {
 			if (Settings.active() && Crosshair.on()) Crosshair.hud(context);

@@ -13,7 +13,13 @@ import java.util.List;
 public final class TitleStyle {
 	public static final List<String> FONT_NAMES = List.of("Poppins", "Righteous", "Russo", "Rajdhani", "Orbitron");
 	private static final String[] FONT_IDS = {"title_poppins", "title_righteous", "title_russoone", "title_rajdhani", "orbitron"};
-	private static final String NAME = "Rechnungen-Mod";
+	static final String NAME = "Rechnungen-Mod";
+
+	/** Ein Buchstabe des Schriftzugs in der gewählten Titel-Schrift. */
+	static Text letter(int i) {
+		Style style = Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("invseesummary", FONT_IDS[font()])));
+		return Text.literal(NAME.substring(i, i + 1)).setStyle(style);
+	}
 
 	private TitleStyle() {}
 

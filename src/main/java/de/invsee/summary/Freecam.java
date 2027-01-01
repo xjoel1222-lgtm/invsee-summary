@@ -54,7 +54,7 @@ public final class Freecam {
 		}
 		if (!Settings.active() || client.player == null || client.world == null) return;
 		if (!allowed(client)) {
-			client.player.sendMessage(Settings.t("Freecam hier nicht erlaubt (Menü > Player).",
+			client.player.sendMessage(Settings.t("Freecam hier nicht erlaubt (Menü > Spieler > Freecam).",
 					"Freecam not allowed here (menu > Player)."), true);
 			return;
 		}
