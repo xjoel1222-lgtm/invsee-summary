@@ -84,7 +84,7 @@ public abstract class TileScreen extends Screen {
 			Preview.show(context, shown, width, height, rawX, rawY);
 			Design.preview = null;
 		}
-		if (tooltip != null && Settings.getBool("tooltips", true)) context.drawTooltip(textRenderer, tooltip, rawX, rawY);
+		if (tooltip != null && Settings.getBool("tooltips", true)) context.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(tooltip, 190), rawX, rawY);
 	}
 
 	protected abstract void draw(DrawContext context);

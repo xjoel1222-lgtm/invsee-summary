@@ -5,6 +5,8 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerEntity;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Eigenes Fadenkreuz. Alle Maße sind echte Bildschirmpixel, unabhängig von der GUI-Skalierung. */
 public final class Crosshair {
@@ -36,22 +38,26 @@ public final class Crosshair {
 		return code.toString();
 	}
 
-	/** Übernimmt einen Code; false, wenn er nicht passt (dann ändert sich nichts). */
-	public static boolean load(String code) {
-		String[] parts = code == null ? new String[0] : code.trim().split(";");
-		if (parts.length != 1 + NUMBERS.length + SWITCHES.length || !parts[0].equals(PREFIX)) return false;
+	/** Der Code darf mitten in einem Text stehen, z. B. mit Anführungszeichen aus einem Chat. */
+	private static final Pattern CODE = Pattern.compile(
+			PREFIX + "((?:\\s*;\\s*[0-9]{1,3}){" + (NUMBERS.length + SWITCHES.length) + "})(?![0-9;])",
+			Pattern.CASE_INSENSITIVE);
+
+	/** Übernimmt einen Code; false, wenn keiner drinsteht (dann ändert sich nichts). */
+	public static boolean load(String text) {
+		Matcher found = text == null ? null : CODE.matcher(text);
+		if (found == null || !found.find()) return false;
+		// Vor dem ersten ';' steht nichts, deshalb beginnen die Werte bei Teil 1
+		String[] parts = found.group(1).replaceAll("\\s", "").split(";");
 		int[] values = new int[NUMBERS.length];
-		try {
-			for (int i = 0; i < NUMBERS.length; i++) {
-				values[i] = Math.max(MIN[i], Math.min(MAX[i], Integer.parseInt(parts[1 + i])));
-			}
-		} catch (NumberFormatException e) {
-			return false;
+		for (int i = 0; i < NUMBERS.length; i++) {
+			values[i] = Math.max(MIN[i], Math.min(MAX[i], Integer.parseInt(parts[1 + i])));
 		}
 		for (int i = 0; i < NUMBERS.length; i++) Settings.setInt(NUMBERS[i], values[i]);
 		for (int i = 0; i < SWITCHES.length; i++) {
 			Settings.setBool(SWITCHES[i], parts[1 + NUMBERS.length + i].equals("1"));
 		}
+		Settings.setBool("crosshair", true); // wer einen Code einfügt, will ihn auch sehen
 		return true;
 	}
 

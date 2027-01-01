@@ -78,8 +78,8 @@ public class CrosshairScreen extends TileScreen {
 		});
 		button(context, cx + half + 4, share, half, 16, Settings.lit(Settings.s("Code einfügen", "Paste code")), false,
 				() -> status = Crosshair.load(client.keyboard.getClipboard())
-						? Settings.s("Code geladen.", "Code loaded.")
-						: Settings.s("Kein gültiger Code kopiert.", "No valid code in clipboard."));
+						? Settings.s("Geladen und aktiv.", "Loaded and on.")
+						: Settings.s("Erst FK1-Code kopieren.", "Copy an FK1 code first."));
 
 		button(context, px, py + 180, pw, 16, Settings.lit(Settings.s("Farbwähler öffnen", "Open color picker")), false,
 				() -> client.setScreen(new ColorPickerScreen(this, Settings.getInt("chR", 255) << 16
@@ -97,7 +97,8 @@ public class CrosshairScreen extends TileScreen {
 		}
 		if (over(cx, y + 29, cw, 16)) tooltip(Settings.t("Klicken wechselt die Form.", "Click to change the shape."));
 		if (over(cx, share, cw, 16)) {
-			tooltip(Settings.t("Fadenkreuz als Text weitergeben oder übernehmen.", "Share or load a crosshair as text."));
+			tooltip(Settings.t("Code kopieren und verschicken. Zum Laden: Code kopieren, dann Einfügen klicken.",
+					"Copy and share the code. To load one: copy it, then click Paste."));
 		}
 
 		int bottom = y + H - 24;

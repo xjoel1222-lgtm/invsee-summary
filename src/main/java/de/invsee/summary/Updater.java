@@ -30,7 +30,20 @@ public final class Updater {
 	private static volatile State state = State.NONE;
 	private static volatile String version = "", notes = "", url = "", digest = "";
 
+	private static volatile int search = 0; // 0 noch nicht, 1 läuft, 2 aktuell, 3 fehlgeschlagen
+
 	private Updater() {}
+
+	/** Text für den Knopf "Jetzt suchen". */
+	public static String searchText() {
+		if (state != State.NONE) return Settings.s("Neu: ", "New: ") + version;
+		return switch (search) {
+			case 1 -> Settings.s("Sucht...", "Looking...");
+			case 2 -> Settings.s("Aktuell", "Up to date");
+			case 3 -> Settings.s("Kein Netz?", "Offline?");
+			default -> Settings.s("Suchen", "Search");
+		};
+	}
 
 	public static State state() {
 		return state;
@@ -66,16 +79,27 @@ public final class Updater {
 
 	/** Einmal beim Start, im Hintergrund; ohne Internet passiert einfach nichts. */
 	public static void check() {
-		if (!Settings.active() || !Settings.getBool("updateCheck", true)) return;
+		if (Settings.active() && Settings.getBool("updateCheck", true)) searchNow();
+	}
+
+	public static void searchNow() {
+		if (state != State.NONE || search == 1) return;
+		search = 1;
 		background(() -> {
 			try {
 				HttpResponse<String> response = client().send(
 						request("https://api.github.com/repos/" + REPO + "/releases/latest"),
 						HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-				if (response.statusCode() != 200) return;
+				if (response.statusCode() != 200) {
+					search = 3;
+					return;
+				}
 				JsonObject release = JsonParser.parseString(response.body()).getAsJsonObject();
 				String found = release.get("tag_name").getAsString().replaceFirst("^v", "");
-				if (!found.matches("[0-9]+(\\.[0-9]+)*") || !newer(found, current())) return;
+				if (!found.matches("[0-9]+(\\.[0-9]+)*") || !newer(found, current())) {
+					search = 2;
+					return;
+				}
 				for (JsonElement element : release.getAsJsonArray("assets")) {
 					JsonObject asset = element.getAsJsonObject();
 					String name = asset.get("name").getAsString();
@@ -89,7 +113,9 @@ public final class Updater {
 					state = State.AVAILABLE;
 					return;
 				}
+				search = 2; // neue Version ohne Jar: noch nichts zu laden
 			} catch (IOException | InterruptedException | RuntimeException e) {
+				search = 3;
 				System.err.println("[Invsee Summary] Update-Prüfung fehlgeschlagen: " + e);
 			}
 		});

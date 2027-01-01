@@ -17,6 +17,7 @@ public class HotbarDropMixin {
 		ClientPlayerEntity player = (ClientPlayerEntity) (Object) this;
 		ItemStack stack = player.getInventory().getSelectedStack();
 		if (Settings.active() && !stack.isEmpty() && DropLock.isLocked(stack.getItem())) {
+			DropLock.blocked(stack);
 			cir.setReturnValue(false);
 		}
 	}

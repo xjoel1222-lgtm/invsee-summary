@@ -49,11 +49,11 @@ public class MainMenuScreen extends TileScreen {
 			Map.entry("titleFont", "color"), Map.entry("titleEffect", "animate"), Map.entry("accentFrame", "corners"),
 			Map.entry("motifStrength", "opacity"), Map.entry("animSpeed", "animate"), Map.entry("tooltips", "visuals"),
 			Map.entry("quickMessage", "player"), Map.entry("mateTeam", "player"), Map.entry("mateColor", "color"),
-			Map.entry("mateArmor", "blast"), Map.entry("matekey", "key"), Map.entry("mates", "player"), Map.entry("menuSize", "scale"), Map.entry("updateCheck", "reset"), Map.entry("hitArmor", "blast"), Map.entry("autoSprint", "player"), Map.entry("textPick", "color"), Map.entry("modEnabled", "config"), Map.entry("togglekey", "key"), Map.entry("hitColor", "combat"), Map.entry("hitColorEditor", "color"), Map.entry("crosshair", "position"), Map.entry("crosshairEditor", "position"), Map.entry("hideHelmet", "blast"),
+			Map.entry("mateArmor", "blast"), Map.entry("matekey", "key"), Map.entry("mates", "player"), Map.entry("menuSize", "scale"), Map.entry("updateCheck", "reset"), Map.entry("checkNow", "reset"), Map.entry("armorWarn", "blast"), Map.entry("lowWarn", "panel"), Map.entry("hitArmor", "blast"), Map.entry("autoSprint", "player"), Map.entry("textPick", "color"), Map.entry("modEnabled", "config"), Map.entry("togglekey", "key"), Map.entry("hitColor", "combat"), Map.entry("hitColorEditor", "color"), Map.entry("crosshair", "position"), Map.entry("crosshairEditor", "position"), Map.entry("hideHelmet", "blast"),
 			Map.entry("hideChest", "blast"), Map.entry("hideLegs", "blast"), Map.entry("hideBoots", "blast"));
 
 	/** Einstellungen, die mit diesem Update dazugekommen sind. */
-	private static final Set<String> NEW_IDS = Set.of("hitArmor", "autoSprint", "textPick", "updateCheck");
+	private static final Set<String> NEW_IDS = Set.of("armorWarn", "lowWarn", "checkNow");
 	private static final Set<String> NEW_DESIGNS = Set.of("ROSEGOLD", "MONDSTEIN", "WARDEN", "TRIAL", "TIEFSEE",
 			"LAVENDEL", "VULKAN", "VAPOR", "LIMETTE", "ECLIPSE", "GRAPHIT", "KARMESIN");
 
@@ -164,6 +164,16 @@ public class MainMenuScreen extends TileScreen {
 				value != standard ? () -> Settings.setInt(id, standard) : null);
 	}
 
+	private static final int[] LOW_LIMITS = {0, 8, 16, 32, 64};
+
+	private static int lowIndex() {
+		int now = Settings.getInt("lowWarn", 0);
+		for (int i = 0; i < LOW_LIMITS.length; i++) {
+			if (LOW_LIMITS[i] == now) return i;
+		}
+		return 0;
+	}
+
 	private List<Section> sections(int which) {
 		List<Section> list = new ArrayList<>();
 		switch (which) {
@@ -172,9 +182,14 @@ public class MainMenuScreen extends TileScreen {
 						List.of(open("items", Settings.s("Items wählen", "Choose items"), () -> client.setScreen(new ItemSelectScreen(this, false)))),
 						List.of(feature(Feature.SHOW_PANEL), feature(Feature.OWN_INVENTORY)),
 						List.of(feature(Feature.HIDE_ZERO), feature(Feature.STACKS)),
-						List.of(slider("scale", Settings.s("Größe", "Size"), Settings.scale(), 50, 200, 100),
-								open("position", Settings.s("Pos. & Größe", "Pos. & Size"),
-										() -> client.setScreen(new PositionScreen(this)))))));
+						List.of(slider("scale", Settings.s("Anzeige-Größe", "Display size"), Settings.scale(), 50, 200, 100),
+								open("position", Settings.s("Verschieben", "Move"),
+										() -> client.setScreen(new PositionScreen(this)))),
+						List.of(choice(Kind.DROPDOWN, "lowWarn", Settings.s("Wenig-Warnung", "Low warning"),
+								Settings.t("Roter Strich im eigenen Inventar, wenn von einem Item weniger da ist.",
+										"Red line in your inventory when you have fewer of an item."),
+								List.of(Settings.s("Aus", "Off"), "< 8", "< 16", "< 32", "< 64"),
+								lowIndex(), 0, i -> Settings.setInt("lowWarn", LOW_LIMITS[i]))))));
 			}
 			case 1 -> list.add(new Section("Combat", List.of(
 					List.of(entry(Kind.TOGGLE, "hitColor", Settings.s("Trefferfarbe", "Hit color"),
@@ -187,7 +202,9 @@ public class MainMenuScreen extends TileScreen {
 									Settings.t("Auch die Rüstung blinkt in der Trefferfarbe.", "Armor flashes in the hit color too."))),
 					List.of(feature(Feature.BLAST_RED)),
 					List.of(feature(Feature.TURTLE_BLUE), feature(Feature.GAPPLE_GOLD)),
-					List.of(feature(Feature.SHOW_ENEMY_HEALTH)))));
+					List.of(feature(Feature.SHOW_ENEMY_HEALTH)),
+					List.of(slider("armorWarn", Settings.s("Rüstungs-Warnung", "Armor warning"),
+							ArmorWarning.limit(), 0, 50, 0)))));
 			case 2 -> {
 				List<String> colors = new ArrayList<>();
 				for (int i = 0; i < Settings.TEXT_COLORS.length; i++) colors.add(Settings.colorName(i));
@@ -200,12 +217,12 @@ public class MainMenuScreen extends TileScreen {
 										cross, 0, 0, 0, null, toggleCross, null, cross ? toggleCross : null),
 								open("crosshairEditor", Settings.s("Fadenkreuz-Editor", "Crosshair editor"),
 										() -> client.setScreen(new CrosshairScreen(this)))),
-						List.of(open("designs", "Designs", () -> client.setScreen(new DesignScreen(this)))),
-						List.of(choice(Kind.DROPDOWN, "color", Settings.s("Textfarbe", "Text color"),
+						List.of(open("designs", Settings.s("Kästchen-Designs", "Box designs"), () -> client.setScreen(new DesignScreen(this)))),
+						List.of(choice(Kind.DROPDOWN, "color", Settings.s("Zahlenfarbe", "Number color"),
 										Settings.t("Farbe der Zahlen.", "Color of the numbers."), colors,
 										Math.floorMod(Settings.getInt("textColor", 0), colors.size()), 0,
 										i -> Settings.setInt("textColor", i)),
-								select("textPick", Settings.s("Eigene Textfarbe", "Custom text color"),
+								select("textPick", Settings.s("Eigene Farbe", "Custom color"),
 										Settings.t("Öffnet den Farbwähler für die Zahlen.", "Opens the color picker for the numbers."),
 										"#" + Palette.hex(Settings.getInt("textRgb", 0xA070FF)),
 										() -> client.setScreen(new ColorPickerScreen(this, Settings.getInt("textRgb", 0xA070FF), color -> {
@@ -217,10 +234,10 @@ public class MainMenuScreen extends TileScreen {
 										List.of(Settings.s("rund", "round"), Settings.s("eckig", "square")),
 										Settings.getBool("square", true) ? 1 : 0, 1,
 										i -> Settings.setBool("square", i == 1))),
-						List.of(entry(Kind.TOGGLE, "animate", "Animation",
+						List.of(entry(Kind.TOGGLE, "animate", Settings.s("Einblend-Effekt", "Slide-in effect"),
 										Settings.t("Kästchen gleiten beim Öffnen herein.", "Boxes slide in when opened."), "",
 										animated, 0, 0, 0, null, animate, null, animated ? null : animate),
-								slider("opacity", Settings.s("Deckkraft", "Opacity"), Settings.opacity(), 10, 100, 100)),
+								slider("opacity", Settings.s("Kästchen-Deckkraft", "Box opacity"), Settings.opacity(), 10, 100, 100)),
 						List.of(select("font", Settings.s("Schriftart", "Font"),
 								Settings.t("Schrift für die Mod wählen.", "Choose the font of the mod."),
 								Fonts.current().label, () -> client.setScreen(new FontScreen(this)),
@@ -235,36 +252,35 @@ public class MainMenuScreen extends TileScreen {
 							Settings.t("Du sprintest immer, sobald du vorwärts läufst.", "You always sprint when walking forward."))),
 					List.of(open("lock", "Drop-Tweaks", () -> client.setScreen(new ItemSelectScreen(this, true)))),
 					List.of(feature(Feature.QUICK_INVSEE),
-							choice(Kind.DROPDOWN, "quickMode", Settings.s("Ziel", "Target"),
-									Settings.t("Nah = nächster, Blick = angeschaut, Blick/Nah = angeschaut, sonst nächster, HP = wenigste Leben.",
-											"Near = nearest, Look = looked at, Look/Near = looked at, else nearest, HP = lowest health."),
-									List.of(Settings.s("Nah", "Near"), Settings.s("Blick", "Look"),
-											Settings.s("Blick/Nah", "Look/Near"), "HP"),
+							choice(Kind.DROPDOWN, "quickMode", Settings.s("Wen öffnen", "Open whom"),
+									quickModeHelp(),
+									List.of(Settings.s("Nächster", "Nearest"), Settings.s("Angeschaut", "Aimed at"),
+											Settings.s("Automatisch", "Automatic"), Settings.s("Wenig HP", "Low HP")),
 									Math.floorMod(Settings.getInt("quickMode", 0), 4), 0,
 									i -> Settings.setInt("quickMode", i)),
-							choice(Kind.SEGMENT, "quickTeam", Settings.s("Wer", "Who"),
-									Settings.t("Nur Gegner oder auch dein Team.", "Opponents only or your team too."),
+							choice(Kind.SEGMENT, "quickTeam", Settings.s("Welche Spieler", "Which players"),
+									Settings.t("Gegner: Mates werden übersprungen. Alle: auch Mates.", "Enemy: mates are skipped. All: mates too."),
 									List.of(Settings.s("Gegner", "Enemy"), Settings.s("Alle", "All")),
 									Settings.getInt("quickTeam", 0) == 1 ? 1 : 0, 0,
 									i -> Settings.setInt("quickTeam", i)),
 							choice(Kind.DROPDOWN, "quickRange", Settings.s("Reichweite", "Range"),
 									Settings.t("Wie weit entfernt der Spieler sein darf (Blöcke).",
 											"How far away the player may be (blocks)."),
-									List.of(Settings.s("Alles", "Any"), "16", "32", "64"),
+									List.of(Settings.s("Egal", "Any"), "16", "32", "64"),
 									Math.floorMod(Settings.getInt("quickRange", 0), QuickInvsee.RANGES.length), 0,
 									i -> Settings.setInt("quickRange", i)),
 							key("quickkey", Settings.s("Quick InvSee Taste", "Quick InvSee key"),
 									Settings.t("Öffnet das InvSee. Im offenen InvSee erneut drücken: nächster Spieler.",
 											"Opens InvSee. Press again inside it for the next player."),
 									InvseeSummaryClient.quickKey),
-							flag("quickMessage", Settings.s("Name anzeigen", "Show name"),
-									Settings.t("Zeigt, wessen InvSee geöffnet wird.", "Shows whose InvSee opens."))),
-					List.of(flag("mateTeam", Settings.s("Mate: Team", "Mate: team"),
+							flag("quickMessage", Settings.s("Namen einblenden", "Show name"),
+									Settings.t("Zeigt kurz den Namen des Spielers, den du öffnest.", "Briefly shows the name of the player you open."))),
+					List.of(flag("mateTeam", Settings.s("Team = Mate", "Team = mate"),
 									Settings.t("Spieler im selben Minecraft-Team sind Mates.", "Same Minecraft team counts as mate.")),
-							flag("mateColor", Settings.s("Mate: Namensfarbe", "Mate: name color"),
+							flag("mateColor", Settings.s("Namensfarbe = Mate", "Name color = mate"),
 									Settings.t("Gleiche Namensfarbe (nicht Weiß/Grau) zählt als Mate.",
 											"Same name color (not white/gray) counts as mate.")),
-							flag("mateArmor", Settings.s("Mate: Rüstungsfarbe", "Mate: armor color"),
+							flag("mateArmor", Settings.s("Lederfarbe = Mate", "Leather = mate"),
 									Settings.t("Gleich gefärbte Lederrüstung zählt als Mate.",
 											"Same leather armor color counts as mate.")),
 							key("matekey", Settings.s("Mate markieren", "Mark mate"),
@@ -289,10 +305,10 @@ public class MainMenuScreen extends TileScreen {
 										List.of(Settings.s("Aus", "Off"), Settings.s("Verlauf", "Gradient"), Settings.s("Welle", "Wave")),
 										TitleStyle.effect(), 1, i -> Settings.setInt("titleEffect", i)),
 								flag("accentFrame", Settings.s("Leuchtrahmen", "Glow frame"), null),
-								slider("motifStrength", Settings.s("Design-Stärke", "Design strength"),
+								slider("motifStrength", Settings.s("Muster-Stärke", "Pattern strength"),
 										Settings.getInt("motifStrength", 100), 0, 200, 100),
-								choice(Kind.SEGMENT, "animSpeed", Settings.s("Tempo", "Speed"), null,
-										List.of(Settings.s("lahm", "slow"), "normal", Settings.s("fix", "fast")),
+								choice(Kind.DROPDOWN, "animSpeed", Settings.s("Animations-Tempo", "Animation speed"), null,
+										List.of(Settings.s("Langsam", "Slow"), "Normal", Settings.s("Schnell", "Fast")),
 										Math.floorMod(Settings.getInt("animSpeed", 1), 3), 1,
 										i -> Settings.setInt("animSpeed", i)),
 								flag("tooltips", Settings.s("Erklärungen zeigen", "Show tooltips"), null)),
@@ -301,9 +317,9 @@ public class MainMenuScreen extends TileScreen {
 						List.of(choice(Kind.SEGMENT, "menuCorners", Settings.s("Ecken", "Corners"), null,
 										List.of(Settings.s("rund", "round"), Settings.s("eckig", "square")),
 										Glass.square() ? 1 : 0, 1, i -> Settings.setBool("menuSquare", i == 1))),
-						List.of(slider("menuDim", Settings.s("Abdunkeln", "Dim background"),
+						List.of(slider("menuDim", Settings.s("Spiel abdunkeln", "Dim the game"),
 										Settings.getInt("menuDim", 35), 0, 100, 35),
-								slider("menuOpacity", Settings.s("Deckkraft", "Opacity"),
+								slider("menuOpacity", Settings.s("Fenster-Deckkraft", "Window opacity"),
 										Settings.getInt("menuOpacity", 100), 30, 100, 100),
 								entry(Kind.TOGGLE, "menuBlur", Settings.s("Hintergrund unscharf", "Blur background"),
 										null, "", blur, 0, 0, 0, null, toggleBlur, null, blur ? null : toggleBlur),
@@ -320,13 +336,16 @@ public class MainMenuScreen extends TileScreen {
 					List.of(select("language", Settings.s("Sprache", "Language"),
 									Settings.t("Sprache der Mod wählen.", "Choose the language of the mod."),
 									Languages.current().name(), () -> client.setScreen(new LanguageScreen(this)), null),
-							key("key", Settings.s("Taste", "Key"),
+							key("key", Settings.s("Menü-Taste", "Menu key"),
 									Settings.t("Taste zum Öffnen des Menüs.", "Key that opens the menu."),
 									InvseeSummaryClient.openKey)),
 					List.of(flag("updateCheck", Settings.s("Nach Updates suchen", "Check for updates"),
 							Settings.t("Schaut beim Start auf GitHub nach einer neuen Version. Deine: " + Updater.current(),
-									"Looks for a new version on GitHub at start. Yours: " + Updater.current()))),
-					List.of(open("buttons", Settings.s("Menü-Buttons", "Menu buttons"),
+									"Looks for a new version on GitHub at start. Yours: " + Updater.current())),
+							select("checkNow", Settings.s("Jetzt suchen", "Check now"),
+									Settings.t("Sucht sofort nach einem Update.", "Looks for an update right away."),
+									Updater.searchText(), Updater::searchNow, null)),
+					List.of(open("buttons", Settings.s("Knöpfe anordnen", "Arrange buttons"),
 									() -> client.setScreen(new MoveButtonsScreen(this))),
 							select("reset", Settings.s("Alles zurücksetzen", "Reset everything"),
 									Settings.t("Items, Designs, Position, Taste und Funktionen auf Anfang.",
@@ -410,6 +429,18 @@ public class MainMenuScreen extends TileScreen {
 			if (over(pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT)) tooltip(Settings.lit(categoryHelp(i)));
 			area(pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT, () -> select(index));
 		}
+	}
+
+	/** Erklärt genau die gerade gewählte Einstellung. */
+	private static Text quickModeHelp() {
+		return switch (Math.floorMod(Settings.getInt("quickMode", 0), 4)) {
+			case 1 -> Settings.t("Öffnet nur den Spieler, den du gerade anschaust.",
+					"Opens only the player you are looking at.");
+			case 2 -> Settings.t("Schaust du einen Spieler an, wird er geöffnet. Sonst der nächste bei dir.",
+					"Opens the player you look at. Otherwise the one closest to you.");
+			case 3 -> Settings.t("Öffnet den Spieler mit den wenigsten Herzen.", "Opens the player with the fewest hearts.");
+			default -> Settings.t("Öffnet den Spieler, der am nächsten bei dir steht.", "Opens the player closest to you.");
+		};
 	}
 
 	private static String categoryHelp(int i) {
@@ -496,22 +527,30 @@ public class MainMenuScreen extends TileScreen {
 		context.getMatrices().popMatrix();
 	}
 
-	/** Zwei kleine Knöpfe unten links: Tutorial und Neuigkeiten. */
+	/** Unten links: Tutorial, Neuigkeiten und bei Bedarf das Update. */
 	private void corner(DrawContext context) {
-		int y = winY + winH - 22;
-		if (button(context, winX + 9, y, 16, 15, Settings.lit("?"), false, () -> client.setScreen(new TutorialScreen(this)))) {
-			tooltip(Settings.t("Tutorial ansehen", "Show tutorial"));
+		int x = winX + 7, w = ButtonLayout.WIDTH, y = winY + winH - 21;
+		if (button(context, x, y - 15, w, 13, Settings.lit("Tutorial"), false,
+				() -> client.setScreen(new TutorialScreen(this)))) {
+			tooltip(Settings.t("Erklärt dir alle Bereiche der Mod.", "Explains all parts of the mod."));
 		}
-		if (button(context, winX + 29, y, 16, 15, Settings.lit("!"), false, () -> client.setScreen(new NewsScreen(this)))) {
-			tooltip(Settings.t("Neuigkeiten", "What's new"));
+		if (button(context, x, y, w, 13, Settings.lit(Settings.s("Neuigkeiten", "What's new")), false,
+				() -> client.setScreen(new NewsScreen(this)))) {
+			tooltip(Settings.t("Was sich mit dem letzten Update geändert hat.", "What changed in the last update."));
 		}
 		if (Updater.state() != Updater.State.NONE) {
-			context.fill(winX + 49, y - 1, winX + 101, y + 16, 0xFFFFD21E);
-			if (button(context, winX + 50, y, 50, 15, Settings.lit("Update"), false,
+			context.fill(x - 1, y - 31, x + w + 1, y - 16, 0xFFFFD21E);
+			if (button(context, x, y - 30, w, 13, Settings.lit(Settings.s("Update laden", "Get update")), false,
 					() -> client.setScreen(new UpdateScreen(this)))) {
 				tooltip(Settings.t("Neue Version " + Updater.version(), "New version " + Updater.version()));
 			}
 		}
+	}
+
+	/** Springt beim nächsten Anzeigen auf diese Kategorie. */
+	static void show(int which) {
+		category = which;
+		tab = 0;
 	}
 
 	/** Beim ersten Öffnen das Tutorial, nach jedem Update einmal die Neuigkeiten. */
@@ -567,6 +606,10 @@ public class MainMenuScreen extends TileScreen {
 			}
 		}
 		context.disableScissor();
+		if (sections.isEmpty()) {
+			text(context, Settings.t("Nichts gefunden. Versuch ein anderes Wort.", "Nothing found. Try another word."),
+					left, top + 4, right - left, Glass.MUTED);
+		}
 
 		contentBar(context, right + 3, top);
 		if (dropdown != null) popup(context);
@@ -820,16 +863,18 @@ public class MainMenuScreen extends TileScreen {
 	/** Erklärung zu Einstellungen, die keine eigene mitbringen. */
 	private static Text helpFor(String id) {
 		return switch (id) {
+			case "armorWarn" -> Settings.t("Warnt, wenn ein Rüstungsteil so wenig Haltbarkeit hat. 0% = aus.",
+					"Warns when an armor piece drops to this durability. 0% = off.");
 			case "items" -> Settings.t("Wählt, welche Items gezählt werden.", "Choose which items are counted.");
 			case "scale" -> Settings.t("Größe der Item-Kästchen.", "Size of the item boxes.");
-			case "position" -> Settings.t("Kästchen mit der Maus verschieben.", "Move the boxes with the mouse.");
+			case "position" -> Settings.t("Item-Kästchen mit der Maus an eine andere Stelle ziehen.", "Drag the item boxes to another spot.");
 			case "hitColor" -> Settings.t("Getroffene blinken in deiner Farbe.", "Hit entities flash in your color.");
 			case "hitColorEditor" -> Settings.t("Farbe und Stärke der Trefferfarbe.", "Color and strength of the hit color.");
 			case "crosshair" -> Settings.t("Ersetzt das Fadenkreuz von Minecraft.", "Replaces Minecraft's crosshair.");
 			case "crosshairEditor" -> Settings.t("Form, Größe und Farbe mit Vorschau.", "Shape, size and color with preview.");
 			case "designs" -> Settings.t("Aussehen der Item-Kästchen.", "Look of the item boxes.");
 			case "opacity" -> Settings.t("Durchsichtigkeit der Kästchen.", "Transparency of the boxes.");
-			case "lock" -> Settings.t("Items sperren, damit du sie nicht wegwirfst.", "Lock items so you cannot drop them.");
+			case "lock" -> Settings.t("Gesperrte Items kannst du nicht aus Versehen wegwerfen.", "Locked items cannot be dropped by accident.");
 			case "colors" -> Settings.t("Jede Menüfarbe selbst wählen und speichern.", "Choose and save every menu color.");
 			case "menuCorners" -> Settings.t("Ecken des Menüs rund oder eckig.", "Round or square menu corners.");
 			case "menuSize" -> Settings.t("Das Menü größer oder kleiner machen.", "Make the menu bigger or smaller.");

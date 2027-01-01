@@ -25,6 +25,9 @@ public class ClickSlotMixin {
 			if (slot.inventory == player.getInventory()) stack = slot.getStack();
 		}
 		// Mit der Maus aus dem Fenster ziehen bleibt absichtlich erlaubt.
-		if (Settings.active() && !stack.isEmpty() && DropLock.isLocked(stack.getItem())) ci.cancel();
+		if (Settings.active() && !stack.isEmpty() && DropLock.isLocked(stack.getItem())) {
+			DropLock.blocked(stack);
+			ci.cancel();
+		}
 	}
 }

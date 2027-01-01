@@ -2,75 +2,166 @@ package de.invsee.summary;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.option.KeyBinding;
 
-/** Kurze Einführung in alle Bereiche; überspringbar und jederzeit über "?" erreichbar. */
+import java.util.List;
+
+/** Einführung in alle Bereiche: Kapitel links, Text rechts, "Zeig mir" springt zur passenden Seite. */
 public class TutorialScreen extends TileScreen {
+	/** Ein Kapitel; 'category' ist die Seite im Menü, -1 = keine. */
+	private record Page(String name, int category, List<String> lines) {}
+
+	private static final int LIST = 96;
 	private int page = 0;
+	private int scroll = 0;
+	private int max = 0;
 
 	public TutorialScreen(Screen parent) {
 		super(Settings.t("Tutorial", "Tutorial"), parent);
 	}
 
-	/** Jede Seite: Überschrift, dann die Zeilen. */
-	private static String[][] pages() {
-		String open = InvseeSummaryClient.openKey.getBoundKeyLocalizedText().getString();
-		String quick = InvseeSummaryClient.quickKey.getBoundKeyLocalizedText().getString();
-		return new String[][]{
-				{Settings.s("Willkommen", "Welcome"),
-						Settings.s("Mit [" + open + "] öffnest du dieses Menü.", "Press [" + open + "] to open this menu."),
-						Settings.s("Links sind die Kategorien, oben die Suche.", "Categories on the left, search on top."),
-						Settings.s("Fahr über eine Option, um sie erklärt zu bekommen.", "Hover an option to see what it does."),
-						Settings.s("Der Pfeil rechts setzt eine Option zurück.", "The arrow on the right resets an option.")},
-				{"Main",
-						Settings.s("\"Items wählen\": was gezählt werden soll.", "\"Choose items\": what gets counted."),
-						Settings.s("Die Zahlen stehen neben /invsee, Kisten", "The numbers appear next to /invsee, chests"),
-						Settings.s("und deinem Inventar.", "and your inventory."),
-						Settings.s("Größe und Position stellst du hier ein.", "Size and position are set here.")},
-				{"Combat & Visuals",
-						Settings.s("Combat: Trefferfarbe und Rüstungsfarben.", "Combat: hit color and armor colors."),
-						Settings.s("Visuals: Fadenkreuz-Editor mit Teilen-Code,", "Visuals: crosshair editor with share code,"),
-						Settings.s("Item-Designs, Schrift und Textfarbe.", "item designs, font and text color."),
-						Settings.s("Eigene Rüstung kannst du verstecken.", "You can hide your own armor.")},
-				{"Player",
-						Settings.s("Quick InvSee: [" + quick + "] öffnet /invsee.", "Quick InvSee: [" + quick + "] opens /invsee."),
-						Settings.s("Mates markierst du mit einer eigenen Taste.", "Mark mates with their own key."),
-						Settings.s("Auto Sprint und Drop-Tweaks findest du hier.", "Auto sprint and drop tweaks are here.")},
-				{Settings.s("Theme & Einstellungen", "Theme & Settings"),
-						Settings.s("Theme: Menü-Designs, Farben und Größe.", "Theme: menu designs, colors and size."),
-						Settings.s("Rechtsklick auf ein Design = Favorit.", "Right-click a design = favorite."),
-						Settings.s("Einstellungen: \"Mod aktiv\" schaltet alles ab,", "Settings: \"Mod enabled\" turns everything off,"),
-						Settings.s("z. B. auf Servern, die das nicht erlauben.", "e.g. on servers that do not allow it."),
-						Settings.s("Verbietet ein Server die Mod, entferne die Jar.", "If a server bans the mod, remove the jar.")}};
+	private static String key(KeyBinding binding) {
+		return binding.isUnbound() ? Settings.s("noch keine Taste", "no key yet")
+				: binding.getBoundKeyLocalizedText().getString();
+	}
+
+	private static List<Page> pages() {
+		String open = key(InvseeSummaryClient.openKey);
+		String quick = key(InvseeSummaryClient.quickKey);
+		String mate = key(InvseeSummaryClient.mateKey);
+		String toggle = key(InvseeSummaryClient.toggleKey);
+		return List.of(
+				new Page(Settings.s("Start", "Start"), -1, List.of(
+						Settings.s("Dieses Menü öffnest du mit der Taste: " + open + ".", "Open this menu with: " + open + "."),
+						Settings.s("Links wählst du eine Kategorie, oben rechts kannst du nach Optionen suchen.",
+								"Pick a category on the left, search for options at the top right."),
+						Settings.s("Fährst du mit der Maus über eine Option, wird sie erklärt.",
+								"Hover over an option to see what it does."),
+						Settings.s("Der Pfeil rechts neben einer Option setzt sie zurück.",
+								"The arrow next to an option resets it."))),
+				new Page(Settings.s("Item-Anzeige", "Item display"), 0, List.of(
+						Settings.s("Unter Main wählst du bei \"Items wählen\", was gezählt werden soll.",
+								"In Main, use \"Choose items\" to pick what gets counted."),
+						Settings.s("Die Anzahl steht dann neben dem InvSee, neben Kisten und neben deinem Inventar.",
+								"The counts appear next to InvSee, chests and your inventory."),
+						Settings.s("Mit \"Anzeige-Größe\" und \"Verschieben\" passt du die Kästchen an.",
+								"Use \"Display size\" and \"Move\" to adjust the boxes."),
+						Settings.s("Die Wenig-Warnung zeigt dir mit einem roten Strich, was dir ausgeht.",
+								"The low warning marks items you are running out of."))),
+				new Page("Combat", 1, List.of(
+						Settings.s("Trefferfarbe: Getroffene blinken in deiner Farbe statt in Rot.",
+								"Hit color: hit entities flash in your color instead of red."),
+						Settings.s("Turtle-Gegner werden blau, Gapple-Gegner gold. Mates werden nicht gefärbt.",
+								"Turtle enemies turn blue, gapple enemies gold. Mates are not colored."),
+						Settings.s("Herzen im InvSee: Du siehst die Leben des Spielers, dessen Inventar offen ist.",
+								"Hearts in InvSee: see the health of the player you are viewing."),
+						Settings.s("Die Rüstungs-Warnung meldet sich, bevor ein Teil kaputtgeht.",
+								"The armor warning tells you before a piece breaks."))),
+				new Page("Visuals", 2, List.of(
+						Settings.s("Im Fadenkreuz-Editor baust du dein eigenes Fadenkreuz und teilst es als Code.",
+								"Build your own crosshair in the editor and share it as a code."),
+						Settings.s("Hier änderst du auch die Designs, die Schrift und die Farbe der Zahlen.",
+								"Box designs, font and number color are here too."),
+						Settings.s("Deine eigene Rüstung kannst du ausblenden, um deinen Skin zu sehen.",
+								"Hide your own armor to see your skin."))),
+				new Page("Quick InvSee", 3, List.of(
+						Settings.s("Deine Taste dafür: " + quick + ". Der Server muss dir /invsee erlauben.",
+								"Your key: " + quick + ". The server has to allow /invsee for you."),
+						Settings.s("Bei \"Wen öffnen\" legst du fest, welchen Spieler du siehst.",
+								"\"Open whom\" decides which player you see."),
+						Settings.s("Drückst du die Taste im offenen InvSee erneut, kommt der nächste Spieler.",
+								"Press the key again inside the InvSee for the next player."),
+						Settings.s("Mates werden übersprungen. Zum Markieren: " + mate + ".",
+								"Mates are skipped. Key to mark one: " + mate + "."))),
+				new Page(Settings.s("Sprint & Drops", "Sprint & drops"), 3, List.of(
+						Settings.s("Auto Sprint: Du sprintest automatisch, sobald du vorwärts läufst.",
+								"Auto sprint: you sprint automatically when walking forward."),
+						Settings.s("Drop-Tweaks: Gesperrte Items kannst du nicht aus Versehen wegwerfen.",
+								"Drop tweaks: locked items cannot be dropped by accident."))),
+				new Page("Theme", ButtonLayout.THEME, List.of(
+						Settings.s("Hier änderst du das Aussehen dieses Menüs: Designs, Farben und Größe.",
+								"Change the look of this menu: designs, colors and size."),
+						Settings.s("Mit einem Rechtsklick merkst du dir ein Design als Favorit.",
+								"Right-click a design to mark it as a favorite."))),
+				new Page(Settings.s("Sicherheit", "Safety"), 4, List.of(
+						Settings.s("\"Mod aktiv\" schaltet alle Funktionen ab. Taste dafür: " + toggle + ".",
+								"\"Mod enabled\" turns all features off. Key for it: " + toggle + "."),
+						Settings.s("Verbietet ein Server die Mod ganz, entferne die Jar aus dem mods-Ordner.",
+								"If a server bans the mod, remove the jar from the mods folder."),
+						Settings.s("Gibt es ein Update, erscheint unten links ein gelber Knopf.",
+								"When there is an update, a yellow button appears at the bottom left."))));
 	}
 
 	@Override
 	protected void draw(DrawContext context) {
-		String[][] pages = pages();
-		int w = 300, h = 160;
-		int x = (width - w) / 2, y = Math.max(2, (height - h) / 2);
+		List<Page> pages = pages();
+		int w = Math.min(420, width - 12), h = Math.min(240, height - 8);
+		int x = (width - w) / 2, y = (height - h) / 2;
 		window(context, x, y, w, h);
-		String[] shown = pages[page];
-		text(context, Fonts.heading(shown[0]), x + 14, y + 33, w - 28, Glass.ACCENT_LIGHT);
-		for (int i = 1; i < shown.length; i++) {
-			text(context, Settings.lit(shown[i]), x + 14, y + 35 + i * 14, w - 28, Glass.TEXT);
+
+		// Kapitelliste, so hoch wie der Platz reicht
+		int step = Math.min(18, (h - 58) / pages.size());
+		for (int i = 0; i < pages.size(); i++) {
+			int index = i;
+			button(context, x + 8, y + 29 + i * step, LIST, step - 2, Settings.lit(pages.get(i).name()), i == page,
+					() -> show(index));
 		}
-		for (int i = 0; i < pages.length; i++) {
-			int dotX = x + w / 2 - pages.length * 5 + i * 10;
-			context.fill(dotX, y + h - 33, dotX + 6, y + h - 30, i == page ? Glass.ACCENT_LIGHT : Glass.LINE);
+		context.fill(x + LIST + 14, y + 29, x + LIST + 15, y + h - 30, Glass.LINE);
+
+		Page shown = pages.get(page);
+		int left = x + LIST + 22, textWidth = w - LIST - 36, room = h - 80;
+		text(context, Fonts.heading(shown.name()), left, y + 31, textWidth - 30, Glass.ACCENT_LIGHT);
+		text(context, Settings.lit((page + 1) + "/" + pages.size()), x + w - 32, y + 31, 24, Glass.MUTED);
+		int total = paragraphs(context, shown.lines(), left, y + 47, textWidth, room, scroll);
+		max = Math.max(0, total - room);
+		scroll = Math.min(scroll, max);
+		if (max > 0) {
+			int thumb = Math.max(16, room * room / total);
+			scrollbar(context, x + w - 10, y + 47, room, y + 47 + (room - thumb) * scroll / max, thumb, false);
 		}
+
 		int bottom = y + h - 24;
-		boolean last = page == pages.length - 1;
-		if (!last) {
-			button(context, x + 8, bottom, 80, 17, Settings.lit(Settings.s("Überspringen", "Skip")), false, this::close);
+		boolean last = page == pages.size() - 1;
+		button(context, x + 8, bottom, LIST, 17,
+				Settings.lit(last ? Settings.s("Schließen", "Close") : Settings.s("Überspringen", "Skip")), false, this::close);
+		if (shown.category() >= 0) {
+			if (button(context, left, bottom, 62, 17, Settings.lit(Settings.s("Zeig mir", "Show me")), false, () -> {
+				MainMenuScreen.show(shown.category());
+				close();
+			})) {
+				tooltip(Settings.t("Öffnet die passende Seite im Menü.", "Opens the matching page in the menu."));
+			}
 		}
 		if (page > 0) {
-			button(context, x + w - 152, bottom, 68, 17, Settings.lit(Settings.s("Zurück", "Back")), false, () -> page--);
+			button(context, x + w - 134, bottom, 60, 17, Settings.lit(Settings.s("Zurück", "Back")), false,
+					() -> show(page - 1));
 		}
-		button(context, x + w - 80, bottom, 72, 17,
+		button(context, x + w - 70, bottom, 62, 17,
 				Settings.lit(last ? Settings.s("Fertig", "Done") : Settings.s("Weiter", "Next")), true, () -> {
 					if (last) close();
-					else page++;
+					else show(page + 1);
 				});
+	}
+
+	private void show(int index) {
+		page = Math.max(0, Math.min(index, pages().size() - 1));
+		scroll = 0;
+	}
+
+	/** Mit den Pfeiltasten blättern. */
+	@Override
+	public boolean keyPressed(KeyInput input) {
+		if (input.isLeft()) show(page - 1);
+		else if (input.isRight()) show(page + 1);
+		else return super.keyPressed(input);
+		return true;
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+		scroll = Math.max(0, Math.min(max, scroll - (int) (vertical * 16)));
+		return true;
 	}
 
 	@Override

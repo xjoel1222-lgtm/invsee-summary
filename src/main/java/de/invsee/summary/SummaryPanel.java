@@ -28,6 +28,8 @@ public final class SummaryPanel {
 
 	/** Zeitpunkt, zu dem das Fenster geöffnet wurde. */
 	static long openedAt = 0;
+	/** Unter dieser Anzahl bekommt ein Kästchen einen roten Strich; 0 = aus. */
+	private static int lowLimit = 0;
 
 	public static void render(DrawContext context, HandledScreen<?> screen) {
 		MinecraftClient client = MinecraftClient.getInstance();
@@ -81,7 +83,9 @@ public final class SummaryPanel {
 		float eased = 1 - (1 - progress) * (1 - progress);
 		x -= Math.round((1 - eased) * 14);
 		Design.fade = eased;
+		lowLimit = own ? Settings.getInt("lowWarn", 0) : 0;
 		draw(context, items, counts, layout, x, y);
+		lowLimit = 0;
 		if (!own && Feature.SHOW_ENEMY_HEALTH.on()) {
 			PlayerEntity target = findViewedPlayer(screen, client);
 			if (target != null) drawEnemyHealth(context, client, target, x, y);
@@ -119,6 +123,11 @@ public final class SummaryPanel {
 			design.draw(context, font, items.get(i).getDefaultStack(), format(items.get(i), n), n == 0,
 					(i / layout.perColumn()) * (layout.boxWidth() + GAP),
 					(i % layout.perColumn()) * (BOX_HEIGHT + GAP), layout.boxWidth());
+			if (n < lowLimit) {
+				int bx = (i / layout.perColumn()) * (layout.boxWidth() + GAP);
+				int by = (i % layout.perColumn()) * (BOX_HEIGHT + GAP) + BOX_HEIGHT;
+				context.fill(bx, by - 2, bx + layout.boxWidth(), by, 0xFFFF4040);
+			}
 		}
 		context.getMatrices().popMatrix();
 	}
@@ -126,13 +135,18 @@ public final class SummaryPanel {
 	/** Findet den Spieler anhand des Namens im Titel des geöffneten InvSee-Fensters. */
 	private static PlayerEntity findViewedPlayer(HandledScreen<?> screen, MinecraftClient client) {
 		String title = screen.getTitle().getString().toLowerCase(Locale.ROOT);
+		PlayerEntity best = null;
+		int length = 0;
 		for (PlayerEntity player : client.world.getPlayers()) {
 			if (player == client.player) continue;
 			String name = player.getName().getString().toLowerCase(Locale.ROOT);
 			String display = player.getDisplayName().getString().toLowerCase(Locale.ROOT);
-			if (!name.isBlank() && (title.contains(name) || title.contains(display))) return player;
+			if (!name.isBlank() && name.length() > length && (title.contains(name) || title.contains(display))) {
+				best = player;
+				length = name.length();
+			}
 		}
-		return null;
+		return best;
 	}
 
 	private static void drawEnemyHealth(DrawContext context, MinecraftClient client, PlayerEntity target, int x, int y) {

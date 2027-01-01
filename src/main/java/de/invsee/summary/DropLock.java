@@ -29,6 +29,13 @@ public final class DropLock {
 		Settings.toggleInSet(KEY, Registries.ITEM.getId(item).toString());
 	}
 
+	/** Kurze Meldung, damit klar ist, warum nichts fällt. */
+	public static void blocked(ItemStack stack) {
+		MinecraftClient client = MinecraftClient.getInstance();
+		if (client.player == null) return;
+		client.player.sendMessage(Settings.lit(Settings.s("Gesperrt: ", "Locked: ") + stack.getName().getString()), true);
+	}
+
 	public static void clear() {
 		Settings.clear(KEY);
 	}
