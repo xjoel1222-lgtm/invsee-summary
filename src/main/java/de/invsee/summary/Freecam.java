@@ -49,7 +49,7 @@ public final class Freecam {
 
 	public static void toggle(MinecraftClient client) {
 		if (active) {
-			active = false;
+			stop(client, Settings.s("Freecam aus", "Freecam off"));
 			return;
 		}
 		if (!Settings.active() || client.player == null || client.world == null) return;
@@ -65,13 +65,24 @@ public final class Freecam {
 		world = client.world;
 		lastFrame = System.nanoTime();
 		active = true;
+		client.player.sendMessage(Settings.t("Freecam an", "Freecam on"), true);
+	}
+
+	private static void stop(MinecraftClient client, String message) {
+		active = false;
+		if (client.player != null) client.player.sendMessage(Settings.lit(message), true);
 	}
 
 	/** Jeden Tick: bei Schaden, Tod, Weltwechsel oder Verbot sofort zurück zur Figur. */
 	public static void tick(MinecraftClient client) {
 		if (!active) return;
+		// hurtTime meldet auch Treffer, die nur Absorptionsherzen kosten
+		if (client.player != null && (client.player.hurtTime > 0 || client.player.getHealth() < health)) {
+			stop(client, Settings.s("Freecam aus: Du nimmst Schaden!", "Freecam off: you are taking damage!"));
+			return;
+		}
 		if (!Settings.active() || client.player == null || client.world != world || !client.player.isAlive()
-				|| client.player.getHealth() < health || !allowed(client)) {
+				|| !allowed(client)) {
 			active = false;
 			return;
 		}

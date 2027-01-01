@@ -3,6 +3,7 @@ package de.invsee.summary;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
@@ -27,8 +28,20 @@ public class DesignScreen extends TileScreen {
 	private boolean dragging = false;
 	private int grab;
 
+	/** null = Design für alle Kästchen. */
+	private final Item target;
+
 	public DesignScreen(Screen parent) {
+		this(parent, null);
+	}
+
+	public DesignScreen(Screen parent, Item target) {
 		super(Settings.t("Design auswählen", "Choose design"), parent);
+		this.target = target;
+	}
+
+	private Design chosen() {
+		return target == null ? Design.current() : Design.forItem(target);
 	}
 
 	/** Nur abdunkeln: Weichzeichnen kostet bei großen Listen Leistung. */
@@ -105,7 +118,7 @@ public class DesignScreen extends TileScreen {
 
 	@Override
 	protected boolean previewForced() {
-		return hovered != null && hovered != Design.current();
+		return target == null && hovered != null && hovered != Design.current();
 	}
 
 	@Override
@@ -134,7 +147,7 @@ public class DesignScreen extends TileScreen {
 			if (mouseX >= x && mouseX < x + CARD_WIDTH && mouseY >= cardY && mouseY < cardY + CARD_HEIGHT) {
 				hovered = design;
 			}
-			boolean selected = design == Design.current();
+			boolean selected = design == chosen();
 
 			centered(context, Settings.lit((design.favorite() ? "§6★ §r" : "") + design.label()), x + CARD_WIDTH / 2, y,
 					CARD_WIDTH + 4, selected ? Glass.TEXT : Glass.SILVER);
@@ -145,9 +158,7 @@ public class DesignScreen extends TileScreen {
 			context.getMatrices().pushMatrix();
 			context.getMatrices().translate(x, cardY);
 			context.getMatrices().scale(SCALE, SCALE);
-			Design.still = design != hovered && !selected;
 			design.draw(context, textRenderer, totem, "64x", false, 0, 0, (int) (CARD_WIDTH / SCALE));
-			Design.still = false;
 			context.getMatrices().popMatrix();
 		}
 
@@ -182,7 +193,8 @@ public class DesignScreen extends TileScreen {
 				return true;
 			}
 			if (hovered != null) {
-				Design.select(hovered);
+				if (target == null) Design.select(hovered);
+				else Design.setFor(target, hovered);
 				return true;
 			}
 		}

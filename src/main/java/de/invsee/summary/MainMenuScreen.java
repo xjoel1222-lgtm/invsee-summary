@@ -9,6 +9,8 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 
+import org.lwjgl.glfw.GLFW;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,11 +51,11 @@ public class MainMenuScreen extends TileScreen {
 			Map.entry("titleFont", "color"), Map.entry("titleEffect", "animate"), Map.entry("accentFrame", "corners"),
 			Map.entry("motifStrength", "opacity"), Map.entry("animSpeed", "animate"), Map.entry("tooltips", "visuals"),
 			Map.entry("quickMessage", "player"), Map.entry("mateTeam", "player"), Map.entry("mateColor", "color"),
-			Map.entry("mateArmor", "blast"), Map.entry("matekey", "key"), Map.entry("mates", "player"), Map.entry("menuSize", "scale"), Map.entry("updateCheck", "reset"), Map.entry("checkNow", "reset"), Map.entry("mateList", "player"), Map.entry("freecamKey", "key"), Map.entry("freecamHere", "visuals"), Map.entry("freecamSpeed", "scale"), Map.entry("armorWarn", "blast"), Map.entry("lowWarn", "panel"), Map.entry("hitArmor", "blast"), Map.entry("autoSprint", "player"), Map.entry("textPick", "color"), Map.entry("modEnabled", "config"), Map.entry("togglekey", "key"), Map.entry("hitColor", "combat"), Map.entry("hitColorEditor", "color"), Map.entry("crosshair", "position"), Map.entry("crosshairEditor", "position"), Map.entry("hideHelmet", "blast"),
+			Map.entry("mateArmor", "blast"), Map.entry("matekey", "key"), Map.entry("mates", "player"), Map.entry("menuSize", "scale"), Map.entry("updateCheck", "reset"), Map.entry("checkNow", "reset"), Map.entry("menuFx", "animate"), Map.entry("boxDesign", "color"), Map.entry("itemDesigns", "panel"), Map.entry("blockView", "visuals"), Map.entry("mateList", "player"), Map.entry("freecamKey", "key"), Map.entry("freecamHere", "visuals"), Map.entry("freecamSpeed", "scale"), Map.entry("armorWarn", "blast"), Map.entry("lowWarn", "panel"), Map.entry("hitArmor", "blast"), Map.entry("autoSprint", "player"), Map.entry("textPick", "color"), Map.entry("modEnabled", "config"), Map.entry("togglekey", "key"), Map.entry("hitColor", "combat"), Map.entry("hitColorEditor", "color"), Map.entry("crosshair", "position"), Map.entry("crosshairEditor", "position"), Map.entry("hideHelmet", "blast"),
 			Map.entry("hideChest", "blast"), Map.entry("hideLegs", "blast"), Map.entry("hideBoots", "blast"));
 
 	/** Einstellungen, die mit diesem Update dazugekommen sind. */
-	private static final Set<String> NEW_IDS = Set.of("mateList", "freecamKey", "freecamHere", "freecamSpeed");
+	private static final Set<String> NEW_IDS = Set.of("menuFx", "boxDesign", "itemDesigns", "blockView", "mateList", "freecamKey", "freecamHere", "freecamSpeed");
 	private static final Set<String> NEW_DESIGNS = Set.of("ROSEGOLD", "MONDSTEIN", "WARDEN", "TRIAL", "TIEFSEE",
 			"LAVENDEL", "VULKAN", "VAPOR", "LIMETTE", "ECLIPSE", "GRAPHIT", "KARMESIN");
 
@@ -141,10 +143,24 @@ public class MainMenuScreen extends TileScreen {
 		return entry(Kind.SELECT, id, label, help, value, false, 0, 0, 0, null, action, null, reset);
 	}
 
+	/** Taste als Text; "!" davor, wenn sie schon für etwas anderes belegt ist (dann geht oft nur eins). */
+	private String keyText(KeyBinding binding) {
+		if (binding.isUnbound()) return Settings.s("keine", "none");
+		String name = binding.getBoundKeyLocalizedText().getString();
+		for (KeyBinding other : client.options.allKeys) {
+			if (other != binding && other.getBoundKeyTranslationKey().equals(binding.getBoundKeyTranslationKey())) {
+				return "§c! " + name;
+			}
+		}
+		return name;
+	}
+
 	/** Eine Tastenbelegung: anklicken, dann die neue Taste drücken. */
 	private Entry key(String id, String label, Text help, KeyBinding binding) {
+		help = help.copy().append(Settings.lit(Settings.s(" Entf löscht die Taste. Rotes ! = doppelt belegt.",
+				" Delete clears the key. Red ! = used twice.")));
 		return select(id, label, help, waitingForKey == binding ? Settings.s("Taste drücken", "Press a key")
-				: binding.getBoundKeyLocalizedText().getString(), () -> {
+				: keyText(binding), () -> {
 					waitingForKey = binding;
 					setFocused(null);
 				}, null);
@@ -174,12 +190,38 @@ public class MainMenuScreen extends TileScreen {
 		return 0;
 	}
 
+	/** Unter der Überschrift: bei Quick InvSee ein Satz, was die Taste gerade tut. */
+	private Text subtitle() {
+		if (category != 3 || tab != 0) return Settings.t("Änderungen gelten sofort.", "Changes apply immediately.");
+		if (!Feature.QUICK_INVSEE.on()) return Settings.t("Quick InvSee ist aus.", "Quick InvSee is off.");
+		if (InvseeSummaryClient.quickKey.isUnbound()) {
+			return Settings.t("Lege zuerst eine InvSee-Taste fest.", "Set an InvSee key first.");
+		}
+		String key = InvseeSummaryClient.quickKey.getBoundKeyLocalizedText().getString();
+		boolean all = Settings.getInt("quickTeam", 0) == 1;
+		String who = switch (Math.floorMod(Settings.getInt("quickMode", 0), 4)) {
+			case 1 -> all ? Settings.s("den Spieler, den du ansiehst", "the player you look at")
+					: Settings.s("den Gegner, den du ansiehst", "the enemy you look at");
+			case 2 -> all ? Settings.s("den angesehenen, sonst nächsten Spieler", "the aimed or nearest player")
+					: Settings.s("den angesehenen, sonst nächsten Gegner", "the aimed or nearest enemy");
+			case 3 -> all ? Settings.s("den Spieler mit den wenigsten Leben", "the weakest player")
+					: Settings.s("den Gegner mit den wenigsten Leben", "the weakest enemy");
+			default -> all ? Settings.s("den nächsten Spieler", "the nearest player")
+					: Settings.s("den nächsten Gegner", "the nearest enemy");
+		};
+		return Settings.lit("[" + key + "] " + Settings.s("öffnet ", "opens ") + who + ".");
+	}
+
 	private List<Section> sections(int which) {
 		List<Section> list = new ArrayList<>();
 		switch (which) {
 			case 0 -> {
 				list.add(new Section("Items & HUD", List.of(
 						List.of(open("items", Settings.s("Items wählen", "Choose items"), () -> client.setScreen(new ItemSelectScreen(this, false)))),
+						List.of(open("boxDesign", Settings.s("Design für alle Items", "Design for all items"),
+										() -> client.setScreen(new DesignScreen(this))),
+								open("itemDesigns", Settings.s("Design pro Item", "Design per item"),
+										() -> client.setScreen(new ItemDesignScreen(this)))),
 						List.of(feature(Feature.SHOW_PANEL), feature(Feature.OWN_INVENTORY)),
 						List.of(feature(Feature.HIDE_ZERO), feature(Feature.STACKS)),
 						List.of(slider("scale", Settings.s("Anzeige-Größe", "Display size"), Settings.scale(), 50, 200, 100),
@@ -247,60 +289,72 @@ public class MainMenuScreen extends TileScreen {
 								hide("hideLegs", Settings.s("Eigene Hose verstecken", "Hide own leggings")),
 								hide("hideBoots", Settings.s("Eigene Schuhe verstecken", "Hide own boots"))))));
 			}
-			case 3 -> list.add(new Section("Player", List.of(
-					List.of(key("freecamKey", Settings.s("Freecam Taste", "Freecam key"),
-									Settings.t("Kamera frei fliegen lassen. Deine Figur bleibt stehen.",
-											"Fly the camera around while your player stays put."),
-									InvseeSummaryClient.freecamKey),
-							entry(Kind.TOGGLE, "freecamHere", Settings.s("Hier erlaubt", "Allowed here"),
-									Settings.t("Nur einschalten, wenn die Regeln dieses Servers Freecam erlauben, sonst droht ein Bann.",
-											"Only turn on if this server's rules allow freecam, otherwise you risk a ban."),
-									"", Freecam.allowed(client), 0, 0, 0, null, () -> Freecam.toggleAllowed(client), null, null),
-							slider("freecamSpeed", Settings.s("Freecam-Tempo", "Freecam speed"),
-									Settings.getInt("freecamSpeed", 100), 25, 300, 100)),
-					List.of(hide("autoSprint", "Auto Sprint",
-							Settings.t("Du sprintest immer, sobald du vorwärts läufst.", "You always sprint when walking forward."))),
-					List.of(open("lock", "Drop-Tweaks", () -> client.setScreen(new ItemSelectScreen(this, true)))),
-					List.of(feature(Feature.QUICK_INVSEE),
-							choice(Kind.DROPDOWN, "quickMode", Settings.s("Wen öffnen", "Open whom"),
+			case 3 -> {
+				list.add(new Section("Quick InvSee", List.of(
+						List.of(feature(Feature.QUICK_INVSEE),
+							choice(Kind.DROPDOWN, "quickMode", Settings.s("Wen ansehen?", "Whom to view?"),
 									quickModeHelp(),
-									List.of(Settings.s("Nächster", "Nearest"), Settings.s("Angeschaut", "Aimed at"),
-											Settings.s("Automatisch", "Automatic"), Settings.s("Wenig HP", "Low HP")),
+									List.of(Settings.s("Den Nächsten", "Nearest"), Settings.s("Den ich ansehe", "Aimed at"),
+											Settings.s("Blick, sonst nah", "Aim, else near"), Settings.s("Wenig Leben", "Low health")),
 									Math.floorMod(Settings.getInt("quickMode", 0), 4), 0,
 									i -> Settings.setInt("quickMode", i)),
-							choice(Kind.SEGMENT, "quickTeam", Settings.s("Welche Spieler", "Which players"),
-									Settings.t("Gegner: Mates werden übersprungen. Alle: auch Mates.", "Enemy: mates are skipped. All: mates too."),
-									List.of(Settings.s("Gegner", "Enemy"), Settings.s("Alle", "All")),
+							choice(Kind.SEGMENT, "quickTeam", Settings.s("Wen dabei?", "Include whom?"),
+									Settings.t("Nur Gegner: Deine Mates werden übersprungen. Alle: Auch Mates werden geöffnet.",
+											"Enemies: your mates are skipped. All: mates are opened too."),
+									List.of(Settings.s("Nur Gegner", "Enemies"), Settings.s("Alle", "All")),
 									Settings.getInt("quickTeam", 0) == 1 ? 1 : 0, 0,
 									i -> Settings.setInt("quickTeam", i)),
-							choice(Kind.DROPDOWN, "quickRange", Settings.s("Reichweite", "Range"),
-									Settings.t("Wie weit entfernt der Spieler sein darf (Blöcke).",
-											"How far away the player may be (blocks)."),
-									List.of(Settings.s("Egal", "Any"), "16", "32", "64"),
+							choice(Kind.DROPDOWN, "quickRange", Settings.s("Wie weit weg?", "How far?"),
+									Settings.t("Spieler, die weiter weg sind, werden nicht geöffnet.",
+											"Players farther away are not opened."),
+									List.of(Settings.s("Egal", "Any"), Settings.s("16 Blöcke", "16 blocks"),
+											Settings.s("32 Blöcke", "32 blocks"), Settings.s("64 Blöcke", "64 blocks")),
 									Math.floorMod(Settings.getInt("quickRange", 0), QuickInvsee.RANGES.length), 0,
 									i -> Settings.setInt("quickRange", i)),
-							key("quickkey", Settings.s("Quick InvSee Taste", "Quick InvSee key"),
+							key("quickkey", Settings.s("InvSee-Taste", "InvSee key"),
 									Settings.t("Öffnet das InvSee. Im offenen InvSee erneut drücken: nächster Spieler.",
 											"Opens InvSee. Press again inside it for the next player."),
 									InvseeSummaryClient.quickKey),
 							flag("quickMessage", Settings.s("Namen einblenden", "Show name"),
-									Settings.t("Zeigt kurz den Namen des Spielers, den du öffnest.", "Briefly shows the name of the player you open."))),
-					List.of(flag("mateTeam", Settings.s("Team = Mate", "Team = mate"),
-									Settings.t("Spieler im selben Minecraft-Team sind Mates.", "Same Minecraft team counts as mate.")),
-							flag("mateColor", Settings.s("Namensfarbe = Mate", "Name color = mate"),
-									Settings.t("Gleiche Namensfarbe (nicht Weiß/Grau) zählt als Mate.",
-											"Same name color (not white/gray) counts as mate.")),
-							flag("mateArmor", Settings.s("Lederfarbe = Mate", "Leather = mate"),
-									Settings.t("Gleich gefärbte Lederrüstung zählt als Mate.",
-											"Same leather armor color counts as mate.")),
-							open("mateList", Settings.s("Mates wählen", "Choose mates"),
+									Settings.t("Zeigt kurz den Namen des Spielers, den du öffnest.", "Briefly shows the name of the player you open."))))));
+				list.add(new Section("Mates", List.of(
+						List.of(flag("mateTeam", Settings.s("Gleiches Team", "Same team"),
+									Settings.t("An: Spieler in deinem Minecraft-Team gelten als Mate.", "On: players in your team count as mates.")),
+							flag("mateColor", Settings.s("Gleiche Namensfarbe", "Same name color"),
+									Settings.t("An: Wer deine Namensfarbe hat, gilt als Mate. Weiß und Grau zählen nicht.",
+											"On: same name color counts as mate. White and gray are ignored.")),
+							flag("mateArmor", Settings.s("Gleiche Lederfarbe", "Same leather color"),
+									Settings.t("An: Wer Lederrüstung in deiner Farbe trägt, gilt als Mate.",
+											"On: leather armor in your color counts as mate.")),
+							open("mateList", Settings.s("Mates anklicken", "Click your mates"),
 									() -> client.setScreen(new MatesScreen(this))),
-							key("matekey", Settings.s("Mate markieren", "Mark mate"),
-									Settings.t("Spieler anschauen und Taste drücken: Mate an/aus.",
-											"Look at a player and press the key to toggle mate."),
+							key("matekey", Settings.s("Mate-Taste", "Mate key"),
+									Settings.t("Spieler ansehen oder sein InvSee öffnen und drücken: Er wird als Mate gemerkt.",
+											"Look at a player or open their InvSee and press: remembered as mate."),
 									InvseeSummaryClient.mateKey),
-							select("mates", Settings.s("Mate-Liste leeren", "Clear mate list"), null,
+							select("mates", Settings.s("Liste leeren", "Clear list"), null,
 									Settings.getSet("mates").size() + " Mates", () -> Settings.clear("mates"), null)))));
+				list.add(new Section("Freecam", List.of(
+						List.of(key("freecamKey", Settings.s("Freecam Taste", "Freecam key"),
+									Settings.t("Kamera frei fliegen lassen. Deine Figur bleibt stehen.",
+											"Fly the camera around while your player stays put."),
+									InvseeSummaryClient.freecamKey),
+							entry(Kind.TOGGLE, "freecamHere", Settings.s("Hier erlaubt", "Allowed here"),
+									Settings.t("Gilt für Freecam und Durchsicht. Nur einschalten, wenn der Server beides erlaubt, sonst droht ein Bann.",
+											"For freecam and see-through. Only turn on if the server allows both, otherwise you risk a ban."),
+									"", Freecam.allowed(client), 0, 0, 0, null, () -> Freecam.toggleAllowed(client), null, null),
+							entry(Kind.TOGGLE, "blockView", Settings.s("Durchsicht im Block", "See through blocks"),
+									Settings.t("Steckst du nach einer Perle in einem Block, siehst du durch die Wände. Braucht \"Hier erlaubt\".",
+											"When stuck in a block after a pearl, see through walls. Needs \"Allowed here\"."),
+									"", Settings.getBool("blockView", false), 0, 0, 0, null,
+									() -> Settings.setBool("blockView", !Settings.getBool("blockView", false)), null, null),
+							slider("freecamSpeed", Settings.s("Freecam-Tempo", "Freecam speed"),
+									Settings.getInt("freecamSpeed", 100), 25, 300, 100)))));
+				list.add(new Section(Settings.s("Extras", "Extras"), List.of(
+						List.of(hide("autoSprint", "Auto Sprint",
+							Settings.t("Du sprintest immer, sobald du vorwärts läufst.", "You always sprint when walking forward."))),
+						List.of(open("lock", "Drop-Tweaks", () -> client.setScreen(new ItemSelectScreen(this, true)))))));
+			}
 			case ButtonLayout.THEME -> {
 				// Der erste Reiter zeigt Vorschaukacheln statt Karten (siehe designs)
 				list.add(new Section(Settings.s("Menü-Designs", "Menu designs"), List.of()));
@@ -316,6 +370,8 @@ public class MainMenuScreen extends TileScreen {
 								choice(Kind.DROPDOWN, "titleEffect", Settings.s("Titel-Effekt", "Title effect"), null,
 										List.of(Settings.s("Aus", "Off"), Settings.s("Verlauf", "Gradient"), Settings.s("Welle", "Wave")),
 										TitleStyle.effect(), 1, i -> Settings.setInt("titleEffect", i)),
+								slider("menuFx", Settings.s("Menü-Effekte", "Menu effects"),
+										Settings.getInt("menuFx", 100), 0, 200, 100),
 								flag("accentFrame", Settings.s("Leuchtrahmen", "Glow frame"), null),
 								slider("motifStrength", Settings.s("Muster-Stärke", "Pattern strength"),
 										Settings.getInt("motifStrength", 100), 0, 200, 100),
@@ -517,6 +573,7 @@ public class MainMenuScreen extends TileScreen {
 	protected void draw(DrawContext context) {
 		if (barDragging) dragBar(mouseY);
 		Glass.window(context, winX, winY, winW, winH);
+		MenuFx.window(context, winX, winY, winW, winH);
 		dropdown = null;
 		int left = winX + ButtonLayout.WIDTH + 16;
 		int right = winX + winW - 9;
@@ -539,14 +596,18 @@ public class MainMenuScreen extends TileScreen {
 		context.getMatrices().popMatrix();
 	}
 
-	/** Unten links: Tutorial, Neuigkeiten und bei Bedarf das Update. */
+	/** Unten links: Erklärungen, darüber Tutorial und Neuigkeiten, bei Bedarf ganz oben das Update. */
 	private void corner(DrawContext context) {
-		int x = winX + 7, w = ButtonLayout.WIDTH, y = winY + winH - 21;
-		if (button(context, x, y - 15, w, 13, Settings.lit("Tutorial"), false,
-				() -> client.setScreen(new TutorialScreen(this)))) {
-			tooltip(Settings.t("Erklärt dir alle Bereiche der Mod.", "Explains all parts of the mod."));
+		int x = winX + 7, w = ButtonLayout.WIDTH, y = winY + winH - 21, half = (w - 2) / 2;
+		if (button(context, x, y, w, 13, Settings.lit(Settings.s("Erklärungen", "Guide")), false,
+				() -> client.setScreen(new ExplainScreen(this)))) {
+			tooltip(Settings.t("Ausführliche Infos zu jedem Thema.", "Detailed info on every topic."));
 		}
-		if (button(context, x, y, w, 13, Settings.lit(Settings.s("Neuigkeiten", "What's new")), false,
+		if (button(context, x, y - 15, half, 13, Settings.lit("Tutorial"), false,
+				() -> client.setScreen(new TutorialScreen(this)))) {
+			tooltip(Settings.t("Kurze Einführung in die Mod.", "A short introduction to the mod."));
+		}
+		if (button(context, x + half + 2, y - 15, w - half - 2, 13, Settings.lit(Settings.s("Neues", "News")), false,
 				() -> client.setScreen(new NewsScreen(this)))) {
 			tooltip(Settings.t("Was sich mit dem letzten Update geändert hat.", "What changed in the last update."));
 		}
@@ -560,9 +621,9 @@ public class MainMenuScreen extends TileScreen {
 	}
 
 	/** Springt beim nächsten Anzeigen auf diese Kategorie. */
-	static void show(int which) {
+	static void show(int which, int page) {
 		category = which;
-		tab = 0;
+		tab = page;
 	}
 
 	/** Beim ersten Öffnen das Tutorial, nach jedem Update einmal die Neuigkeiten. */
@@ -580,7 +641,7 @@ public class MainMenuScreen extends TileScreen {
 		if (query.isBlank() && !sections.isEmpty()) {
 			text(context, Fonts.heading(sections.get(0).name()), left, top + 2, right - left, Glass.TEXT);
 			boolean active = Settings.active();
-			text(context, active ? Settings.t("Änderungen gelten sofort.", "Changes apply immediately.")
+			text(context, active ? subtitle()
 					: Settings.t("Mod ist AUS (unter Einstellungen anschalten).", "Mod is OFF (turn on in Settings)."),
 					left, top + 13, right - left, active ? Glass.MUTED : 0xFFFF5555);
 			top += 27;
@@ -599,6 +660,7 @@ public class MainMenuScreen extends TileScreen {
 		}
 		scroll = Math.max(0, Math.min(scroll, contentHeight - viewHeight));
 
+		int shownCards = 0;
 		context.enableScissor(left - 1, top, right + 1, top + viewHeight);
 		int cursor = top - scroll;
 		for (Section section : sections) {
@@ -608,12 +670,16 @@ public class MainMenuScreen extends TileScreen {
 			}
 			for (List<Entry> card : section.cards()) {
 				int h = cardHeight(card);
+				// Karten schieben sich beim Seitenwechsel nacheinander herein
+				context.getMatrices().pushMatrix();
+				context.getMatrices().translate((1 - ease(pageSince + Math.min(6, shownCards++) * 45L)) * 26, 0f);
 				Glass.pane(context, left, cursor, right - left, h, 0, false);
 				int rowY = cursor + 2;
 				for (Entry entry : card) {
 					row(context, entry, left, rowY, right - left, top);
 					rowY += entry.height();
 				}
+				context.getMatrices().popMatrix();
 				cursor += h + 6;
 			}
 		}
@@ -715,9 +781,8 @@ public class MainMenuScreen extends TileScreen {
 		int button = 0xFF000000 | c[Palette.Role.BUTTON.ordinal()];
 		context.fillGradient(x, y, x + w, y + h, menu, side);
 		if (tile.style() != null) {
-			// Nur die Kachel unter der Maus bewegt sich (spart Leistung)
 			MenuStyle.motif(context, tile.style(), x, y, w, h, c[Palette.Role.ACCENT.ordinal()],
-					hover && animations() ? System.currentTimeMillis() : 1200);
+					animations() ? System.currentTimeMillis() : 1200);
 		}
 		context.fill(x, y, x + w, y + 2, accent);
 		context.fill(x + 4, y + 6, x + 18, y + h - 17, 0xC0000000 | c[Palette.Role.SIDEBAR.ordinal()]);
@@ -881,6 +946,10 @@ public class MainMenuScreen extends TileScreen {
 					"How fast the camera flies. Even faster with the sprint key.");
 			case "mateList" -> Settings.t("Alle Spieler auf dem Server anzeigen und deine Mates anklicken.",
 					"Show all players on the server and click your mates.");
+			case "menuFx" -> Settings.t("Funken, Lichtlauf, Leuchten und Klick-Wellen. 0% = aus.",
+					"Sparks, running light, glow and click ripples. 0% = off.");
+			case "boxDesign" -> Settings.t("Ein Design für alle Item-Kästchen.", "One design for all item boxes.");
+			case "itemDesigns" -> Settings.t("Jedes Item bekommt sein eigenes Design.", "Give each item its own design.");
 			case "items" -> Settings.t("Wählt, welche Items gezählt werden.", "Choose which items are counted.");
 			case "scale" -> Settings.t("Größe der Item-Kästchen.", "Size of the item boxes.");
 			case "position" -> Settings.t("Item-Kästchen mit der Maus an eine andere Stelle ziehen.", "Drag the item boxes to another spot.");
@@ -957,8 +1026,9 @@ public class MainMenuScreen extends TileScreen {
 	@Override
 	public boolean keyPressed(KeyInput input) {
 		if (waitingForKey == null) return super.keyPressed(input);
-		if (!input.isEscape()) { // Esc bricht ab
-			waitingForKey.setBoundKey(InputUtil.fromKeyCode(input));
+		if (!input.isEscape()) { // Esc bricht ab, Entf oder Rücktaste löscht die Belegung
+			boolean remove = input.getKeycode() == GLFW.GLFW_KEY_DELETE || input.getKeycode() == GLFW.GLFW_KEY_BACKSPACE;
+			waitingForKey.setBoundKey(remove ? InputUtil.UNKNOWN_KEY : InputUtil.fromKeyCode(input));
 			KeyBinding.updateKeysByCode();
 			client.options.write();
 		}

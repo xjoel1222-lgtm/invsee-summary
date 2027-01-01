@@ -3,7 +3,9 @@ package de.invsee.summary;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,10 +21,7 @@ public enum Design {
 	SAPHIR(Category.EDEL, "Saphir", "Sapphire", 0xF03868F0, 0xF0081460, 0xB0D0FF, 0xFFFFFFFF, Effect.SPARKLE),
 	TOPAS(Category.EDEL, "Topas", "Topaz", 0xF0FFB838, 0xF0904008, 0xFFF0C0, 0xFFFFFFFF, Effect.FACETS),
 	OPAL(Category.EDEL, "Opal", "Opal", 0xE8E8F8FF, 0xE8C0B0E8, 0x60E0D0, 0xFF302050, Effect.AURORA),
-	PERLE(Category.EDEL, "Perle", "Pearl", 0xF0FFF8F0, 0xF0D0C0D0, 0xFFFFFF, 0xFF503848, Effect.SHINE),
 	GOLD(Category.EDEL, "Gold", "Gold", 0xF0FFD850, 0xF0906000, 0xFFFFE0, 0xFFFFFFFF, Effect.SPARKLE),
-	KUPFER(Category.EDEL, "Kupfer", "Copper", 0xF0E08860, 0xF0683018, 0x70E0C0, 0xFFFFFFFF, Effect.SHINE),
-	EISEN(Category.EDEL, "Eisen", "Iron", 0xF0E0E0E0, 0xF0808088, 0xFFFFFF, 0xFF202028, Effect.SHINE),
 	NETHERIT(Category.MC, "Netherit", "Netherite", 0xF0504448, 0xF0141012, 0xFF9050, 0xFFF0DCCF, Effect.EMBERS),
 	OBSIDIAN(Category.MC, "Obsidian", "Obsidian", 0xF0241838, 0xF008040C, 0x7040C0, 0xFFFFFFFF, Effect.PIXELS),
 	ENDER(Category.MC, "Ender", "Ender", 0xF0145048, 0xF0061418, 0xC060FF, 0xFFE8D0FF, Effect.STARS),
@@ -35,7 +34,6 @@ public enum Design {
 	SCULK(Category.MC, "Sculk", "Sculk", 0xF0083038, 0xF0020C14, 0x20E8F0, 0xFFB0F8FF, Effect.PULSE),
 	TOTEM(Category.MC, "Totem", "Totem", 0xF0D8B028, 0xF0386018, 0x80FF60, 0xFFFFFFFF, Effect.SPARKLE),
 	PRISMARIN(Category.MC, "Prismarin", "Prismarine", 0xF058B8A8, 0xF0185058, 0xC0FFF0, 0xFFFFFFFF, Effect.WAVES),
-	ELYTRA(Category.MC, "Elytra", "Elytra", 0xF0A0A0C0, 0xF0404060, 0xE0E0FF, 0xFFFFFFFF, Effect.SHINE),
 	LAVA(Category.NATUR, "Lava", "Lava", 0xF0FF9010, 0xF0901000, 0xFFE060, 0xFFFFFFFF, Effect.FLAMES),
 	FEUER(Category.NATUR, "Feuer", "Fire", 0xF0481008, 0xF0180400, 0xFF9020, 0xFFFFFFFF, Effect.EMBERS),
 	EIS(Category.NATUR, "Eis", "Ice", 0xE8F0FCFF, 0xE888C0F0, 0xFFFFFF, 0xFF103860, Effect.SNOW),
@@ -44,7 +42,6 @@ public enum Design {
 	HERBST(Category.NATUR, "Herbst", "Autumn", 0xF0A85820, 0xF0481C08, 0xFFC040, 0xFFFFFFFF, Effect.LEAVES),
 	SAKURA(Category.NATUR, "Sakura", "Sakura", 0xF0FFC8E0, 0xF0E070A0, 0xFFFFFF, 0xFF501030, Effect.PETALS),
 	GEWITTER(Category.NATUR, "Gewitter", "Storm", 0xF0485878, 0xF0101420, 0xFFF880, 0xFFFFFFFF, Effect.LIGHTNING),
-	SUNSET(Category.NATUR, "Sunset", "Sunset", 0xF0FF8050, 0xF0502080, 0xFFD080, 0xFFFFFFFF, Effect.SHINE),
 	NORDLICHT(Category.NATUR, "Nordlicht", "Aurora", 0xF0102840, 0xF0040814, 0x40FFA0, 0xFFFFFFFF, Effect.AURORA),
 	NEON(Category.NEON, "Neon", "Neon", 0xF00A0A14, 0xF00A0A14, 0x20F0FF, 0xFF60F8FF, Effect.RUNNER),
 	PINK(Category.NEON, "Neonpink", "Neon Pink", 0xF0140812, 0xF0140812, 0xFF30C0, 0xFFFF90E0, Effect.RUNNER),
@@ -55,14 +52,12 @@ public enum Design {
 	TOXIC(Category.NEON, "Toxic", "Toxic", 0xF0182808, 0xF0081000, 0x90FF20, 0xFFD0FF90, Effect.BUBBLES),
 	LASER(Category.NEON, "Laser", "Laser", 0xF0100810, 0xF0100810, 0xFF2060, 0xFFFFFFFF, Effect.STRIPES),
 	REGENBOGEN(Category.NEON, "Bunt", "Rainbow", 0x00000000, 0x00000000, 0xFFFFFF, 0xFFFFFFFF, Effect.RAINBOW),
-	SCHWARZ(Category.DARK, "Schwarz", "Black", 0xF81C1C1C, 0xF8000000, 0x707070, 0xFFFFFFFF, Effect.SHINE),
 	GALAXIE(Category.DARK, "Galaxie", "Galaxy", 0xF0301868, 0xF0060818, 0xA0B8FF, 0xFFFFFFFF, Effect.COMET),
 	VOID(Category.DARK, "Void", "Void", 0xF8080010, 0xF8000000, 0x9060FF, 0xFFFFFFFF, Effect.STARS),
 	MITTERNACHT(Category.DARK, "Mitternacht", "Midnight", 0xF0182858, 0xF0040818, 0xFFFFC0, 0xFFFFFFFF, Effect.STARS),
 	BLUT(Category.DARK, "Blut", "Blood", 0xF0500008, 0xF0100000, 0xE01020, 0xFFFFFFFF, Effect.BUBBLES),
 	SCHATTEN(Category.DARK, "Schatten", "Shadow", 0xF0282830, 0xF0080808, 0x8080A0, 0xFFFFFFFF, Effect.PULSE),
 	CARBON(Category.DARK, "Carbon", "Carbon", 0xF0282828, 0xF0101010, 0x606060, 0xFFFFFFFF, Effect.STRIPES),
-	GLAS(Category.SPASS, "Frost", "Frost", 0x50FFFFFF, 0x18FFFFFF, 0xFFFFFF, 0xFFFFFFFF, Effect.SHINE),
 	WEIHNACHT(Category.SPASS, "Xmas", "Xmas", 0xF0B81828, 0xF00E5028, 0xFFFFFF, 0xFFFFFFFF, Effect.SNOW),
 	HALLOWEEN(Category.SPASS, "Grusel", "Spooky", 0xF0E87008, 0xF0280838, 0xFFA020, 0xFFFFE0B0, Effect.BATS),
 	LIEBE(Category.SPASS, "Liebe", "Love", 0xF0FF6090, 0xF0901040, 0xFFD0E0, 0xFFFFFFFF, Effect.HEARTS),
@@ -76,7 +71,6 @@ public enum Design {
 	VAPOR(Category.NEON, "Vaporwave", "Vaporwave", 0xF02C1858, 0xF00C0A2C, 0x50F0E0, 0xFFFFD0F4, Effect.SCAN),
 	LIMETTE(Category.NEON, "Neonlime", "Neon Lime", 0xF00C1408, 0xF00C1408, 0xB8FF20, 0xFFE8FFB0, Effect.CIRCUIT),
 	ECLIPSE(Category.DARK, "Eclipse", "Eclipse", 0xF0181018, 0xF0040206, 0xFFB040, 0xFFFFFFFF, Effect.RUNNER),
-	GRAPHIT(Category.DARK, "Graphit", "Graphite", 0xF0343840, 0xF0121418, 0xA8B4C8, 0xFFFFFFFF, Effect.SHINE),
 	KARMESIN(Category.DARK, "Karmesin", "Crimson", 0xF0280810, 0xF0080204, 0xFF3050, 0xFFFFFFFF, Effect.RUNNER),
 	EIGENES(Category.SPASS, "Eigenes", "Custom", 0x00000000, 0x00000000, 0x000000, 0xFFFFFFFF, Effect.SHINE);
 
@@ -486,6 +480,27 @@ public enum Design {
 			}
 		}
 		return current;
+	}
+
+	private static String key(Item item) {
+		return "design_" + Registries.ITEM.getId(item);
+	}
+
+	/** Eigenes Design dieses Items, sonst das allgemeine. */
+	public static Design forItem(Item item) {
+		String name = Settings.getString(key(item), "");
+		if (!name.isEmpty()) {
+			for (Design design : values()) {
+				if (design.name().equals(name)) return design;
+			}
+		}
+		return current();
+	}
+
+	/** null = wieder wie alle. */
+	public static void setFor(Item item, Design design) {
+		Settings.setString(key(item), design == null ? "" : design.name());
+		Preview.changed();
 	}
 
 	public static void select(Design design) {

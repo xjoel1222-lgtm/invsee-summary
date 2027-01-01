@@ -72,6 +72,7 @@ public abstract class TileScreen extends Screen {
 		context.getMatrices().translate(-middleX, -middleY);
 		context.getMatrices().translate(0f, (1 - ease(openedAt)) * 10);
 		draw(context);
+		MenuFx.ripples(context);
 		for (TextFieldWidget field : fields) field.setEditableColor(Glass.TEXT);
 		super.render(context, mouseX, mouseY, delta); // Suchleisten liegen über dem Glas
 		context.getMatrices().popMatrix();
@@ -105,7 +106,8 @@ public abstract class TileScreen extends Screen {
 	/** Fortschritt von 0 bis 1 seit 'start', am Ende abgebremst; ohne Animationen sofort 1. */
 	protected static float ease(long start) {
 		if (!animations()) return 1;
-		float t = Math.min(1f, (System.currentTimeMillis() - start) / duration(180f));
+		// Start in der Zukunft (versetzte Karten) zählt als "noch nicht begonnen"
+		float t = Math.max(0f, Math.min(1f, (System.currentTimeMillis() - start) / duration(180f)));
 		return 1 - (1 - t) * (1 - t);
 	}
 
@@ -174,7 +176,9 @@ public abstract class TileScreen extends Screen {
 	protected boolean button(DrawContext context, int x, int y, int w, int h, Text label, boolean selected,
 			Runnable action) {
 		boolean over = over(x, y, w, h);
-		Glass.pane(context, x, y, w, h, animate("b" + x + "," + y, over), selected);
+		float glow = animate("b" + x + "," + y, over);
+		MenuFx.glow(context, x, y, w, h, glow);
+		Glass.pane(context, x, y, w, h, glow, selected);
 		centered(context, label, x + w / 2, y + (h - 8) / 2, w - 6, Glass.TEXT);
 		area(x, y, w, h, action);
 		return over;
@@ -191,6 +195,7 @@ public abstract class TileScreen extends Screen {
 	/** Fenster mit Titel und Schließen-Knopf. */
 	protected void window(DrawContext context, int x, int y, int w, int h) {
 		Glass.window(context, x, y, w, h);
+		MenuFx.window(context, x, y, w, h);
 		text(context, Fonts.heading(title.getString()), x + 10, y + 9, w - 40, Glass.TEXT);
 		context.fill(x + 8, y + 23, x + w - 8, y + 24, Glass.LINE);
 		closeButton(context, x + w - 21, y + 5);
@@ -294,6 +299,7 @@ public abstract class TileScreen extends Screen {
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
 		if (click.button() == 0) {
+			MenuFx.click(mouseX, mouseY);
 			// zuletzt gezeichnete Bereiche liegen oben
 			for (int i = areas.size() - 1; i >= 0; i--) {
 				Area area = areas.get(i);

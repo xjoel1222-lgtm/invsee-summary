@@ -114,12 +114,12 @@ public final class SummaryPanel {
 	/** Zeichnet alle Kästchen ab der Ecke x/y (auch für die Vorschau). */
 	public static void draw(DrawContext context, List<Item> items, Map<Item, Long> counts, Layout layout, int x, int y) {
 		TextRenderer font = MinecraftClient.getInstance().textRenderer;
-		Design design = Design.preview != null ? Design.preview : Design.current();
 		context.getMatrices().pushMatrix();
 		context.getMatrices().translate(x, y);
 		context.getMatrices().scale(layout.scale(), layout.scale());
 		for (int i = 0; i < items.size(); i++) {
 			long n = counts.getOrDefault(items.get(i), 0L);
+			Design design = Design.preview != null ? Design.preview : Design.forItem(items.get(i));
 			design.draw(context, font, items.get(i).getDefaultStack(), format(items.get(i), n), n == 0,
 					(i / layout.perColumn()) * (layout.boxWidth() + GAP),
 					(i % layout.perColumn()) * (BOX_HEIGHT + GAP), layout.boxWidth());

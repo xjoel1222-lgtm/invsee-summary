@@ -57,6 +57,7 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			HitColor.tick(client);
 			AutoSprint.tick(client);
 			Freecam.tick(client);
+			BlockView.tick(client);
 			while (freecamKey.wasPressed()) {
 				if (client.currentScreen == null) Freecam.toggle(client);
 			}
