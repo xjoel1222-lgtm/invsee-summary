@@ -79,6 +79,12 @@ public class TutorialScreen extends TileScreen {
 								"Auto sprint: you sprint automatically when walking forward."),
 						Settings.s("Drop-Tweaks: Gesperrte Items kannst du nicht aus Versehen wegwerfen.",
 								"Drop tweaks: locked items cannot be dropped by accident."))),
+				new Page("Freecam", 3, List.of(
+						Settings.s("Lege unter Player eine Freecam-Taste fest. Deine Figur bleibt stehen, nur die Kamera fliegt.",
+								"Set a freecam key under Player. Your player stays put, only the camera flies."),
+						Settings.s("Auf Servern musst du \"Hier erlaubt\" einschalten. Mach das nur, wenn die Regeln es erlauben.",
+								"On servers, turn on \"Allowed here\". Only do this if the rules allow it."),
+						Settings.s("Bei Schaden springt die Kamera sofort zurück.", "Taking damage brings the camera back at once."))),
 				new Page("Theme", ButtonLayout.THEME, List.of(
 						Settings.s("Hier änderst du das Aussehen dieses Menüs: Designs, Farben und Größe.",
 								"Change the look of this menu: designs, colors and size."),

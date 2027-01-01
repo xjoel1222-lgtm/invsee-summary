@@ -25,6 +25,7 @@ public class InvseeSummaryClient implements ClientModInitializer {
 	static KeyBinding quickKey;
 	static KeyBinding mateKey;
 	static KeyBinding toggleKey;
+	static KeyBinding freecamKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -37,6 +38,9 @@ public class InvseeSummaryClient implements ClientModInitializer {
 				"key.invseesummary.mate", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.invseesummary.toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+
+		freecamKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+				"key.invseesummary.freecam", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
 		Updater.check();
 
@@ -52,6 +56,10 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			EnemyGlow.tick(client);
 			HitColor.tick(client);
 			AutoSprint.tick(client);
+			Freecam.tick(client);
+			while (freecamKey.wasPressed()) {
+				if (client.currentScreen == null) Freecam.toggle(client);
+			}
 			if (pending[0] != null) {
 				if (client.currentScreen == pending[0]) client.setScreen(new MainMenuScreen(pending[0]));
 				pending[0] = null;
@@ -103,10 +111,20 @@ public class InvseeSummaryClient implements ClientModInitializer {
 				if (openKey.matchesKey(input) && !typing(container)) pending[0] = container;
 				// Im per Taste geöffneten InvSee: nochmal drücken = nächster Spieler
 				if (quickKey.matchesKey(input) && QuickInvsee.opened(container)) QuickInvsee.next(client);
+				if (mateKey.matchesKey(input) && QuickInvsee.opened(container)) QuickInvsee.markViewed(client);
 			});
 
-			ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, delta) ->
-					SummaryPanel.render(context, container));
+			ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, delta) -> {
+				SummaryPanel.render(context, container);
+				if (Settings.active() && QuickInvsee.opened(container)) {
+					String hint = mateKey.isUnbound()
+							? Settings.s("Dein Mate? Lege im Menü eine Mate-Taste fest.", "Your mate? Set a mate key in the menu.")
+							: Settings.s("Dein Mate? Drück ", "Your mate? Press ") + mateKey.getBoundKeyLocalizedText().getString();
+					context.drawText(client.textRenderer, Settings.lit(hint),
+							(context.getScaledWindowWidth() - client.textRenderer.getWidth(Settings.lit(hint))) / 2, 6,
+							0xFFFFD21E, true);
+				}
+			});
 		});
 	}
 

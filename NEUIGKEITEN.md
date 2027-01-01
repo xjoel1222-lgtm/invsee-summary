@@ -1,29 +1,9 @@
-- Fadenkreuz-Code: Beim Einfügen wird der Code jetzt auch erkannt, wenn Zeichen oder Text drumherum stehen, und das Fadenkreuz wird direkt eingeschaltet.
+- Mates wählen: Unter Player siehst du alle Spieler auf dem Server und klickst deine Mates an. Quick InvSee überspringt sie dann.
 
-- Rüstungs-Warnung: Unter Combat stellst du ein, ab wie viel Prozent Haltbarkeit die Mod dich unter dem Fadenkreuz warnt.
+- Doch ein Mate geöffnet? Drück im InvSee die Mate-Taste, dann merkt sich die Mod den Spieler und zeigt sofort den nächsten.
 
-- Wenig-Warnung: Hast du von einem Item weniger als eingestellt, bekommt das Kästchen in deinem Inventar einen roten Strich.
+- Bessere Erkennung: Die Namensfarbe wird jetzt in der Spielerliste und über dem Kopf geprüft.
 
-- Jetzt suchen: In den Einstellungen kannst du sofort nach einem Update schauen, ohne neu zu starten.
+- Freecam: Lege unter Player eine Taste fest, dann fliegt nur die Kamera, während deine Figur stehen bleibt. Bei Schaden springt sie sofort zurück.
 
-- Drop-Tweaks: Hält die Mod ein gesperrtes Item fest, zeigt sie dir das jetzt an.
-
-- Herzen im InvSee: Bei ähnlichen Namen wird jetzt der richtige Spieler angezeigt.
-
-- Neues Tutorial: Links wählst du ein Kapitel, mit "Zeig mir" springst du direkt zur passenden Seite, und mit den Pfeiltasten kannst du blättern.
-
-- Knöpfe mit Namen: Statt ? und ! steht unten links jetzt Tutorial und Neuigkeiten.
-
-- Suche: Findet sie nichts, sagt dir das Menü das jetzt.
-
-- Verständlichere Namen: Viele Optionen heißen jetzt klarer, zum Beispiel wählst du bei Quick InvSee unter "Wen öffnen" zwischen Nächster, Angeschaut, Automatisch und Wenig HP. Lange Erklärungen werden umgebrochen.
-
-- Kein ungewolltes Öffnen mehr: Wenn du im Rezeptbuch etwas suchst und die Menü-Taste tippst, bleibt das Mod-Menü zu. Auch das Update-Fenster erscheint nicht mehr von selbst, stattdessen siehst du den gelben Update-Knopf.
-
-- Quick InvSee durchschalten: Drückst du die Taste im geöffneten InvSee noch einmal, siehst du den nächsten Spieler.
-
-- Bessere Blick-Erkennung: Spieler, die direkt vor dir stehen, werden jetzt zuverlässiger erkannt.
-
-- Klare Meldung: Gelten alle Spieler in Reichweite als Mates, sagt dir die Mod das jetzt.
-
-- Mates leuchten nicht mehr: Die Turtle- und Gapple-Färbung erkennt Mates jetzt genauso wie Quick InvSee, also auch an Namens- und Rüstungsfarbe.
+- Nur mit Erlaubnis: Auf jedem Server ist die Freecam gesperrt, bis du dort "Hier erlaubt" einschaltest. Mach das nur, wenn die Server-Regeln es erlauben, sonst droht ein Bann.

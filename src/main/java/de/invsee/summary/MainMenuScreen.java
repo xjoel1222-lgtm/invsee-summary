@@ -49,11 +49,11 @@ public class MainMenuScreen extends TileScreen {
 			Map.entry("titleFont", "color"), Map.entry("titleEffect", "animate"), Map.entry("accentFrame", "corners"),
 			Map.entry("motifStrength", "opacity"), Map.entry("animSpeed", "animate"), Map.entry("tooltips", "visuals"),
 			Map.entry("quickMessage", "player"), Map.entry("mateTeam", "player"), Map.entry("mateColor", "color"),
-			Map.entry("mateArmor", "blast"), Map.entry("matekey", "key"), Map.entry("mates", "player"), Map.entry("menuSize", "scale"), Map.entry("updateCheck", "reset"), Map.entry("checkNow", "reset"), Map.entry("armorWarn", "blast"), Map.entry("lowWarn", "panel"), Map.entry("hitArmor", "blast"), Map.entry("autoSprint", "player"), Map.entry("textPick", "color"), Map.entry("modEnabled", "config"), Map.entry("togglekey", "key"), Map.entry("hitColor", "combat"), Map.entry("hitColorEditor", "color"), Map.entry("crosshair", "position"), Map.entry("crosshairEditor", "position"), Map.entry("hideHelmet", "blast"),
+			Map.entry("mateArmor", "blast"), Map.entry("matekey", "key"), Map.entry("mates", "player"), Map.entry("menuSize", "scale"), Map.entry("updateCheck", "reset"), Map.entry("checkNow", "reset"), Map.entry("mateList", "player"), Map.entry("freecamKey", "key"), Map.entry("freecamHere", "visuals"), Map.entry("freecamSpeed", "scale"), Map.entry("armorWarn", "blast"), Map.entry("lowWarn", "panel"), Map.entry("hitArmor", "blast"), Map.entry("autoSprint", "player"), Map.entry("textPick", "color"), Map.entry("modEnabled", "config"), Map.entry("togglekey", "key"), Map.entry("hitColor", "combat"), Map.entry("hitColorEditor", "color"), Map.entry("crosshair", "position"), Map.entry("crosshairEditor", "position"), Map.entry("hideHelmet", "blast"),
 			Map.entry("hideChest", "blast"), Map.entry("hideLegs", "blast"), Map.entry("hideBoots", "blast"));
 
 	/** Einstellungen, die mit diesem Update dazugekommen sind. */
-	private static final Set<String> NEW_IDS = Set.of("armorWarn", "lowWarn", "checkNow");
+	private static final Set<String> NEW_IDS = Set.of("mateList", "freecamKey", "freecamHere", "freecamSpeed");
 	private static final Set<String> NEW_DESIGNS = Set.of("ROSEGOLD", "MONDSTEIN", "WARDEN", "TRIAL", "TIEFSEE",
 			"LAVENDEL", "VULKAN", "VAPOR", "LIMETTE", "ECLIPSE", "GRAPHIT", "KARMESIN");
 
@@ -248,6 +248,16 @@ public class MainMenuScreen extends TileScreen {
 								hide("hideBoots", Settings.s("Eigene Schuhe verstecken", "Hide own boots"))))));
 			}
 			case 3 -> list.add(new Section("Player", List.of(
+					List.of(key("freecamKey", Settings.s("Freecam Taste", "Freecam key"),
+									Settings.t("Kamera frei fliegen lassen. Deine Figur bleibt stehen.",
+											"Fly the camera around while your player stays put."),
+									InvseeSummaryClient.freecamKey),
+							entry(Kind.TOGGLE, "freecamHere", Settings.s("Hier erlaubt", "Allowed here"),
+									Settings.t("Nur einschalten, wenn die Regeln dieses Servers Freecam erlauben, sonst droht ein Bann.",
+											"Only turn on if this server's rules allow freecam, otherwise you risk a ban."),
+									"", Freecam.allowed(client), 0, 0, 0, null, () -> Freecam.toggleAllowed(client), null, null),
+							slider("freecamSpeed", Settings.s("Freecam-Tempo", "Freecam speed"),
+									Settings.getInt("freecamSpeed", 100), 25, 300, 100)),
 					List.of(hide("autoSprint", "Auto Sprint",
 							Settings.t("Du sprintest immer, sobald du vorwärts läufst.", "You always sprint when walking forward."))),
 					List.of(open("lock", "Drop-Tweaks", () -> client.setScreen(new ItemSelectScreen(this, true)))),
@@ -283,6 +293,8 @@ public class MainMenuScreen extends TileScreen {
 							flag("mateArmor", Settings.s("Lederfarbe = Mate", "Leather = mate"),
 									Settings.t("Gleich gefärbte Lederrüstung zählt als Mate.",
 											"Same leather armor color counts as mate.")),
+							open("mateList", Settings.s("Mates wählen", "Choose mates"),
+									() -> client.setScreen(new MatesScreen(this))),
 							key("matekey", Settings.s("Mate markieren", "Mark mate"),
 									Settings.t("Spieler anschauen und Taste drücken: Mate an/aus.",
 											"Look at a player and press the key to toggle mate."),
@@ -448,7 +460,7 @@ public class MainMenuScreen extends TileScreen {
 			case 0 -> Settings.s("Item-Anzeige und ihre Einstellungen", "Item display and its settings");
 			case 1 -> Settings.s("Trefferfarbe und Rüstungsfarben", "Hit color and armor colors");
 			case 2 -> Settings.s("Fadenkreuz, Designs, Rüstung verstecken", "Crosshair, designs, hide armor");
-			case 3 -> Settings.s("Auto Sprint, Quick InvSee, Mates", "Auto sprint, Quick InvSee, mates");
+			case 3 -> Settings.s("Freecam, Auto Sprint, Quick InvSee, Mates", "Freecam, auto sprint, Quick InvSee, mates");
 			case ButtonLayout.THEME -> Settings.s("Aussehen dieses Menüs", "Look of this menu");
 			default -> Settings.s("Sprache, Tasten, Mod an/aus", "Language, keys, mod on/off");
 		};
@@ -865,6 +877,10 @@ public class MainMenuScreen extends TileScreen {
 		return switch (id) {
 			case "armorWarn" -> Settings.t("Warnt, wenn ein Rüstungsteil so wenig Haltbarkeit hat. 0% = aus.",
 					"Warns when an armor piece drops to this durability. 0% = off.");
+			case "freecamSpeed" -> Settings.t("Wie schnell die Kamera fliegt. Mit der Sprint-Taste noch schneller.",
+					"How fast the camera flies. Even faster with the sprint key.");
+			case "mateList" -> Settings.t("Alle Spieler auf dem Server anzeigen und deine Mates anklicken.",
+					"Show all players on the server and click your mates.");
 			case "items" -> Settings.t("Wählt, welche Items gezählt werden.", "Choose which items are counted.");
 			case "scale" -> Settings.t("Größe der Item-Kästchen.", "Size of the item boxes.");
 			case "position" -> Settings.t("Item-Kästchen mit der Maus an eine andere Stelle ziehen.", "Drag the item boxes to another spot.");
@@ -969,6 +985,7 @@ public class MainMenuScreen extends TileScreen {
 		InvseeSummaryClient.quickKey.setBoundKey(InvseeSummaryClient.quickKey.getDefaultKey());
 		InvseeSummaryClient.mateKey.setBoundKey(InvseeSummaryClient.mateKey.getDefaultKey());
 		InvseeSummaryClient.toggleKey.setBoundKey(InvseeSummaryClient.toggleKey.getDefaultKey());
+		InvseeSummaryClient.freecamKey.setBoundKey(InvseeSummaryClient.freecamKey.getDefaultKey());
 		KeyBinding.updateKeysByCode();
 		client.options.write();
 	}

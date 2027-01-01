@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,6 +24,7 @@ public final class QuickInvsee {
 	private static final Set<UUID> SEEN = new HashSet<>(); // beim Durchschalten schon gezeigt
 	private static long waiting = 0;
 	private static Screen window = null;
+	private static String viewed = null; // zuletzt geöffneter Spieler
 
 	/** Taste im Spiel: Spieler nach dem eingestellten Modus öffnen. */
 	public static void run(MinecraftClient client) {
@@ -38,6 +40,17 @@ public final class QuickInvsee {
 		if (players.stream().allMatch(p -> SEEN.contains(p.getUuid()))) SEEN.clear(); // von vorne
 		players.removeIf(p -> SEEN.contains(p.getUuid()));
 		open(client, Settings.getInt("quickMode", 0) == 3 ? weakest(players) : nearest(client, players));
+	}
+
+	/** Mate-Taste im offenen InvSee: Das ist mein Mate, merken und gleich den nächsten zeigen. */
+	public static void markViewed(MinecraftClient client) {
+		if (viewed == null || !Settings.active() || client.player == null) return;
+		String key = viewed.toLowerCase(Locale.ROOT);
+		if (!Settings.getSet("mates").contains(key)) Settings.toggleInSet("mates", key);
+		client.player.sendMessage(Settings.lit(viewed + Settings.s(" ist jetzt dein Mate.", " is now your mate.")), true);
+		viewed = null;
+		last = 0; // sofort weiter, ohne Wartezeit
+		next(client);
 	}
 
 	/** Merkt sich das Fenster, das nach unserem Befehl aufgeht. */
@@ -69,6 +82,7 @@ public final class QuickInvsee {
 		}
 		last = waiting = System.currentTimeMillis();
 		SEEN.add(target.getUuid());
+		viewed = target.getNameForScoreboard();
 		if (Settings.getBool("quickMessage", true)) {
 			client.player.sendMessage(Settings.lit("InvSee: " + target.getNameForScoreboard()), true);
 		}

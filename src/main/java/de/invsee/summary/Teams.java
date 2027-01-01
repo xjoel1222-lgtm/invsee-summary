@@ -10,6 +10,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Optional;
@@ -28,10 +29,8 @@ public final class Teams {
 		if (Settings.getSet("mates").contains(key(player))) return true;
 		PlayerEntity self = client.player;
 		if (Settings.getBool("mateTeam", true) && self.isTeammate(player)) return true;
-		if (Settings.getBool("mateColor", true)) {
-			Integer own = nameColor(client, self);
-			if (own != null && own.equals(nameColor(client, player))) return true;
-		}
+		if (Settings.getBool("mateColor", true)
+				&& !Collections.disjoint(nameColors(client, self), nameColors(client, player))) return true;
 		if (Settings.getBool("mateArmor", true)) {
 			Set<Integer> own = armorColors(self);
 			own.retainAll(armorColors(player));
@@ -45,19 +44,29 @@ public final class Teams {
 		return player.getNameForScoreboard().toLowerCase(Locale.ROOT);
 	}
 
-	/** Farbe des Namens in der Spielerliste; null, wenn er weiß oder grau ist (das sagt nichts aus). */
-	private static Integer nameColor(MinecraftClient client, PlayerEntity player) {
+	/**
+	 * Farben des Namens in der Spielerliste und über dem Kopf; manche Server färben nur eines davon.
+	 * Weiß und Grau sagen nichts aus und zählen nicht.
+	 */
+	private static Set<Integer> nameColors(MinecraftClient client, PlayerEntity player) {
+		Set<Integer> colors = new HashSet<>();
 		PlayerListEntry entry = client.player.networkHandler.getPlayerListEntry(player.getUuid());
-		Text shown = entry != null && entry.getDisplayName() != null ? entry.getDisplayName() : player.getDisplayName();
 		String name = player.getNameForScoreboard();
+		if (entry != null && entry.getDisplayName() != null) addColor(colors, entry.getDisplayName(), name);
+		addColor(colors, player.getDisplayName(), name);
+		if (player.getScoreboardTeam() != null) {
+			Integer team = player.getScoreboardTeam().getColor().getColorValue();
+			if (team != null) colors.add(team);
+		}
+		colors.removeIf(color -> color == 0xFFFFFF || color == 0xAAAAAA || color == 0x555555);
+		return colors;
+	}
+
+	private static void addColor(Set<Integer> colors, Text shown, String name) {
 		Integer color = shown.visit((style, part) -> part.contains(name) && style.getColor() != null
 				? Optional.of(style.getColor().getRgb()) : Optional.<Integer>empty(), Style.EMPTY).orElse(null);
 		if (color == null) color = legacyColor(shown.getString(), name);
-		if (color == null && player.getScoreboardTeam() != null) {
-			color = player.getScoreboardTeam().getColor().getColorValue();
-		}
-		if (color == null || color == 0xFFFFFF || color == 0xAAAAAA || color == 0x555555) return null;
-		return color;
+		if (color != null) colors.add(color);
 	}
 
 	/** Letzter Farbcode (§c usw.) vor dem Namen. */

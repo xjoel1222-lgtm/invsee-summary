@@ -10,7 +10,8 @@ public final class AutoSprint {
 
 	public static void tick(MinecraftClient client) {
 		if (client.player == null || client.currentScreen != null) return;
-		boolean wanted = Settings.active() && Settings.getBool("autoSprint", false);
+		boolean wanted = Settings.active() && Settings.getBool("autoSprint", false)
+				&& !Freecam.active(); // sonst wäre die Freecam immer im Schnellflug
 		if (wanted) {
 			// Bei "Sprinten umschalten" bleibt die Taste an, sonst wird sie einfach gehalten
 			if (!client.options.sprintKey.isPressed()) client.options.sprintKey.setPressed(true);
