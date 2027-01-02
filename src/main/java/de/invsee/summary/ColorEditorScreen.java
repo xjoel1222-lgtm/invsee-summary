@@ -153,6 +153,12 @@ public class ColorEditorScreen extends TileScreen {
 		}
 		int rows = 6;
 		listScroll = Math.max(0, Math.min(listScroll, names.size() - rows));
+		int max = names.size() - rows;
+		if (max > 0) {
+			int track = rows * 15 - 1;
+			dragScrollbar(context, x + w + 1, y + 11, track, Math.max(12, track * rows / names.size()), listScroll, max,
+					v -> listScroll = v);
+		}
 		for (int i = listScroll; i < names.size() && i < listScroll + rows; i++) {
 			String entry = names.get(i);
 			int rowY = y + 11 + (i - listScroll) * 15;

@@ -1,14 +1,19 @@
 package de.invsee.summary;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
 
 /** Vorspann beim ersten Öffnen nach dem Spielstart: Funkenwirbel, Lichtblitz, Explosion; danach geht das Menü auf. */
 public final class Intro {
-	private static final long LENGTH = 2500;
+	private static final long LENGTH = 2900;
 	private static final long FLASH = 900; // hier treffen sich die Funken
 
 	private static boolean played = false;
 	private static long start = 0;
+	private static int sounds = 0; // wie viele Töne dieser Durchlauf schon gespielt hat
 
 	private Intro() {}
 
@@ -16,12 +21,33 @@ public final class Intro {
 	public static void begin() {
 		if (played) return;
 		played = true;
-		if (Settings.getBool("intro", true) && MenuFx.strength() > 0) start = System.currentTimeMillis();
+		if (Settings.getBool("intro", true) && MenuFx.strength() > 0) replay();
 	}
 
-	/** Nochmal ansehen (Knopf unter Menü-Look). */
+	/** Von vorne abspielen (auch der Knopf unten rechts). */
 	public static void replay() {
 		start = System.currentTimeMillis();
+		sounds = 0;
+	}
+
+	private static void sound(String id, float pitch, float volume) {
+		if (!Settings.getBool("introSound", true)) return;
+		MinecraftClient.getInstance().getSoundManager().play(
+				PositionedSoundInstance.ui(SoundEvent.of(Identifier.of("minecraft", id)), pitch, volume));
+	}
+
+	/** Jeder Ton genau einmal, sobald sein Moment erreicht ist. */
+	private static void playSounds(long time) {
+		if (sounds == 0) {
+			sounds = 1;
+			sound("block.beacon.activate", 1.6f, 0.7f);
+		} else if (sounds == 1 && time >= FLASH) {
+			sounds = 2;
+			sound("entity.firework_rocket.large_blast", 0.8f, 0.8f);
+		} else if (sounds == 2 && time >= FLASH + 700) {
+			sounds = 3;
+			sound("block.amethyst_block.chime", 1.2f, 1.0f);
+		}
 	}
 
 	public static boolean running() {
@@ -43,6 +69,7 @@ public final class Intro {
 	/** window = {x, y, Breite, Höhe} des Menüs, dessen Rahmen am Ende gezeichnet wird. */
 	public static void draw(DrawContext context, int width, int height, int[] window) {
 		long time = System.currentTimeMillis() - start;
+		playSounds(time);
 		float out = 1 - clamp((time - (LENGTH - 400)) / 400f); // am Ende ausblenden
 		int cx = width / 2, cy = height / 2;
 		int accent = Glass.ACCENT_LIGHT;
@@ -66,6 +93,18 @@ public final class Intro {
 					int px = cx + (int) (Math.cos(angle) * radius);
 					int py = cy + (int) (Math.sin(angle) * radius);
 					context.fill(px, py, px + 1, py + 1, color(0xFFFFFF, 150 * t * at * (1 - k / 10f)));
+				}
+			}
+			// Drei Ringe aus Punkten kreisen um den Kern und ziehen sich zusammen
+			for (int ring = 0; ring < 3; ring++) {
+				double radius = (95 - ring * 24) * (1 - 0.75 * t * t);
+				double tilt = ring * Math.PI / 3;
+				for (int i = 0; i < 48; i++) {
+					double a = i * Math.PI / 24 + t * (ring % 2 == 0 ? 7 : -7);
+					double ex = Math.cos(a) * radius, ey = Math.sin(a) * radius * 0.35;
+					int px = cx + (int) (ex * Math.cos(tilt) - ey * Math.sin(tilt));
+					int py = cy + (int) (ex * Math.sin(tilt) + ey * Math.cos(tilt));
+					context.fill(px, py, px + 2, py + 2, color(ring == 1 ? 0xFFFFFF : accent, 200 * t * (i % 12 + 4) / 16f));
 				}
 			}
 			double reach = Math.max(width, height) * 0.6;
@@ -136,8 +175,21 @@ public final class Intro {
 				context.fill(px, py, px + 2, py + 2, color(i % 3 == 0 ? 0xFFFFFF : accent, 255 * (1 - burst)));
 			}
 		}
+		// Kleine Kacheln fliegen von außen herbei und setzen das Menü zusammen
+		int wx = window[0], wy = window[1], ww = window[2], wh = window[3];
+		for (int i = 0; i < 96; i++) {
+			float at = clamp((since - 450 - (i * 37 % 96) * 5) / 550f);
+			if (at <= 0) continue;
+			float in = 1 - (1 - at) * (1 - at) * (1 - at);
+			int tileW = ww / 12, tileH = wh / 8;
+			int tx = wx + i % 12 * tileW, ty = wy + i / 12 * tileH;
+			int px = (int) (tx + (tx + tileW / 2 - cx) * 2.5f * (1 - in));
+			int py = (int) (ty + (ty + tileH / 2 - cy) * 2.5f * (1 - in));
+			context.fill(px + 1, py + 1, px + tileW - 1, py + tileH - 1, color(Glass.MENU, 235 * at * out));
+			context.fill(px + 1, py + 1, px + tileW - 1, py + 2, color(accent, 200 * (1 - at * 0.7f) * out));
+		}
 		// Zum Schluss zeichnen zwei Lichtpunkte den Rahmen des Menüs
-		float frame = clamp((since - 650) / 750f);
+		float frame = clamp((since - 900) / 750f);
 		if (frame > 0) {
 			float eased = 1 - (1 - frame) * (1 - frame);
 			int x = window[0], y = window[1], w = window[2], h = window[3];
@@ -157,7 +209,7 @@ public final class Intro {
 		}
 		context.getMatrices().popMatrix();
 		// Kurzer heller Blitz
-		if (since < 220) context.fill(0, 0, width, height, color(0xFFFFFF, 150 * (1 - since / 220f)));
+		if (since < 220) context.fill(0, 0, width, height, color(0xFFFFFF, 110 * (1 - since / 220f)));
 	}
 
 	private static void line(DrawContext context, int x1, int y1, int x2, int y2, int color) {

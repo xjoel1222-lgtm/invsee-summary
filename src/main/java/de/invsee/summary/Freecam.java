@@ -115,6 +115,10 @@ public final class Freecam {
 		return pos;
 	}
 
+	public static Vec3d position() {
+		return pos;
+	}
+
 	public static float yaw() {
 		return yaw;
 	}

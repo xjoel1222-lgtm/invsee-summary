@@ -23,7 +23,7 @@ public class NewsScreen extends TileScreen {
 		scroll = Math.min(scroll, max);
 		if (max > 0) {
 			int thumb = Math.max(16, room * room / total);
-			scrollbar(context, x + w - 10, y + 32, room, y + 32 + (room - thumb) * scroll / max, thumb, false);
+			dragScrollbar(context, x + w - 10, y + 32, room, thumb, scroll, max, v -> scroll = v);
 		}
 		button(context, x + w / 2 - 50, y + h - 24, 100, 17, Settings.lit(Settings.s("Schließen", "Close")), true, this::close);
 	}

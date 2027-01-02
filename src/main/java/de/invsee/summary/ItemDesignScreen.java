@@ -35,6 +35,11 @@ public class ItemDesignScreen extends TileScreen {
 		max = Math.max(0, (items.size() + 1) / 2 - rows);
 		scroll = Math.min(scroll, max);
 		int column = (w - 22) / 2;
+		if (max > 0) {
+			int track = rows * 36 - 4;
+			dragScrollbar(context, x + w - 7, y + 41, track, Math.max(12, track * rows / (rows + max)), scroll, max,
+					v -> scroll = v);
+		}
 		for (int i = scroll * 2; i < Math.min(items.size(), (scroll + rows) * 2); i++) {
 			Item item = items.get(i);
 			int bx = x + 8 + (i % 2) * (column + 6), by = y + 41 + (i / 2 - scroll) * 36;

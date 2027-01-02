@@ -190,7 +190,7 @@ public final class SummaryPanel {
 			if (player == client.player) continue;
 			String name = player.getName().getString().toLowerCase(Locale.ROOT);
 			String display = player.getDisplayName().getString().toLowerCase(Locale.ROOT);
-			if (!name.isBlank() && name.length() > length && (title.contains(name) || title.contains(display))) {
+			if (!name.isBlank() && name.length() > length && (title.contains(name) || !display.isBlank() && title.contains(display))) {
 				best = player;
 				length = name.length();
 			}

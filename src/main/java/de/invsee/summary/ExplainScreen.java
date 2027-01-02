@@ -241,7 +241,7 @@ public class ExplainScreen extends TileScreen {
 		scroll = Math.min(scroll, max);
 		if (max > 0) {
 			int thumb = Math.max(16, room * room / total);
-			scrollbar(context, x + w - 10, top, room, top + (room - thumb) * scroll / max, thumb, false);
+			dragScrollbar(context, x + w - 10, top, room, thumb, scroll, max, v -> scroll = v);
 		}
 	}
 

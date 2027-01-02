@@ -124,7 +124,7 @@ public class TutorialScreen extends TileScreen {
 		scroll = Math.min(scroll, max);
 		if (max > 0) {
 			int thumb = Math.max(16, room * room / total);
-			scrollbar(context, x + w - 10, y + 47, room, y + 47 + (room - thumb) * scroll / max, thumb, false);
+			dragScrollbar(context, x + w - 10, y + 47, room, thumb, scroll, max, v -> scroll = v);
 		}
 
 		int bottom = y + h - 24;

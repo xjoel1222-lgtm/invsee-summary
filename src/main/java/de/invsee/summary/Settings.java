@@ -9,6 +9,7 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -58,8 +59,13 @@ public final class Settings {
 
 	private static void save() {
 		INTS.clear();
-		try (Writer writer = Files.newBufferedWriter(FILE)) {
-			values().store(writer, "Invsee Summary");
+		// Erst daneben schreiben, dann ersetzen: bei einem Absturz bleiben die alten Einstellungen erhalten
+		Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
+		try {
+			try (Writer writer = Files.newBufferedWriter(temp)) {
+				values().store(writer, "Invsee Summary");
+			}
+			Files.move(temp, FILE, StandardCopyOption.REPLACE_EXISTING);
 		} catch (IOException e) {
 			System.err.println("[Invsee Summary] Einstellungen konnten nicht gespeichert werden: " + e);
 		}
@@ -73,6 +79,14 @@ public final class Settings {
 	public static void reset() {
 		values().clear();
 		SETS.clear();
+		save();
+	}
+
+	/** Schreibt nur, wenn sich wirklich etwas ändert (Regler rufen das bei jedem Bild auf). */
+	private static void put(String key, String value) {
+		if (value.equals(values().getProperty(key))) return;
+		touched(key);
+		values().setProperty(key, value);
 		save();
 	}
 
@@ -90,9 +104,7 @@ public final class Settings {
 	}
 
 	public static void setInt(String key, int value) {
-		touched(key);
-		values().setProperty(key, Integer.toString(value));
-		save();
+		put(key, Integer.toString(value));
 	}
 
 	public static boolean getBool(String key, boolean fallback) {
@@ -101,9 +113,7 @@ public final class Settings {
 	}
 
 	public static void setBool(String key, boolean value) {
-		touched(key);
-		values().setProperty(key, Boolean.toString(value));
-		save();
+		put(key, Boolean.toString(value));
 	}
 
 	public static Set<String> getSet(String key) {
@@ -136,9 +146,7 @@ public final class Settings {
 	}
 
 	public static void setString(String key, String value) {
-		touched(key);
-		values().setProperty(key, value);
-		save();
+		put(key, value);
 	}
 
 	// ---- Sprache und Schrift ----

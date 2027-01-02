@@ -42,7 +42,7 @@ public class MainMenuScreen extends TileScreen {
 
 	/** Welches Icon zu welcher Einstellung gehört. */
 	private static final Map<String, String> ROW_ICONS = Map.ofEntries(
-			Map.entry("SHOW_PANEL", "panel"), Map.entry("hudCounter", "panel"), Map.entry("intro", "animate"), Map.entry("introPlay", "animate"), Map.entry("OWN_INVENTORY", "inventory"),
+			Map.entry("SHOW_PANEL", "panel"), Map.entry("hudCounter", "panel"), Map.entry("intro", "animate"), Map.entry("introPlay", "animate"), Map.entry("introSound", "animate"), Map.entry("OWN_INVENTORY", "inventory"),
 			Map.entry("HIDE_ZERO", "hidezero"), Map.entry("STACKS", "stacks"),
 			Map.entry("BLAST_RED", "blast"), Map.entry("TURTLE_BLUE", "turtle"),
 			Map.entry("GAPPLE_GOLD", "gapple"), Map.entry("SHOW_ENEMY_HEALTH", "player"),
@@ -56,9 +56,9 @@ public class MainMenuScreen extends TileScreen {
 			Map.entry("hideChest", "blast"), Map.entry("hideLegs", "blast"), Map.entry("hideBoots", "blast"));
 
 	/** Einstellungen, die mit diesem Update dazugekommen sind. */
-	private static final Set<String> NEW_IDS = Set.of("hudCounter", "intro", "introPlay");
-	private static final Set<String> NEW_DESIGNS = Set.of("ROSEGOLD", "MONDSTEIN", "WARDEN", "TRIAL", "TIEFSEE",
-			"LAVENDEL", "VULKAN", "VAPOR", "LIMETTE", "ECLIPSE", "GRAPHIT", "KARMESIN");
+	private static final Set<String> NEW_IDS = Set.of("hudCounter", "intro", "introPlay", "introSound");
+	private static final Set<String> NEW_DESIGNS = Set.of("FEUERWERK", "KONFETTI", "AQUARIUM", "GLUEHWUERMCHEN",
+			"PORTAL", "SCHWARZLOCH", "METEOR", "BEAT", "HERZSCHLAG", "DNA");
 
 	private static int category = 0;
 	private static int tab = 0;
@@ -108,6 +108,17 @@ public class MainMenuScreen extends TileScreen {
 			return;
 		}
 		super.render(context, mouseX, mouseY, delta);
+	}
+
+	/** Intro abspielen; danach kommt das Menü wieder mit allen Animationen herein. */
+	private void playIntro() {
+		openDropdown = null;
+		waitingForKey = null;
+		setFocused(null);
+		shownAt = 0;
+		page = "";
+		replayOpen();
+		Intro.replay();
 	}
 
 	@Override
@@ -189,8 +200,8 @@ public class MainMenuScreen extends TileScreen {
 
 	/** Eine Tastenbelegung: anklicken, dann die neue Taste drücken. */
 	private Entry key(String id, String label, Text help, KeyBinding binding) {
-		help = help.copy().append(Settings.lit(Settings.s(" Entf löscht die Taste. Rotes ! = doppelt belegt.",
-				" Delete clears the key. Red ! = used twice.")));
+		help = help.copy().append(Settings.lit(Settings.s(" Maus-Seitentasten gehen auch. Entf löscht die Taste. Rotes ! = doppelt belegt.",
+				" Mouse side buttons work too. Delete clears the key. Red ! = used twice.")));
 		return select(id, label, help, waitingForKey == binding ? Settings.s("Taste drücken", "Press a key")
 				: keyText(binding), () -> {
 					waitingForKey = binding;
@@ -478,7 +489,9 @@ public class MainMenuScreen extends TileScreen {
 									Settings.t("Vorspann, wenn du das Menü nach dem Spielstart zum ersten Mal öffnest.",
 											"Opening animation the first time you open the menu after starting the game.")),
 							select("introPlay", Settings.s("Intro ansehen", "Watch intro"), null,
-									Settings.s("Abspielen", "Play"), Intro::replay, null)),
+									Settings.s("Abspielen", "Play"), this::playIntro, null),
+							flag("introSound", Settings.s("Intro-Ton", "Intro sound"),
+									Settings.t("Töne während des Intros.", "Sounds during the intro."))),
 						card(Settings.s("Schmuck", "Decoration"),
 							flag("accentFrame", Settings.s("Leuchtrahmen", "Glow frame"), null),
 							slider("motifStrength", Settings.s("Muster-Stärke", "Pattern strength"),
@@ -738,6 +751,15 @@ public class MainMenuScreen extends TileScreen {
 		context.getMatrices().translate((1 - ease(pageSince)) * 12, 0f);
 		content(context, left, right);
 		context.getMatrices().popMatrix();
+		if (button(context, right - 58, winY + winH - 19, 60, 13, Settings.lit("Intro"), false, this::playIntro)) {
+			tooltip(Settings.t("Das Intro nochmal anschauen.", "Watch the intro again."));
+		}
+		if (button(context, right - 134, winY + winH - 19, 72, 13, Settings.lit("Cosmetics"), false,
+				() -> client.setScreen(new CosmeticsScreen(this)))) {
+			tooltip(Settings.t("Heiligenschein, Flügel, Krone, Aura, Spur und Bambus-Stab für deine Figur.",
+					"Halo, wings, crown, aura, trail and bamboo stick."));
+		}
+		badge(context, right - 157, winY + winH - 17);
 	}
 
 	/** Unten links: Erklärungen, darüber Tutorial und Neuigkeiten, bei Bedarf ganz oben das Update. */
@@ -794,7 +816,7 @@ public class MainMenuScreen extends TileScreen {
 					left, top + 13, right - left, active ? Glass.MUTED : 0xFFFF5555);
 			top += 27;
 		}
-		viewHeight = winY + winH - 7 - top;
+		viewHeight = winY + winH - 23 - top; // unten bleibt Platz für den Intro-Knopf
 
 		if (query.isBlank() && category == ButtonLayout.THEME && tab == 0) {
 			designs(context, left, right, top);
@@ -978,6 +1000,14 @@ public class MainMenuScreen extends TileScreen {
 	public boolean mouseClicked(Click click, boolean doubled) {
 		if (Intro.running()) {
 			Intro.skip();
+			return true;
+		}
+		// Mittlere Taste und Seitentasten der Maus lassen sich auch belegen
+		if (waitingForKey != null && click.button() >= 2) {
+			waitingForKey.setBoundKey(InputUtil.Type.MOUSE.createFromCode(click.button()));
+			KeyBinding.updateKeysByCode();
+			client.options.write();
+			waitingForKey = null;
 			return true;
 		}
 		if (click.button() == 0 && openDropdown == null && barHeight > 0 && over(barX - 3, barTop, 10, barHeight)) {
@@ -1195,6 +1225,7 @@ public class MainMenuScreen extends TileScreen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+		if (Intro.running()) return true;
 		openDropdown = null;
 		scroll = Math.max(0, Math.min(contentHeight - viewHeight, scroll - (int) (vertical * 14)));
 		return true;
@@ -1204,6 +1235,11 @@ public class MainMenuScreen extends TileScreen {
 	public boolean keyPressed(KeyInput input) {
 		if (Intro.running() && !input.isEscape()) {
 			Intro.skip();
+			return true;
+		}
+		// Esc schließt zuerst nur eine offene Auswahlliste
+		if (input.isEscape() && openDropdown != null) {
+			openDropdown = null;
 			return true;
 		}
 		// Die Menü-Taste schließt das Menü auch wieder (außer beim Tippen in der Suche)

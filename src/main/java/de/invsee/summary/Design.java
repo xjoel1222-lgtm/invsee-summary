@@ -16,21 +16,14 @@ public enum Design {
 	KRISTALL(Category.EDEL, "Kristall", "Crystal", 0xD0B8F0FF, 0xD07060D0, 0xE8FFFF, 0xFFFFFFFF, Effect.FACETS),
 	DIAMANT(Category.EDEL, "Diamant", "Diamond", 0xF036D8D8, 0xF00A4A70, 0xA0FFF8, 0xFFFFFFFF, Effect.SPARKLE),
 	SMARAGD(Category.EDEL, "Smaragd", "Emerald", 0xF028C868, 0xF0045030, 0xB8FFD8, 0xFFFFFFFF, Effect.FACETS),
-	AMETHYST(Category.EDEL, "Amethyst", "Amethyst", 0xF0A870E8, 0xF02C1050, 0xF0D0FF, 0xFFFFFFFF, Effect.SPARKLE),
-	RUBIN(Category.EDEL, "Rubin", "Ruby", 0xF0E82850, 0xF0480414, 0xFFC0CC, 0xFFFFFFFF, Effect.FACETS),
-	SAPHIR(Category.EDEL, "Saphir", "Sapphire", 0xF03868F0, 0xF0081460, 0xB0D0FF, 0xFFFFFFFF, Effect.SPARKLE),
-	TOPAS(Category.EDEL, "Topas", "Topaz", 0xF0FFB838, 0xF0904008, 0xFFF0C0, 0xFFFFFFFF, Effect.FACETS),
 	OPAL(Category.EDEL, "Opal", "Opal", 0xE8E8F8FF, 0xE8C0B0E8, 0x60E0D0, 0xFF302050, Effect.AURORA),
 	GOLD(Category.EDEL, "Gold", "Gold", 0xF0FFD850, 0xF0906000, 0xFFFFE0, 0xFFFFFFFF, Effect.SPARKLE),
 	NETHERIT(Category.MC, "Netherit", "Netherite", 0xF0504448, 0xF0141012, 0xFF9050, 0xFFF0DCCF, Effect.EMBERS),
-	OBSIDIAN(Category.MC, "Obsidian", "Obsidian", 0xF0241838, 0xF008040C, 0x7040C0, 0xFFFFFFFF, Effect.PIXELS),
 	ENDER(Category.MC, "Ender", "Ender", 0xF0145048, 0xF0061418, 0xC060FF, 0xFFE8D0FF, Effect.STARS),
 	PERLENWURF(Category.MC, "Enderperle", "Ender Pearl", 0xF0187868, 0xF0042420, 0x60FFD0, 0xFFFFFFFF, Effect.PULSE),
 	NETHER(Category.MC, "Nether", "Nether", 0xF0802020, 0xF0280404, 0xFF7020, 0xFFFFFFFF, Effect.FLAMES),
 	WIRR(Category.MC, "Wirrwald", "Warped", 0xF0187878, 0xF0201838, 0x40FFE0, 0xFFFFFFFF, Effect.BUBBLES),
 	REDSTONE(Category.MC, "Redstone", "Redstone", 0xF0401010, 0xF0100404, 0xFF2020, 0xFFFFC0C0, Effect.CIRCUIT),
-	LAPIS(Category.MC, "Lapis", "Lapis", 0xF02850C0, 0xF0102060, 0x80A8FF, 0xFFFFFFFF, Effect.PIXELS),
-	GRAS(Category.MC, "Grasblock", "Grass", 0xF060A838, 0xF0684020, 0xB0F070, 0xFFFFFFFF, Effect.PIXELS),
 	SCULK(Category.MC, "Sculk", "Sculk", 0xF0083038, 0xF0020C14, 0x20E8F0, 0xFFB0F8FF, Effect.PULSE),
 	TOTEM(Category.MC, "Totem", "Totem", 0xF0D8B028, 0xF0386018, 0x80FF60, 0xFFFFFFFF, Effect.SPARKLE),
 	PRISMARIN(Category.MC, "Prismarin", "Prismarine", 0xF058B8A8, 0xF0185058, 0xC0FFF0, 0xFFFFFFFF, Effect.WAVES),
@@ -44,20 +37,15 @@ public enum Design {
 	GEWITTER(Category.NATUR, "Gewitter", "Storm", 0xF0485878, 0xF0101420, 0xFFF880, 0xFFFFFFFF, Effect.LIGHTNING),
 	NORDLICHT(Category.NATUR, "Nordlicht", "Aurora", 0xF0102840, 0xF0040814, 0x40FFA0, 0xFFFFFFFF, Effect.AURORA),
 	NEON(Category.NEON, "Neon", "Neon", 0xF00A0A14, 0xF00A0A14, 0x20F0FF, 0xFF60F8FF, Effect.RUNNER),
-	PINK(Category.NEON, "Neonpink", "Neon Pink", 0xF0140812, 0xF0140812, 0xFF30C0, 0xFFFF90E0, Effect.RUNNER),
 	PLASMA(Category.NEON, "Plasma", "Plasma", 0xF0280850, 0xF0080418, 0xC040FF, 0xFFFFFFFF, Effect.RUNNER),
 	CYBER(Category.NEON, "Cyber", "Cyber", 0xF0101830, 0xF0040810, 0x00E8FF, 0xFFC0F8FF, Effect.SCAN),
 	SYNTH(Category.NEON, "Synthwave", "Synthwave", 0xF0601878, 0xF0180830, 0xFF60A0, 0xFFFFFFFF, Effect.SCAN),
 	MATRIX(Category.NEON, "Matrix", "Matrix", 0xF0041004, 0xF0000400, 0x20FF40, 0xFFC0FFC0, Effect.MATRIX),
 	TOXIC(Category.NEON, "Toxic", "Toxic", 0xF0182808, 0xF0081000, 0x90FF20, 0xFFD0FF90, Effect.BUBBLES),
-	LASER(Category.NEON, "Laser", "Laser", 0xF0100810, 0xF0100810, 0xFF2060, 0xFFFFFFFF, Effect.STRIPES),
 	REGENBOGEN(Category.NEON, "Bunt", "Rainbow", 0x00000000, 0x00000000, 0xFFFFFF, 0xFFFFFFFF, Effect.RAINBOW),
 	GALAXIE(Category.DARK, "Galaxie", "Galaxy", 0xF0301868, 0xF0060818, 0xA0B8FF, 0xFFFFFFFF, Effect.COMET),
 	VOID(Category.DARK, "Void", "Void", 0xF8080010, 0xF8000000, 0x9060FF, 0xFFFFFFFF, Effect.STARS),
-	MITTERNACHT(Category.DARK, "Mitternacht", "Midnight", 0xF0182858, 0xF0040818, 0xFFFFC0, 0xFFFFFFFF, Effect.STARS),
 	BLUT(Category.DARK, "Blut", "Blood", 0xF0500008, 0xF0100000, 0xE01020, 0xFFFFFFFF, Effect.BUBBLES),
-	SCHATTEN(Category.DARK, "Schatten", "Shadow", 0xF0282830, 0xF0080808, 0x8080A0, 0xFFFFFFFF, Effect.PULSE),
-	CARBON(Category.DARK, "Carbon", "Carbon", 0xF0282828, 0xF0101010, 0x606060, 0xFFFFFFFF, Effect.STRIPES),
 	WEIHNACHT(Category.SPASS, "Xmas", "Xmas", 0xF0B81828, 0xF00E5028, 0xFFFFFF, 0xFFFFFFFF, Effect.SNOW),
 	HALLOWEEN(Category.SPASS, "Grusel", "Spooky", 0xF0E87008, 0xF0280838, 0xFFA020, 0xFFFFE0B0, Effect.BATS),
 	LIEBE(Category.SPASS, "Liebe", "Love", 0xF0FF6090, 0xF0901040, 0xFFD0E0, 0xFFFFFFFF, Effect.HEARTS),
@@ -71,7 +59,16 @@ public enum Design {
 	VAPOR(Category.NEON, "Vaporwave", "Vaporwave", 0xF02C1858, 0xF00C0A2C, 0x50F0E0, 0xFFFFD0F4, Effect.SCAN),
 	LIMETTE(Category.NEON, "Neonlime", "Neon Lime", 0xF00C1408, 0xF00C1408, 0xB8FF20, 0xFFE8FFB0, Effect.CIRCUIT),
 	ECLIPSE(Category.DARK, "Eclipse", "Eclipse", 0xF0181018, 0xF0040206, 0xFFB040, 0xFFFFFFFF, Effect.RUNNER),
-	KARMESIN(Category.DARK, "Karmesin", "Crimson", 0xF0280810, 0xF0080204, 0xFF3050, 0xFFFFFFFF, Effect.RUNNER),
+	FEUERWERK(Category.SPASS, "Feuerwerk", "Fireworks", 0xF0181840, 0xF0040410, 0xFFD060, 0xFFFFFFFF, Effect.FIREWORK),
+	KONFETTI(Category.SPASS, "Konfetti", "Confetti", 0xF0502880, 0xF0180838, 0xFF70C0, 0xFFFFFFFF, Effect.CONFETTI),
+	AQUARIUM(Category.NATUR, "Aquarium", "Aquarium", 0xF01078A8, 0xF0043050, 0xFFA030, 0xFFFFFFFF, Effect.FISH),
+	GLUEHWUERMCHEN(Category.NATUR, "Glühwürmchen", "Fireflies", 0xF0143828, 0xF0040C14, 0xD8FF60, 0xFFFFFFFF, Effect.FIREFLY),
+	PORTAL(Category.MC, "Portal", "Portal", 0xF0481070, 0xF0140428, 0xC060FF, 0xFFF0D8FF, Effect.VORTEX),
+	SCHWARZLOCH(Category.DARK, "Schwarzes Loch", "Black Hole", 0xF0140C08, 0xF0000000, 0xFF9030, 0xFFFFFFFF, Effect.VORTEX),
+	METEOR(Category.DARK, "Meteorregen", "Meteors", 0xF0241838, 0xF006040C, 0xFF7840, 0xFFFFFFFF, Effect.METEOR),
+	BEAT(Category.NEON, "Beat", "Beat", 0xF0180828, 0xF0060210, 0x30F0C0, 0xFFFFFFFF, Effect.EQUALIZER),
+	HERZSCHLAG(Category.NEON, "Herzschlag", "Heartbeat", 0xF0180408, 0xF0060102, 0xFF3860, 0xFFFFFFFF, Effect.HEARTBEAT),
+	DNA(Category.NEON, "DNA", "DNA", 0xF0081830, 0xF002060E, 0x40C8FF, 0xFFFFFFFF, Effect.HELIX),
 	EIGENES(Category.SPASS, "Eigenes", "Custom", 0x00000000, 0x00000000, 0x000000, 0xFFFFFFFF, Effect.SHINE);
 
 	public enum Category {
@@ -92,7 +89,8 @@ public enum Design {
 
 	private enum Effect {
 		SHINE, SPARKLE, STARS, FACETS, SNOW, BATS, RAINBOW, FLAMES, WAVES, BUBBLES, HEARTS, LEAVES, PETALS,
-		MATRIX, LIGHTNING, EMBERS, AURORA, SCAN, STRIPES, PIXELS, RUNNER, PULSE, COMET, CIRCUIT
+		MATRIX, LIGHTNING, EMBERS, AURORA, SCAN, STRIPES, PIXELS, RUNNER, PULSE, COMET, CIRCUIT,
+		FIREWORK, CONFETTI, FISH, FIREFLY, VORTEX, METEOR, EQUALIZER, HEARTBEAT, HELIX
 	}
 
 	public static final int BOX_HEIGHT = 22;
@@ -395,6 +393,113 @@ public enum Design {
 					else dot(context, x + 2, y + h - 2 - (p - 2 * top - side), 1, 1, alpha(glow));
 				}
 			}
+			case FIREWORK -> {
+				for (int b = 0; b < 3; b++) {
+					long run = time + b * 600L;
+					float t = (run % 1600) / 1600f;
+					int cx = x + 28 + (int) ((run / 1600 * 37 + b * 29) % Math.max(1, width - 38));
+					int cy = y + 6 + b * 4;
+					int color = hue((run / 1600 * 0.27f + b * 0.33f) % 1f);
+					if (t < 0.25f) {
+						dot(context, cx, y + h - (int) ((y + h - cy) * t * 4), 1, 3, 0xE0FFE0A0);
+						continue;
+					}
+					float r = (t - 0.25f) / 0.75f;
+					int a = (int) (0xF0 * (1 - r));
+					for (int i = 0; i < 12; i++) {
+						double angle = i * Math.PI / 6;
+						dot(context, cx + (int) Math.round(Math.cos(angle) * r * 13),
+								cy + (int) Math.round(Math.sin(angle) * r * 9 + r * r * 3), 2, 1, a << 24 | color);
+					}
+				}
+			}
+			case CONFETTI -> {
+				for (int i = 0; i < 18; i++) {
+					int fall = (int) ((time / (50 + i % 5 * 12) + i * 11) % (h + 4));
+					int cx = x + 22 + (i * 23) % Math.max(1, width - 24) + wave(time / 200.0 + i, 3);
+					dot(context, cx, y + fall - 2, (time / 160 + i) % 2 == 0 ? 3 : 1, 2, 0xE0000000 | hue(i * 0.17f % 1f));
+				}
+			}
+			case FISH -> {
+				for (int i = 0; i < 3; i++) {
+					boolean left = i % 2 == 1;
+					int swim = (int) ((time / (40 + i * 13) + i * 41) % (width + 16)) - 8;
+					int fx = x + (left ? width - swim : swim);
+					int fy = y + 3 + i * 6 + wave(time / 300.0 + i * 2, 1);
+					dot(context, fx, fy, 6, 3, alpha(0xE0));
+					dot(context, left ? fx + 6 : fx - 2, fy - 1, 2, 5, alpha(0xA0));
+					dot(context, left ? fx + 1 : fx + 4, fy, 1, 1, 0xFFFFFFFF);
+				}
+				for (int i = 0; i < 5; i++) {
+					int rise = (int) ((time / (70 + i * 9) + i * 13) % h);
+					dot(context, x + 26 + (i * 31) % Math.max(1, width - 30), y + h - rise, 1, 1, 0x90C0F0FF);
+				}
+			}
+			case FIREFLY -> {
+				for (int i = 0; i < 10; i++) {
+					int fx = x + 24 + (i * 31) % Math.max(1, width - 28) + wave(time / 700.0 + i, 6);
+					int fy = y + 11 + wave(time / 500.0 + i * 2, 8);
+					double glow = Math.abs(Math.sin(time / 450.0 + i * 1.3));
+					dot(context, fx - 1, fy - 1, 3, 3, alpha((int) (0x50 * glow)));
+					dot(context, fx, fy, 1, 1, alpha((int) (0xF0 * glow)));
+				}
+			}
+			case VORTEX -> {
+				int cx = x + width - 15, cy = y + 11;
+				for (int arm = 0; arm < 3; arm++) {
+					for (int i = 2; i < 15; i++) {
+						double angle = arm * 2.094 + i * 0.38 - time / 260.0;
+						dot(context, cx + (int) Math.round(Math.cos(angle) * i * 0.9),
+								cy + (int) Math.round(Math.sin(angle) * i * 0.6), 2, 1, alpha(0xFF - i * 13));
+					}
+				}
+				dot(context, cx - 1, cy - 1, 3, 3, 0xFF000000);
+				// Teilchen werden hineingezogen
+				for (int i = 0; i < 9; i++) {
+					int pull = (int) ((time / 12 + i * 37) % Math.max(1, width - 15));
+					int drift = (int) (((i * 7) % 18 - 9) * (1 - pull / (double) width));
+					dot(context, x + pull, cy + drift, 2, 1, alpha(0x90));
+				}
+			}
+			case METEOR -> {
+				for (int i = 0; i < 6; i++) {
+					int fall = (int) ((time / (24 + i * 5) + i * 19) % (h + 20));
+					int mx = x + 30 + (i * 37) % Math.max(1, width - 24) - fall;
+					int my = y + fall - 8;
+					for (int k = 1; k < 8; k++) dot(context, mx + k, my - k, 1, 1, alpha(0xF0 - k * 0x1C));
+					dot(context, mx, my, 2, 2, 0xFFFFF0C0);
+				}
+			}
+			case EQUALIZER -> {
+				for (int i = 0; 24 + i * 4 < width - 3; i++) {
+					int tall = 3 + (int) (Math.abs(Math.sin(time / 180.0 + i * 0.9)) * 7
+							+ Math.abs(Math.sin(time / 97.0 + i * 2.1)) * 6);
+					dot(context, x + 24 + i * 4, y + h - 2 - tall, 3, tall, alpha(0x60));
+					dot(context, x + 24 + i * 4, y + h - 2 - tall, 3, 1, alpha(0xF0));
+				}
+			}
+			case HEARTBEAT -> {
+				int head = (int) (time / 14 % Math.max(1, width));
+				int before = 0;
+				for (int i = 0; i < width; i++) {
+					int offset = beat(i % 40);
+					int a = 0xF0 - Math.floorMod(head - i, width) * 4;
+					if (a > 0x18) {
+						dot(context, x + i, y + 14 + Math.min(offset, before), 1, Math.abs(offset - before) + 1, alpha(a));
+					}
+					before = offset;
+				}
+			}
+			case HELIX -> {
+				for (int i = 24; i < width - 2; i += 3) {
+					double angle = i * 0.2 - time / 260.0;
+					int swing = (int) Math.round(Math.sin(angle) * 7);
+					boolean front = Math.cos(angle) > 0;
+					if (i % 9 == 0) dot(context, x + i, y + 11 - Math.abs(swing), 1, Math.abs(swing) * 2, alpha(0x40));
+					dot(context, x + i, y + 10 + swing, 2, 2, alpha(front ? 0xF0 : 0x60));
+					dot(context, x + i, y + 10 - swing, 2, 2, front ? 0x60FFFFFF : 0xF0FFFFFF);
+				}
+			}
 			case PULSE -> {
 				int grow = (int) (time / 30 % width);
 				dot(context, x + 13 + grow, y + 2, 2, h - 4, alpha(Math.max(0, 0xC0 - grow * 0xC0 / width)));
@@ -415,6 +520,14 @@ public enum Design {
 				}
 			}
 		}
+	}
+
+	/** Form eines Herzschlags auf 40 Pixel Länge: Höhe über (negativ) oder unter der Grundlinie. */
+	static int beat(int phase) {
+		if (phase >= 14 && phase < 17) return -(phase - 13) * 3;
+		if (phase >= 17 && phase < 20) return -9 + (phase - 16) * 5;
+		if (phase >= 20 && phase < 23) return 6 - (phase - 19) * 2;
+		return 0;
 	}
 
 	private void sparkle(DrawContext context, int cx, int cy, long time) {

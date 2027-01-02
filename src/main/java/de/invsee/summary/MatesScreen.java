@@ -36,6 +36,11 @@ public class MatesScreen extends TileScreen {
 		max = Math.max(0, (names.size() + 1) / 2 - rows);
 		scroll = Math.min(scroll, max);
 		int column = (w - 22) / 2;
+		if (max > 0) {
+			int track = rows * 18 - 2;
+			dragScrollbar(context, x + w - 7, y + 41, track, Math.max(12, track * rows / (rows + max)), scroll, max,
+					v -> scroll = v);
+		}
 		for (int i = scroll * 2; i < Math.min(names.size(), (scroll + rows) * 2); i++) {
 			String name = names.get(i);
 			String key = name.toLowerCase(Locale.ROOT);

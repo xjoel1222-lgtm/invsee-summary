@@ -2,6 +2,7 @@ package de.invsee.summary;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.option.AttackIndicator;
 import net.minecraft.entity.player.PlayerEntity;
 
 import java.util.List;
@@ -71,7 +72,9 @@ public final class Crosshair {
 
 		// Ersatz für die Angriffs-Anzeige von Minecraft, die mit dem alten Fadenkreuz verschwindet
 		float charge = client.player.getAttackCooldownProgress(0);
-		if (Settings.getBool("chCooldown", true) && charge < 1) {
+		// Nur, wenn Minecraft die Anzeige auch am Fadenkreuz hätte (sonst wäre sie doppelt)
+		if (Settings.getBool("chCooldown", true) && charge < 1
+				&& client.options.getAttackIndicator().getValue() == AttackIndicator.CROSSHAIR) {
 			int x = context.getScaledWindowWidth() / 2 - 8;
 			int y = context.getScaledWindowHeight() / 2 + 10;
 			context.fill(x, y, x + 16, y + 2, 0x80000000);

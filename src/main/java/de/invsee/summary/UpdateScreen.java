@@ -31,7 +31,7 @@ public class UpdateScreen extends TileScreen {
 		scroll = Math.min(scroll, max);
 		if (max > 0) {
 			int thumb = Math.max(16, room * room / total);
-			scrollbar(context, x + w - 10, y + 46, room, y + 46 + (room - thumb) * scroll / max, thumb, false);
+			dragScrollbar(context, x + w - 10, y + 46, room, thumb, scroll, max, v -> scroll = v);
 		}
 
 		Updater.State state = Updater.state();

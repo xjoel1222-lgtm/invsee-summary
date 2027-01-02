@@ -6,16 +6,19 @@ import de.invsee.summary.mixin.RecipeBookWidgetAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.ingame.RecipeBookScreen;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
@@ -44,6 +47,11 @@ public class InvseeSummaryClient implements ClientModInitializer {
 
 		Updater.check();
 
+		// Bambus-Stab auf dem Rücken (nur an der eigenen Figur)
+		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof PlayerEntityRenderer<?> player) helper.register(new BambooFeature(player));
+		});
+
 		// Items erst laden, wenn alle Mods ihre Items registriert haben
 		boolean[] loaded = {false};
 		// Erst im nächsten Tick öffnen, sonst landet der Buchstabe in der Suchleiste
@@ -58,6 +66,7 @@ public class InvseeSummaryClient implements ClientModInitializer {
 			AutoSprint.tick(client);
 			Freecam.tick(client);
 			BlockView.tick(client);
+			Cosmetics.tick(client);
 			while (freecamKey.wasPressed()) {
 				if (client.currentScreen == null) Freecam.toggle(client);
 			}
@@ -116,6 +125,15 @@ public class InvseeSummaryClient implements ClientModInitializer {
 				// Im per Taste geöffneten InvSee: nochmal drücken = nächster Spieler
 				if (quickKey.matchesKey(input) && QuickInvsee.opened(container)) QuickInvsee.next(client);
 				if (mateKey.matchesKey(input) && QuickInvsee.opened(container)) QuickInvsee.markViewed(client);
+			});
+
+			// Dasselbe für Maustasten; Links- und Rechtsklick bleiben fürs Inventar
+			ScreenMouseEvents.allowMouseClick(screen).register((s, click) -> {
+				if (click.button() < 2) return true;
+				if (openKey.matchesMouse(click) && !typing(container)) pending[0] = container;
+				if (quickKey.matchesMouse(click) && QuickInvsee.opened(container)) QuickInvsee.next(client);
+				if (mateKey.matchesMouse(click) && QuickInvsee.opened(container)) QuickInvsee.markViewed(client);
+				return true;
 			});
 
 			ScreenEvents.afterRender(screen).register((s, context, mouseX, mouseY, delta) -> {

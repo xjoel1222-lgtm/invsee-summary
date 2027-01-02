@@ -23,6 +23,7 @@ public abstract class TileScreen extends Screen {
 	protected final Screen parent;
 	protected int mouseX, mouseY;
 	private String activeSlider;
+	private int scrollGrab; // wo der Scroll-Griff angefasst wurde
 	private long lastFrame;
 	private long openedAt;
 	private float step;
@@ -47,6 +48,11 @@ public abstract class TileScreen extends Screen {
 	public void removed() {
 		openedAt = 0;
 		super.removed();
+	}
+
+	/** Spielt die Öffnen-Animation des Fensters nochmal ab. */
+	protected void replayOpen() {
+		openedAt = 0;
 	}
 
 	/** Das Fenster springt beim Öffnen leicht über seine Größe hinaus und federt zurück. */
@@ -284,6 +290,27 @@ public abstract class TileScreen extends Screen {
 			boolean active) {
 		context.fill(x + 1, y, x + 3, y + height, Glass.LINE);
 		Glass.fill(context, x, thumbY, 4, thumbHeight, 2, active ? Glass.ACCENT_LIGHT : Glass.ACCENT);
+	}
+
+	/** Scrollleiste, die man mit der Maus ziehen oder anklicken kann. */
+	protected void dragScrollbar(DrawContext context, int x, int y, int height, int thumbHeight, int scroll, int max,
+			IntConsumer onChange) {
+		String id = "scroll" + x;
+		int travel = height - thumbHeight;
+		if (max <= 0 || travel <= 0) return;
+		boolean active = id.equals(activeSlider);
+		int now = scroll;
+		if (active) {
+			now = Math.max(0, Math.min(max, Math.round((mouseY - y - scrollGrab) * max / (float) travel)));
+			onChange.accept(now);
+		}
+		int thumbY = y + travel * now / max;
+		scrollbar(context, x, y, height, thumbY, thumbHeight, active);
+		area(x - 4, y, 12, height, () -> {
+			// Auf dem Griff: Abstand merken; daneben: Griff unter die Maus holen
+			scrollGrab = (int) (mouseY >= thumbY && mouseY < thumbY + thumbHeight ? mouseY - thumbY : thumbHeight / 2);
+			activeSlider = id;
+		});
 	}
 
 	/** Suchleiste auf Glas. */
