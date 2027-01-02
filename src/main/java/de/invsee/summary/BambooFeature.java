@@ -15,7 +15,6 @@ import net.minecraft.util.math.RotationAxis;
 /** Rückenschmuck: ein Bambus-Stab schräg auf dem Rücken, gezeichnet mit den Bambus-Bildern von Minecraft. */
 public class BambooFeature extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
 	private static final Identifier STALK = Identifier.of("minecraft", "textures/block/bamboo_stalk.png");
-	private static final Identifier LEAVES = Identifier.of("minecraft", "textures/block/bamboo_large_leaves.png");
 	private static final float PIXEL = 1f / 16f;
 
 	public BambooFeature(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {
@@ -43,11 +42,6 @@ public class BambooFeature extends FeatureRenderer<PlayerEntityRenderState, Play
 						-r, y, -r, r, y, -r, r, y, r, -r, y, r, 13 * PIXEL, 0, 1, 3 * PIXEL);
 			}
 		});
-		queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(LEAVES), (entry, buffer) -> {
-			float z = 1.4f * PIXEL;
-			leaf(entry, buffer, light, -8 * PIXEL, -13 * PIXEL, 0, -6 * PIXEL, z);
-			leaf(entry, buffer, light, 8 * PIXEL, -11 * PIXEL, 0, -4 * PIXEL, z);
-		});
 		matrices.pop();
 	}
 
@@ -58,11 +52,6 @@ public class BambooFeature extends FeatureRenderer<PlayerEntityRenderState, Play
 		quad(entry, buffer, light, 0, 0, -1, r, top, -r, -r, top, -r, -r, bottom, -r, r, bottom, -r, 0, 0, u, 1);
 		quad(entry, buffer, light, 1, 0, 0, r, top, r, r, top, -r, r, bottom, -r, r, bottom, r, 0, 0, u, 1);
 		quad(entry, buffer, light, -1, 0, 0, -r, top, -r, -r, top, r, -r, bottom, r, -r, bottom, -r, 0, 0, u, 1);
-	}
-
-	private static void leaf(MatrixStack.Entry entry, VertexConsumer buffer, int light, float x1, float y1, float x2,
-			float y2, float z) {
-		quad(entry, buffer, light, 0, 0, 1, x1, y1, z, x2, y1, z, x2, y2, z, x1, y2, z, 0, 0, 1, 1);
 	}
 
 	/** Vier Ecken im Uhrzeigersinn ab oben links, dazu der Bildausschnitt u1/v1 bis u2/v2. */

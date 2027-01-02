@@ -608,8 +608,8 @@ public class MainMenuScreen extends TileScreen {
 	private void sidebar(DrawContext context) {
 		Glass.fill(context, winX + 3, winY + 36, ButtonLayout.WIDTH + 9, winH - 39, 7, Glass.alpha(Glass.SIDEBAR, 0xE0));
 		text(context, Settings.t("KATEGORIEN", "CATEGORIES"), winX + 10, winY + 39, 80, Glass.MUTED);
-		context.fill(winX + 10, winY + 123, winX + ButtonLayout.WIDTH + 4, winY + 124, Glass.LINE);
-		text(context, Settings.t("OPTIONEN", "OPTIONS"), winX + 10, winY + 128, 80, Glass.MUTED);
+		context.fill(winX + 10, winY + 137, winX + ButtonLayout.WIDTH + 4, winY + 138, Glass.LINE);
+		text(context, Settings.t("OPTIONEN", "OPTIONS"), winX + 10, winY + 141, 80, Glass.MUTED);
 
 		if (query.isBlank()) {
 			int[] target = ButtonLayout.position(category, width, height);
@@ -641,6 +641,26 @@ public class MainMenuScreen extends TileScreen {
 			area(pos[0], pos[1], ButtonLayout.WIDTH, ButtonLayout.HEIGHT, () -> select(index));
 			context.getMatrices().popMatrix();
 		}
+		cosmeticsButton(context);
+	}
+
+	/** Direkt unter "Spieler": öffnet die Cosmetics. */
+	private void cosmeticsButton(DrawContext context) {
+		int[] player = ButtonLayout.position(3, width, height);
+		int x = player[0], y = player[1] + ButtonLayout.HEIGHT;
+		boolean over = over(x, y, ButtonLayout.WIDTH, ButtonLayout.HEIGHT);
+		float glow = animate("cosmetics", over);
+		context.getMatrices().pushMatrix();
+		context.getMatrices().translate((ease(shownAt + 320) - 1) * 40, 0f);
+		if (glow > 0) {
+			Glass.fill(context, x, y, ButtonLayout.WIDTH, ButtonLayout.HEIGHT, 6, Glass.alpha(Glass.HOVER, Math.round(glow * 0xD0)));
+		}
+		Glass.icon(context, x + 7, y + 4, "color", Glass.ACCENT_LIGHT);
+		text(context, Settings.lit("Cosmetics"), x + 22 + Math.round(glow * 2), y + 5, ButtonLayout.WIDTH - 46, Glass.TEXT);
+		badge(context, x + ButtonLayout.WIDTH - 22, y + 4);
+		if (over) tooltip(Settings.t("Schmuck für deine Figur.", "Accessories for your character."));
+		area(x, y, ButtonLayout.WIDTH, ButtonLayout.HEIGHT, () -> client.setScreen(new CosmeticsScreen(this)));
+		context.getMatrices().popMatrix();
 	}
 
 	/** Erklärt genau die gerade gewählte Einstellung. */
@@ -754,12 +774,6 @@ public class MainMenuScreen extends TileScreen {
 		if (button(context, right - 58, winY + winH - 19, 60, 13, Settings.lit("Intro"), false, this::playIntro)) {
 			tooltip(Settings.t("Das Intro nochmal anschauen.", "Watch the intro again."));
 		}
-		if (button(context, right - 134, winY + winH - 19, 72, 13, Settings.lit("Cosmetics"), false,
-				() -> client.setScreen(new CosmeticsScreen(this)))) {
-			tooltip(Settings.t("Heiligenschein, Flügel, Krone, Aura, Spur und Bambus-Stab für deine Figur.",
-					"Halo, wings, crown, aura, trail and bamboo stick."));
-		}
-		badge(context, right - 157, winY + winH - 17);
 	}
 
 	/** Unten links: Erklärungen, darüber Tutorial und Neuigkeiten, bei Bedarf ganz oben das Update. */

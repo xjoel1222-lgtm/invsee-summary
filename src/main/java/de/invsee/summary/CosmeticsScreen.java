@@ -1,12 +1,21 @@
 package de.invsee.summary;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
-/** Cosmetics an- und ausschalten, Farbe wählen, mit kleiner Vorschau. */
+/** Cosmetics: links die eigene Figur zum Drehen, rechts die Auswahl als Kacheln. */
 public class CosmeticsScreen extends TileScreen {
-	private static final int W = 320, H = 229;
-	private static final int[] PRESETS = {0xA855F7, 0xFF3860, 0xFF9030, 0xFFE030, 0x40FF60, 0x30F0FF, 0x4070FF, 0xFFFFFF};
+	private static final int CARD = 78, CARD_H = 56;
+
+	private float angle = 180; // 180 = Rückansicht, dort sitzt der Schmuck
+	private boolean turning = false;
+	private int lastX;
+	private int panelX, panelY, panelW, panelH;
 
 	public CosmeticsScreen(Screen parent) {
 		super(Settings.t("Cosmetics", "Cosmetics"), parent);
@@ -14,116 +23,94 @@ public class CosmeticsScreen extends TileScreen {
 
 	@Override
 	protected void draw(DrawContext context) {
-		int x = (width - W) / 2;
-		int y = Math.max(2, (height - H) / 2);
-		window(context, x, y, W, H);
-		preview(context, x + 8, y + 29, 110, 167);
+		int w = Math.min(400, width - 12), h = Math.min(240, height - 8);
+		int x = (width - w) / 2, y = (height - h) / 2;
+		window(context, x, y, w, h);
+		text(context, Settings.t("Nur du siehst sie - nichts geht an den Server", "Only you see them - nothing is sent to the server"),
+				x + 10, y + 28, w - 20, Glass.MUTED);
 
-		String[] names = {Settings.s("Heiligenschein", "Halo"), Settings.s("Flügel", "Wings"),
-				Settings.s("Krone", "Crown"), Settings.s("Aura", "Aura"), Settings.s("Spur", "Trail"),
-				Settings.s("Bambus-Stab", "Bamboo stick")};
-		int cx = x + 126, cw = W - 134;
-		int row = y + 29;
-		for (int i = 0; i < Cosmetics.KEYS.length; i++) {
-			option(context, cx, row, cw, names[i], Cosmetics.KEYS[i]);
-			row += 19;
+		panelX = x + 8;
+		panelY = y + 40;
+		panelW = w * 36 / 100;
+		panelH = h - 48;
+		if (turning) {
+			angle += (mouseX - lastX) * 1.8f;
+			lastX = mouseX;
 		}
-		option(context, cx, row, cw, Settings.s("Regenbogen", "Rainbow"), "cosRainbow");
-		row += 22;
+		figure(context);
 
-		int step = cw / PRESETS.length;
-		for (int i = 0; i < PRESETS.length; i++) {
-			int color = PRESETS[i];
-			int sx = cx + i * step;
-			context.fill(sx, row, sx + step - 3, row + 11, 0xFF000000 | color);
-			Glass.outline(context, sx, row, step - 3, 11, 0, Glass.BORDER);
-			area(sx, row, step - 3, 11, () -> {
-				Settings.setBool("cosRainbow", false);
-				Settings.setInt("cosColor", color);
-			});
+		// Reiter oben: Bereich und was gerade ausgewählt ist
+		boolean bamboo = Settings.getBool("cosBamboo", false);
+		int left = panelX + panelW + 10;
+		Glass.pane(context, left, panelY, CARD, 27, 0, false);
+		text(context, Settings.t("RÜCKEN", "BACK"), left + 6, panelY + 4, CARD - 12, Glass.TEXT);
+		text(context, bamboo ? Settings.t("Bambus-Stab", "Bamboo stick") : Settings.t("Keins", "None"),
+				left + 6, panelY + 15, CARD - 12, Glass.MUTED);
+		context.fill(left, panelY + 27, left + CARD, panelY + 29, Glass.ACCENT_LIGHT);
+
+		int top = panelY + 36;
+		choice(context, left, top, !bamboo, Settings.s("Keins", "None"), () -> Settings.setBool("cosBamboo", false));
+		centered(context, Settings.lit("-"), left + CARD / 2, top + CARD_H / 2 - 4, 20, Glass.MUTED);
+		int second = left + CARD + 6;
+		choice(context, second, top, bamboo, Settings.s("Bambus-Stab", "Bamboo stick"),
+				() -> Settings.setBool("cosBamboo", true));
+		for (int i = 0; i < 34; i++) { // kleines Bild vom Stab
+			int bx = second + CARD / 2 - 14 + i * 3 / 4, by = top + CARD_H / 2 + 16 - i;
+			context.fill(bx, by, bx + 4, by + 2, i % 11 == 0 ? 0xFF3F6A1E : 0xFF7FB238);
 		}
-		button(context, cx, row + 15, cw, 16, Settings.lit(Settings.s("Eigene Farbe", "Custom color")), false,
-				() -> client.setScreen(new ColorPickerScreen(this, Settings.getInt("cosColor", 0xA855F7), color -> {
-					Settings.setBool("cosRainbow", false);
-					Settings.setInt("cosColor", color);
-				})));
 
-		text(context, Settings.t("Nur du siehst sie. Im Spiel F5 drücken.", "Only you see them. Press F5 in game."),
-				x + 8, y + H - 18, W - 90, Glass.MUTED);
-		button(context, x + W - 78, y + H - 24, 70, 16, Settings.t("Fertig", "Done"), false, this::close);
+		button(context, x + w - 78, y + h - 24, 70, 16, Settings.t("Fertig", "Done"), false, this::close);
 	}
 
-	private void option(DrawContext context, int x, int y, int w, String label, String key) {
-		boolean on = Settings.getBool(key, false);
-		if (card(context, x, y, w, 17, false, () -> Settings.setBool(key, !on)) && key.equals("cosTrail")) {
-			tooltip(Settings.t("Die Spur siehst du auch in der Ich-Perspektive.", "The trail also shows in first person."));
+	/** Kachel mit Namen darunter; die gewählte bekommt Rahmen und grünen Punkt. */
+	private void choice(DrawContext context, int x, int y, boolean selected, String name, Runnable action) {
+		card(context, x, y, CARD, CARD_H, false, action);
+		if (selected) {
+			Glass.outline(context, x - 1, y - 1, CARD + 2, CARD_H + 2, 6, Glass.ACCENT_LIGHT);
+			Glass.fill(context, x + 5, y + 5, 5, 5, 2, 0xFF50E090);
 		}
-		text(context, Settings.lit(label), x + 5, y + 5, w - 34, Glass.SILVER);
-		Glass.toggle(context, x + w - 27, y + 3, animate(key, on));
+		centered(context, Settings.lit(name), x + CARD / 2, y + CARD_H + 4, CARD, selected ? Glass.ACCENT_LIGHT : Glass.SILVER);
 	}
 
-	/** Figur von hinten mit dem gewählten Schmuck. */
-	private void preview(DrawContext context, int x, int y, int w, int h) {
-		context.fillGradient(x, y, x + w, y + h, 0xFF101426, 0xFF232A40);
-		long time = System.currentTimeMillis();
-		int color = 0xFF000000 | (Settings.getBool("cosRainbow", false)
-				? Cosmetics.rainbow((time % 4000) / 4000f) : Settings.getInt("cosColor", 0xA855F7));
-		int mid = x + w / 2, top = y + 38;
+	/** Die eigene Figur, wie sie im Spiel aussieht. */
+	private void figure(DrawContext context) {
+		context.fillGradient(panelX, panelY, panelX + panelW, panelY + panelH, 0xFF151A26, 0xFF27384A);
+		if (client.player == null) {
+			centered(context, Settings.t("Vorschau nur im Spiel", "Preview only in game"), panelX + panelW / 2,
+					panelY + panelH / 2, panelW - 8, Glass.MUTED);
+			return;
+		}
+		EntityRenderState state = client.getEntityRenderDispatcher().getRenderer(client.player)
+				.getAndUpdateRenderState(client.player, 1f);
+		state.light = 0xF000F0;
+		state.outlineColor = 0;
+		state.shadowPieces.clear();
+		state.displayName = null;
+		if (state instanceof LivingEntityRenderState living) {
+			living.bodyYaw = 180 + angle;
+			living.relativeHeadYaw = 0;
+			living.pitch = 0;
+		}
+		float size = Math.min(panelH * 0.4f, panelW * 0.6f);
+		context.addEntity(state, size, new Vector3f(0, state.height / 2 + 0.0625f, 0),
+				new Quaternionf().rotateZ((float) Math.PI), null, panelX, panelY, panelX + panelW, panelY + panelH);
+		centered(context, Settings.t("Ziehen zum Drehen", "Drag to turn"), panelX + panelW / 2, panelY + panelH - 12,
+				panelW - 8, Glass.MUTED);
+	}
 
-		context.fill(mid - 10, top, mid + 10, top + 20, 0xFF6B4A33); // Kopf von hinten
-		context.fill(mid - 10, top + 21, mid + 10, top + 55, 0xFF2E8B8B);
-		context.fill(mid - 21, top + 21, mid - 11, top + 55, 0xFFC68A63);
-		context.fill(mid + 11, top + 21, mid + 21, top + 55, 0xFFC68A63);
-		context.fill(mid - 10, top + 56, mid - 1, top + 90, 0xFF3B3F8F);
-		context.fill(mid + 1, top + 56, mid + 10, top + 90, 0xFF3B3F8F);
+	@Override
+	public boolean mouseClicked(Click click, boolean doubled) {
+		if (click.button() == 0 && over(panelX, panelY, panelW, panelH)) {
+			turning = true;
+			lastX = mouseX;
+			return true;
+		}
+		return super.mouseClicked(click, doubled);
+	}
 
-		if (Settings.getBool("cosBamboo", false)) {
-			for (int i = 0; i < 52; i += 2) {
-				int bx = mid - 19 + i * 3 / 4, by = top + 60 - i;
-				context.fill(bx, by, bx + 4, by + 3, i % 16 == 0 ? 0xFF3F6A1E : 0xFF7FB238);
-			}
-			context.fill(mid + 20, top + 6, mid + 29, top + 9, 0xFF5C9A2C);
-			context.fill(mid + 12, top + 2, mid + 18, top + 6, 0xFF5C9A2C);
-		}
-		if (Settings.getBool("cosWings", false)) {
-			int flap = (int) Math.round(Math.sin(time / 200.0) * 3);
-			for (int side = -1; side <= 1; side += 2) {
-				for (int i = 1; i <= 9; i++) {
-					int wx = mid + side * (3 + i * 5);
-					int wy = top + 36 - (int) (Math.sin(i / 9.0 * Math.PI * 0.8) * 18) - flap * i / 9;
-					context.fill(wx - 2, wy, wx + 2, wy + 3, 0xFFFFFFFF);
-					context.fill(wx - 2, wy + 3, wx + 2, wy + 8 + (10 - i) * 2, color);
-				}
-			}
-		}
-		for (int i = 0; i < 24; i++) {
-			double a = i * Math.PI / 12 + time / 900.0;
-			int hx = mid + (int) (Math.cos(a) * 13);
-			if (Settings.getBool("cosHalo", false)) {
-				int hy = top - 13 + (int) (Math.sin(a) * 4);
-				context.fill(hx, hy, hx + 2, hy + 2, color);
-			}
-		}
-		if (Settings.getBool("cosCrown", false)) {
-			context.fill(mid - 10, top - 4, mid + 10, top, color);
-			for (int i = 0; i < 3; i++) {
-				context.fill(mid - 10 + i * 8, top - 9, mid - 6 + i * 8, top - 4, color);
-				context.fill(mid - 9 + i * 8, top - 11, mid - 7 + i * 8, top - 9, 0xFFFFFFFF);
-			}
-		}
-		if (Settings.getBool("cosAura", false)) {
-			for (int i = 0; i < 9; i++) {
-				double a = time / 300.0 + i * Math.PI * 2 / 9;
-				int up = (int) ((time / 25 + i * 31) % 92);
-				int ax = mid + (int) (Math.cos(a) * 32);
-				context.fill(ax, top + 90 - up, ax + 3, top + 93 - up, color);
-			}
-		}
-		if (Settings.getBool("cosTrail", false)) {
-			for (int i = 0; i < 12; i++) {
-				int tx = mid - 24 + (int) ((i * 17 + time / 90) % 48);
-				context.fill(tx, top + 91 + i % 3 * 2, tx + 2, top + 93 + i % 3 * 2, color);
-			}
-		}
+	@Override
+	public boolean mouseReleased(Click click) {
+		turning = false;
+		return super.mouseReleased(click);
 	}
 }
