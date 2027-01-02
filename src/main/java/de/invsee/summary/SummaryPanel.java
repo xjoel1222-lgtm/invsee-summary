@@ -118,7 +118,9 @@ public final class SummaryPanel {
 		int x = place == 2 ? width - layout.width() - 4 : 4;
 		int y = place == 3 ? 4 : Math.max(4, (height - layout.height()) / 2);
 		lowLimit = Settings.getInt("lowWarn", 0);
+		Design.still = Settings.lowPower(); // die Anzeige ist immer zu sehen, also sparsam zeichnen
 		draw(context, items, counts, layout, x, y);
+		Design.still = false;
 		lowLimit = 0;
 	}
 

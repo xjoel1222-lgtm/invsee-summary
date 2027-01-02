@@ -4,18 +4,18 @@ import java.util.List;
 
 /** Was ist neu. Bei jedem Update VERSION hochzählen und die Zeilen austauschen. */
 public final class News {
-	public static final String VERSION = "18";
+	public static final String VERSION = "19";
 
 	private News() {}
 
 	public static List<String> lines() {
 		return List.of(
-				Settings.s("Der Knopf \"Cosmetics\" sitzt jetzt links direkt unter \"Spieler\".",
-						"Cosmetics button is now below Player."),
-				Settings.s("Neues Cosmetics-Menü: links deine echte Figur zum Drehen, rechts die Auswahl als Kacheln.",
-						"New cosmetics menu with your real character and cards."),
-				Settings.s("Es gibt nur noch den Bambus-Stab, jetzt ohne Blätter. Die anderen Cosmetics sind raus.",
-						"Only the bamboo stick is left, without leaves."));
+				Settings.s("Das Intro ist komplett raus, auch der Intro-Knopf unten rechts.",
+						"The intro and its button are gone."),
+				Settings.s("NEU: Leistungs-Modus, von Haus aus an. Er spart FPS: keine Funken, kein Weichzeichnen, und die Muster stehen still.",
+						"NEW: performance mode, on by default: no sparks, no blur, still patterns."),
+				Settings.s("Wenn du alle Effekte zurückhaben willst: Menü-Look, dann Effekte, dann Leistungs-Modus ausschalten.",
+						"To get all effects back, turn performance mode off under effects."));
 	}
 
 	public static boolean seen() {

@@ -119,7 +119,7 @@ public final class Glass {
 			fill(context, x, y, width, 20, 10, alpha(MENU, a));
 			context.fillGradient(x, y + 10, x + width, y + height - 10, alpha(MENU, a), alpha(SIDEBAR, a));
 			if (width > 120 && height > 60) {
-				long time = Settings.getBool("menuAnimate", true) ? System.currentTimeMillis() : 1200;
+				long time = Settings.getBool("menuAnimate", true) && !Settings.lowPower() ? System.currentTimeMillis() : 1200;
 				MenuStyle.strength = Settings.getInt("motifStrength", 100);
 				MenuStyle.motif(context, style, x, y, width, height, ACCENT, time);
 				MenuStyle.strength = 100;

@@ -38,7 +38,7 @@ public abstract class TileScreen extends Screen {
 	/** Hintergrund weichzeichnen (Stärke wie in den Minecraft-Optionen eingestellt). */
 	@Override
 	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-		if (Settings.getBool("menuBlur", true)) applyBlur(context);
+		if (!Settings.lowPower() && Settings.getBool("menuBlur", true)) applyBlur(context);
 		Glass.applyTheme();
 		Glass.backdrop(context, width, height);
 	}
@@ -48,11 +48,6 @@ public abstract class TileScreen extends Screen {
 	public void removed() {
 		openedAt = 0;
 		super.removed();
-	}
-
-	/** Spielt die Öffnen-Animation des Fensters nochmal ab. */
-	protected void replayOpen() {
-		openedAt = 0;
 	}
 
 	/** Das Fenster springt beim Öffnen leicht über seine Größe hinaus und federt zurück. */

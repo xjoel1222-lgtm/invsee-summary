@@ -1,6 +1,5 @@
-- Der Knopf "Cosmetics" sitzt jetzt links direkt unter "Spieler".
+- Das Intro ist komplett raus, auch der Intro-Knopf unten rechts.
 
-- Neues Cosmetics-Menü: links deine echte Figur zum Drehen, rechts die Auswahl als Kacheln.
+- NEU: Leistungs-Modus, von Haus aus an. Er spart FPS: keine Funken, kein Weichzeichnen, und die Muster stehen still.
 
-- Es gibt nur noch den Bambus-Stab, jetzt ohne Blätter. Die anderen Cosmetics sind raus.
-
+- Wenn du alle Effekte zurückhaben willst: Menü-Look, dann Effekte, dann Leistungs-Modus ausschalten.

@@ -42,7 +42,7 @@ public class MainMenuScreen extends TileScreen {
 
 	/** Welches Icon zu welcher Einstellung gehört. */
 	private static final Map<String, String> ROW_ICONS = Map.ofEntries(
-			Map.entry("SHOW_PANEL", "panel"), Map.entry("hudCounter", "panel"), Map.entry("intro", "animate"), Map.entry("introPlay", "animate"), Map.entry("introSound", "animate"), Map.entry("OWN_INVENTORY", "inventory"),
+			Map.entry("SHOW_PANEL", "panel"), Map.entry("hudCounter", "panel"), Map.entry("lowPower", "animate"), Map.entry("OWN_INVENTORY", "inventory"),
 			Map.entry("HIDE_ZERO", "hidezero"), Map.entry("STACKS", "stacks"),
 			Map.entry("BLAST_RED", "blast"), Map.entry("TURTLE_BLUE", "turtle"),
 			Map.entry("GAPPLE_GOLD", "gapple"), Map.entry("SHOW_ENEMY_HEALTH", "player"),
@@ -56,7 +56,7 @@ public class MainMenuScreen extends TileScreen {
 			Map.entry("hideChest", "blast"), Map.entry("hideLegs", "blast"), Map.entry("hideBoots", "blast"));
 
 	/** Einstellungen, die mit diesem Update dazugekommen sind. */
-	private static final Set<String> NEW_IDS = Set.of("hudCounter", "intro", "introPlay", "introSound");
+	private static final Set<String> NEW_IDS = Set.of("hudCounter", "lowPower");
 	private static final Set<String> NEW_DESIGNS = Set.of("FEUERWERK", "KONFETTI", "AQUARIUM", "GLUEHWUERMCHEN",
 			"PORTAL", "SCHWARZLOCH", "METEOR", "BEAT", "HERZSCHLAG", "DNA");
 
@@ -95,42 +95,16 @@ public class MainMenuScreen extends TileScreen {
 		return false;
 	}
 
-	private long shownAt = 0; // seit wann das Menü sichtbar ist (nach dem Vorspann)
-
-	@Override
-	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-		if (Intro.running()) {
-			Glass.applyTheme();
-			// Der Rahmen muss zur eingestellten Menü-Größe passen
-			float size = uiScale();
-			Intro.draw(context, width, height, new int[]{Math.round(width / 2f + (winX - width / 2f) * size),
-					Math.round(height / 2f + (winY - height / 2f) * size), Math.round(winW * size), Math.round(winH * size)});
-			return;
-		}
-		super.render(context, mouseX, mouseY, delta);
-	}
-
-	/** Intro abspielen; danach kommt das Menü wieder mit allen Animationen herein. */
-	private void playIntro() {
-		openDropdown = null;
-		waitingForKey = null;
-		setFocused(null);
-		shownAt = 0;
-		page = "";
-		replayOpen();
-		Intro.replay();
-	}
+	private long shownAt = 0; // seit wann das Menü sichtbar ist
 
 	@Override
 	public void removed() {
 		shownAt = 0;
-		Intro.skip();
 		super.removed();
 	}
 
 	@Override
 	protected void init() {
-		Intro.begin();
 		winW = ButtonLayout.windowWidth(width);
 		winH = ButtonLayout.windowHeight(height);
 		winX = Preview.windowX(width, winW);
@@ -484,14 +458,10 @@ public class MainMenuScreen extends TileScreen {
 										i -> Settings.setInt("animSpeed", i)),
 							slider("menuFx", Settings.s("Menü-Effekte", "Menu effects"),
 										Settings.getInt("menuFx", 100), 0, 200, 100)),
-						card(Settings.s("Intro", "Intro"),
-							flag("intro", Settings.s("Intro beim ersten Öffnen", "Intro on first open"),
-									Settings.t("Vorspann, wenn du das Menü nach dem Spielstart zum ersten Mal öffnest.",
-											"Opening animation the first time you open the menu after starting the game.")),
-							select("introPlay", Settings.s("Intro ansehen", "Watch intro"), null,
-									Settings.s("Abspielen", "Play"), this::playIntro, null),
-							flag("introSound", Settings.s("Intro-Ton", "Intro sound"),
-									Settings.t("Töne während des Intros.", "Sounds during the intro."))),
+						card(Settings.s("Leistung", "Performance"),
+							flag("lowPower", Settings.s("Leistungs-Modus", "Performance mode"),
+									Settings.t("Mehr FPS: keine Funken, kein Weichzeichnen, Muster im Menü und HUD stehen still.",
+											"More FPS: no sparks, no blur, still patterns in the menu and HUD."))),
 						card(Settings.s("Schmuck", "Decoration"),
 							flag("accentFrame", Settings.s("Leuchtrahmen", "Glow frame"), null),
 							slider("motifStrength", Settings.s("Muster-Stärke", "Pattern strength"),
@@ -771,9 +741,6 @@ public class MainMenuScreen extends TileScreen {
 		context.getMatrices().translate((1 - ease(pageSince)) * 12, 0f);
 		content(context, left, right);
 		context.getMatrices().popMatrix();
-		if (button(context, right - 58, winY + winH - 19, 60, 13, Settings.lit("Intro"), false, this::playIntro)) {
-			tooltip(Settings.t("Das Intro nochmal anschauen.", "Watch the intro again."));
-		}
 	}
 
 	/** Unten links: Erklärungen, darüber Tutorial und Neuigkeiten, bei Bedarf ganz oben das Update. */
@@ -810,7 +777,6 @@ public class MainMenuScreen extends TileScreen {
 	@Override
 	public void tick() {
 		super.tick();
-		if (Intro.running()) return; // erst den Vorspann zu Ende zeigen
 		if (!Settings.getBool("tutorialDone", false)) client.setScreen(new TutorialScreen(this));
 		else if (!News.seen()) client.setScreen(new NewsScreen(this));
 	}
@@ -830,7 +796,7 @@ public class MainMenuScreen extends TileScreen {
 					left, top + 13, right - left, active ? Glass.MUTED : 0xFFFF5555);
 			top += 27;
 		}
-		viewHeight = winY + winH - 23 - top; // unten bleibt Platz für den Intro-Knopf
+		viewHeight = winY + winH - 7 - top;
 
 		if (query.isBlank() && category == ButtonLayout.THEME && tab == 0) {
 			designs(context, left, right, top);
@@ -972,7 +938,7 @@ public class MainMenuScreen extends TileScreen {
 		context.fillGradient(x, y, x + w, y + h, menu, side);
 		if (tile.style() != null) {
 			MenuStyle.motif(context, tile.style(), x, y, w, h, c[Palette.Role.ACCENT.ordinal()],
-					animations() ? System.currentTimeMillis() : 1200);
+					animations() && !Settings.lowPower() ? System.currentTimeMillis() : 1200);
 		}
 		context.fill(x, y, x + w, y + 2, accent);
 		context.fill(x + 4, y + 6, x + 18, y + h - 17, 0xC0000000 | c[Palette.Role.SIDEBAR.ordinal()]);
@@ -1012,10 +978,6 @@ public class MainMenuScreen extends TileScreen {
 
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
-		if (Intro.running()) {
-			Intro.skip();
-			return true;
-		}
 		// Mittlere Taste und Seitentasten der Maus lassen sich auch belegen
 		if (waitingForKey != null && click.button() >= 2) {
 			waitingForKey.setBoundKey(InputUtil.Type.MOUSE.createFromCode(click.button()));
@@ -1239,7 +1201,6 @@ public class MainMenuScreen extends TileScreen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-		if (Intro.running()) return true;
 		openDropdown = null;
 		scroll = Math.max(0, Math.min(contentHeight - viewHeight, scroll - (int) (vertical * 14)));
 		return true;
@@ -1247,10 +1208,6 @@ public class MainMenuScreen extends TileScreen {
 
 	@Override
 	public boolean keyPressed(KeyInput input) {
-		if (Intro.running() && !input.isEscape()) {
-			Intro.skip();
-			return true;
-		}
 		// Esc schließt zuerst nur eine offene Auswahlliste
 		if (input.isEscape() && openDropdown != null) {
 			openDropdown = null;

@@ -64,6 +64,8 @@ public final class EnemyGlow {
 	/** Farbe für diese Figur, 0 = normal. */
 	public static int colorOf(LivingEntity entity) {
 		MinecraftClient client = MinecraftClient.getInstance();
+		// Sind beide Farben aus, gibt es nichts zu prüfen (läuft für jede Figur in jedem Bild)
+		if (!Feature.GAPPLE_GOLD.on() && !Feature.TURTLE_BLUE.on()) return 0;
 		if (!Settings.active() || client.player == null || entity == client.player || !(entity instanceof PlayerEntity)
 				|| MATES.computeIfAbsent(entity.getUuid(), id -> Teams.isMate(client, (PlayerEntity) entity))) {
 			return 0;

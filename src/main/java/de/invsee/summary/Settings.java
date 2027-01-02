@@ -76,6 +76,11 @@ public final class Settings {
 		return getBool("modEnabled", true);
 	}
 
+	/** Leistungs-Modus: teure Effekte weglassen (von Haus aus an). */
+	public static boolean lowPower() {
+		return getBool("lowPower", true);
+	}
+
 	public static void reset() {
 		values().clear();
 		SETS.clear();

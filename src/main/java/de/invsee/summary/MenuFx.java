@@ -20,7 +20,7 @@ public final class MenuFx {
 
 	/** Stärke in Prozent, 0 = aus. */
 	public static int strength() {
-		return TileScreen.animations() ? Settings.getInt("menuFx", 100) : 0;
+		return TileScreen.animations() && !Settings.lowPower() ? Settings.getInt("menuFx", 100) : 0;
 	}
 
 	private static int color(int rgb, int alpha) {
